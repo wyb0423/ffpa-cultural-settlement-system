@@ -453,6 +453,7 @@ def main() -> int:
     parser.add_argument("--game-root", type=Path)
     parser.add_argument("--tech-res-root", type=Path)
     parser.add_argument("--firefall-root", type=Path)
+    parser.add_argument("--firefall-compat-root", type=Path)
     parser.add_argument("--core-balance-root", type=Path)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
@@ -463,10 +464,10 @@ def main() -> int:
         parsed = json.loads(metadata.read_text(encoding="utf-8"))
         if parsed.get("id") != "com.wyb.ffpa-cultural-settlement-system":
             errors.append("metadata id is not the stable mod id")
-        if parsed.get("supported_game_version") != "1.13.*":
-            errors.append("supported game version is not 1.13.*")
-        if parsed.get("version") != "0.4.3":
-            errors.append("metadata version must be 0.4.3")
+        if parsed.get("supported_game_version") != "1.15.*":
+            errors.append("supported game version is not 1.15.*")
+        if parsed.get("version") != "0.4.4":
+            errors.append("metadata version must be 0.4.4")
     except (OSError, json.JSONDecodeError) as exc:
         errors.append(f"metadata parse failed: {exc}")
 
@@ -985,8 +986,10 @@ def main() -> int:
         'gui = "gui/journal_entry_widgets/ffcs_settlement_overview.gui"',
         'name = "widget_je_ffcs_cultural_settlement_overview"',
         'container = "custom_widget_container_3"',
-        "invalid = { NOT = { has_variable = ffcs_active_settlement_count_v1 } }",
-        "on_invalid = { clear_variable_list = ffcs_active_settlement_states_v1",
+        "outcome = { flags = { hidden invalid_outcome } "
+        "conclusion_desc = je_standard_failure_conclusion_desc "
+        "trigger = { NOT = { has_variable = ffcs_active_settlement_count_v1 } } "
+        "effect = { clear_variable_list = ffcs_active_settlement_states_v1",
         "should_be_pinned_by_default_uninvolved_or_context = yes",
     ):
         if not find_token_sequence(journal_tokens, script_tokens(required)):
@@ -1260,6 +1263,7 @@ def main() -> int:
         args.game_root,
         args.tech_res_root,
         args.firefall_root,
+        args.firefall_compat_root,
         args.core_balance_root,
     )
     stack_report: list[str] = []
@@ -1267,7 +1271,7 @@ def main() -> int:
         if not all(stack_arguments):
             errors.append(
                 "final-stack validation requires --game-root, --tech-res-root, "
-                "--firefall-root and --core-balance-root together"
+                "--firefall-root, --firefall-compat-root and --core-balance-root together"
             )
         else:
             stack_errors, stack_report = validate_final_stack(
@@ -1275,6 +1279,7 @@ def main() -> int:
                     StackRoot("game", args.game_root.resolve()),
                     StackRoot("tech_res", args.tech_res_root.resolve()),
                     StackRoot("firefall", args.firefall_root.resolve()),
+                    StackRoot("firefall_compat", args.firefall_compat_root.resolve()),
                     StackRoot("core_balance", args.core_balance_root.resolve()),
                 ],
                 root,

@@ -4,10 +4,11 @@
 
 Static validation proves file structure and final-database assumptions. It does not prove that the engine selected the final `REPLACE`, dispatched an on-action, accepted a scope transition or retained the final state after later-loaded content. Run this matrix with the authoritative load order:
 
-1. `[1.13] Tech & Res`
+1. `[1.15] Tech & Res`
 2. `2050: The Fire Falls`
-3. `2050 Firefall — Core Balance Adapter`
-4. `FFPA — Cultural Settlement System`
+3. `2050 Firefall — Victoria 3 1.15 Compatibility`
+4. `2050 Firefall — Core Balance Adapter`
+5. `FFPA — Cultural Settlement System`
 
 Use a disposable save. Do not benchmark performance while diagnostic logging is enabled.
 
@@ -26,6 +27,7 @@ py -3 tools\validate_mod.py `
   --game-root '<Victoria 3 game data root>' `
   --tech-res-root '<Tech & Res root>' `
   --firefall-root '<Firefall root>' `
+  --firefall-compat-root '<Firefall 1.15 compatibility root>' `
   --core-balance-root '<Core Balance root>'
 ```
 

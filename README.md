@@ -10,10 +10,11 @@ Both laws receive a hard negative colonial-growth-generation sentinel. Victoria 
 
 ## Load order
 
-1. `[1.13] Tech & Res`
+1. `[1.15] Tech & Res`
 2. `2050: The Fire Falls`
-3. `2050 Firefall — Core Balance Adapter`
-4. `FFPA — Cultural Settlement System`
+3. `2050 Firefall — Victoria 3 1.15 Compatibility`
+4. `2050 Firefall — Core Balance Adapter`
+5. `FFPA — Cultural Settlement System`
 
 ## Important limitation
 

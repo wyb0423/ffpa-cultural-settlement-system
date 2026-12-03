@@ -2,12 +2,13 @@
 
 ## Scope
 
-This standalone Victoria 3 1.13 mod replaces the native player, AI and company-charter paths for Colonial Resettlement and Frontier Colonization with a custom, primary-culture-homeland-only settlement system. It is designed for the final database produced by:
+This Victoria 3 1.15 mod replaces the native player, AI and company-charter paths for Colonial Resettlement and Frontier Colonization with a custom, primary-culture-homeland-only settlement system. It is designed for the final database produced by:
 
-1. `[1.13] Tech & Res`
+1. `[1.15] Tech & Res`
 2. `2050: The Fire Falls`
-3. `2050 Firefall — Core Balance Adapter`
-4. this mod
+3. `2050 Firefall — Victoria 3 1.15 Compatibility`
+4. `2050 Firefall — Core Balance Adapter`
+5. this mod
 
 The identity and dependency contract in `.metadata/metadata.json` is authoritative.
 
