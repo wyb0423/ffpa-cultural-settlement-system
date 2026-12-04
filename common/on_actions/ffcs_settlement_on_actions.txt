@@ -26,7 +26,6 @@ ffcs_half_yearly_ai_settlement_pulse_v1 = {
 					COUNTRY = scope:ffcs_ai_settlement_sponsor
 					TARGET = owner
 					STATE = this
-					REGION = this.region
 				}
 			}
 			save_temporary_scope_as = ffcs_ai_settlement_state

@@ -35,7 +35,6 @@ da_ffcs_establish_cultural_settlement = {
 			COUNTRY = scope:country
 			TARGET = scope:target_country
 			STATE = root
-			REGION = root.region
 		}
 	}
 

@@ -78,7 +78,6 @@ ffcs_debug.3 = {
 										COUNTRY = scope:ffcs_ai_probe_sponsor
 										TARGET = scope:ffcs_ai_probe_target
 										STATE = scope:ffcs_ai_probe_state
-										REGION = scope:ffcs_ai_probe_state.region
 									}
 								}
 								set_variable = {

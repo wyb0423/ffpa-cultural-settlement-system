@@ -50,7 +50,7 @@ ffcs_state_is_in_settlement_scope = {
 	}
 }
 
-# Current scope = state; COUNTRY = acting country; TARGET = target owner; STATE = target state; REGION = target strategic region
+# Current scope = state; COUNTRY = acting country; TARGET = target owner; STATE = target state
 ffcs_state_is_eligible_for_settlement = {
 	custom_tooltip = {
 		text = FFCS_CULTURAL_HOMELAND_ONLY_TT
@@ -91,15 +91,6 @@ ffcs_state_is_eligible_for_settlement = {
 	OR = {
 		NOT = { has_state_trait = state_trait_severe_malaria }
 		$COUNTRY$ = { has_technology_researched = quinine }
-	}
-	OR = {
-		$COUNTRY$ = { is_ai = yes }
-		$COUNTRY$ = {
-			has_strategic_region_interest_tier = {
-				strategic_region = $REGION$
-				value >= interest_tier_effect_stake_colonial_claim_min_tier
-			}
-		}
 	}
 }
 

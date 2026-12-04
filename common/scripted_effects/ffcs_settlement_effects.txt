@@ -67,7 +67,6 @@ ffcs_start_settlement_project_v1 = {
 					COUNTRY = $COUNTRY$
 					TARGET = $TARGET$
 					STATE = scope:ffcs_accept_target_state
-					REGION = scope:ffcs_accept_target_state.region
 				}
 			}
 		}

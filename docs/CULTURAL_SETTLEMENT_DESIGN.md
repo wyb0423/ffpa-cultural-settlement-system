@@ -30,13 +30,12 @@ A project may start only when all of the following are true:
 - target is decentralized;
 - selected state is a primary-culture homeland of the actor;
 - actor has an actual province border with the target, or direct strategic adjacency across one sea node to a target-controlled port province;
-- actor has the required strategic-region interest tier;
 - selected state has no active `ffcs` project;
 - actor has no other active project in the selected state region; projects sponsored by other countries are allowed;
 - actor is below its custom project cap of two projects per Colonial Affairs level;
 - actor and target are not at war with each other.
 
-The monthly project defensively rechecks sponsor validity, target type and ownership, culture, hostility and access. Strategic-region interest is a start-only requirement and does not cancel an active project if it is later lost.
+Players and AI may start projects at any strategic-region interest tier, including zero. The monthly project rechecks sponsor validity, target type and ownership, culture, hostility and access.
 
 ## State machine
 

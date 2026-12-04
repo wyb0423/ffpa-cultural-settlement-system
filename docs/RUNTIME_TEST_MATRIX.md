@@ -120,7 +120,7 @@ For the same sponsor, prepare two otherwise equivalent target states:
 
 The custom diplomatic action must list/select only the positive state. Repeat once for a player and once for AI. A negative state receiving a project is a release blocker even if it later cancels.
 
-The player positive control must have the required strategic-region interest. The AI positive control does not need that interest because FFCS disables its native colonization stance; all homeland, owner, route, malaria and cap gates still apply.
+Run both controls with zero strategic-region interest and without Neoimperialism. For an overseas player case, start as Midye Woods with zero interest in the Near East and use Establish Homeland Settlement on the Konya Tribes. With an active port and the other entry conditions met, Hudavendigar must be selectable and acceptance must establish the first foothold at its port. Repeat from the same opening position with no active sponsor port and verify the overseas route is unavailable.
 
 As a separate negative control, prepare an otherwise eligible homeland state owned by an unrecognized country. It must not be listed or selected by either the player or AI.
 

@@ -30,7 +30,6 @@ AI safety rules:
 - project cap is exactly two per Colonial Affairs institution level (2/4/6/8/10);
 - no start while bankrupt/defaulting or at war;
 - exact homeland and access checks before proposal;
-- the player strategic-interest gate is waived only for AI because the native colonization stance that normally supplies it is disabled;
 - one state is chosen randomly from the complete eligible set;
 - native colonization stance is disabled for this law so the AI does not split attention between systems;
 - native Establish Colony is invalid because the law produces no colonial growth;

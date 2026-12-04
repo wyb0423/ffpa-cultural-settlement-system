@@ -642,14 +642,14 @@ def main() -> int:
     for required in (
         "on_half_yearly_pulse_country = { on_actions = { ffcs_half_yearly_ai_settlement_pulse_v1 } }",
         "ffcs_half_yearly_ai_settlement_pulse_v1 = { trigger = { is_ai = yes",
-        "random_state = { limit = { owner = { is_country_type = decentralized } ffcs_state_is_eligible_for_settlement = { COUNTRY = scope:ffcs_ai_settlement_sponsor TARGET = owner STATE = this REGION = this.region } }",
+        "random_state = { limit = { owner = { is_country_type = decentralized } ffcs_state_is_eligible_for_settlement = { COUNTRY = scope:ffcs_ai_settlement_sponsor TARGET = owner STATE = this } }",
         "scope:ffcs_ai_settlement_state = { ffcs_start_settlement_project_v1 = { COUNTRY = scope:ffcs_ai_settlement_sponsor TARGET = scope:ffcs_ai_settlement_target } }",
     ):
         if not find_token_sequence(on_action_tokens, script_tokens(required)):
             errors.append(f"shared AI settlement pulse missing: {required}")
     for required in (
         "show_effect_in_tooltip = no",
-        "ffcs_state_is_eligible_for_settlement = { COUNTRY = scope:country TARGET = scope:target_country STATE = root REGION = root.region }",
+        "ffcs_state_is_eligible_for_settlement = { COUNTRY = scope:country TARGET = scope:target_country STATE = root }",
         "scope:second_state = { ffcs_start_settlement_project_v1 = { COUNTRY = root TARGET = scope:target_country } }",
     ):
         if not find_token_sequence(diplomatic_action_tokens, script_tokens(required)):
@@ -658,7 +658,7 @@ def main() -> int:
         "ffcs_start_settlement_project_v1 = {",
         "state_region = { every_scope_state = { limit = { owner = $TARGET$ } save_temporary_scope_as = ffcs_accept_target_state } }",
         "exists = scope:ffcs_accept_target_state",
-        "scope:ffcs_accept_target_state = { ffcs_state_is_eligible_for_settlement = { COUNTRY = $COUNTRY$ TARGET = $TARGET$ STATE = scope:ffcs_accept_target_state REGION = scope:ffcs_accept_target_state.region } }",
+        "scope:ffcs_accept_target_state = { ffcs_state_is_eligible_for_settlement = { COUNTRY = $COUNTRY$ TARGET = $TARGET$ STATE = scope:ffcs_accept_target_state } }",
         "$COUNTRY$ = { save_temporary_scope_as = ffcs_settlement_sponsor ffcs_initialize_country_schema_v1 = yes",
         "$TARGET$ = { save_temporary_scope_as = ffcs_settlement_original_owner ffcs_initialize_country_schema_v1 = yes }",
         "scope:ffcs_accept_target_state = { save_temporary_scope_as = ffcs_settlement_project",
@@ -688,8 +688,7 @@ def main() -> int:
         start_effect_tokens,
         script_tokens(
             "ffcs_state_is_eligible_for_settlement = { COUNTRY = $COUNTRY$ "
-            "TARGET = $TARGET$ STATE = scope:ffcs_accept_target_state "
-            "REGION = scope:ffcs_accept_target_state.region }"
+            "TARGET = $TARGET$ STATE = scope:ffcs_accept_target_state }"
         ),
     )
     mutation_positions = find_token_sequence(
@@ -789,24 +788,11 @@ def main() -> int:
         errors.append("monthly settlement validity must retain both supported laws")
     if cap_trigger.count("ffcs_uses_cultural_settlement_law") != 2:
         errors.append("two-law trigger must have one definition and one project-validity call")
-    if cap_trigger.count("has_strategic_region_interest_tier") != 1:
-        errors.append("strategic-region interest must be checked only when a project starts")
-    if not find_token_sequence(
-        trigger_tokens,
-        script_tokens(
-            "OR = { $COUNTRY$ = { is_ai = yes } $COUNTRY$ = { "
-            "has_strategic_region_interest_tier = { strategic_region = $REGION$ "
-            "value >= interest_tier_effect_stake_colonial_claim_min_tier } } }"
-        ),
+    if any(
+        "has_strategic_region_interest_tier" in tokens
+        for tokens in (diplomatic_action_tokens, trigger_tokens, on_action_tokens, start_effect_tokens)
     ):
-        errors.append(
-            "AI settlement entry must not depend on the disabled native colonization interest stance"
-        )
-    if not find_token_sequence(
-        trigger_tokens,
-        script_tokens("strategic_region = $REGION$"),
-    ):
-        errors.append("settlement eligibility must receive its strategic region explicitly")
+        errors.append("player and AI settlement entry must allow any strategic-region interest tier")
     if re.search(r"\$[A-Z_]+\$\.", cap_trigger):
         errors.append("script parameters must not use unsupported chained access")
     if len(
