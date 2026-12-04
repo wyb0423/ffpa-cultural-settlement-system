@@ -19,6 +19,7 @@ types ffcs_settlement_overview_types {
 			}
 
 			vbox = {
+				layoutpolicy_horizontal = expanding
 				margin = { 10 6 }
 				spacing = 3
 
@@ -27,6 +28,7 @@ types ffcs_settlement_overview_types {
 
 					textbox = {
 						layoutpolicy_horizontal = expanding
+						minimumsize = { 360 24 }
 						text = "[State.GetOwner.GetFlagTextIcon] [State.GetStateRegion.GetNameNoFormatting]"
 						default_format = "#v"
 						align = left|nobaseline
