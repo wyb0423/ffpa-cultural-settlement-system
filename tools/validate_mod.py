@@ -978,6 +978,13 @@ def main() -> int:
         root / "common" / "script_values" / "ffcs_settlement_values.txt"
     ).read_text(encoding="utf-8-sig")
     settlement_value_tokens = script_tokens(settlement_values)
+    speed_rule = "ffcs_settlement_speed"
+    speed_settings = [f"{speed_rule}_{tier}" for tier in ("half", "standard", "double", "triple")]
+    rule_path = root / "common" / "game_rules" / "ffcs_settlement_speed.txt"
+    options = " ".join(f"{setting} = {{}}" for setting in speed_settings)
+    expected_rule = f"{speed_rule} = {{ default = {speed_rule}_standard {options} }}"
+    if script_tokens(rule_path.read_text(encoding="utf-8-sig")) != script_tokens(expected_rule):
+        errors.append("settlement speed must offer four settings and default to standard")
     for required in (
         "ffcs_monthly_settlement_progress_value = { save_temporary_scope_as = ffcs_value_state",
         "add = 0.5",
@@ -989,7 +996,11 @@ def main() -> int:
         "turmoil >= 0.25",
         "has_state_trait = state_trait_severe_malaria",
         "value = scope:ffcs_value_sponsor.var:ffcs_active_settlement_count_v1",
-        "min = 0.25 multiply = 2.5 divide = 3 }",
+        "min = 0.25 multiply = 2.5 "
+        "if = { limit = { has_game_rule = ffcs_settlement_speed_half } multiply = 0.5 } "
+        "else_if = { limit = { has_game_rule = ffcs_settlement_speed_double } multiply = 2 } "
+        "else_if = { limit = { has_game_rule = ffcs_settlement_speed_triple } multiply = 3 } "
+        "divide = 3 }",
         "ffcs_settlement_progress_fraction = {",
         "ffcs_settlement_phase_value = {",
         "ffcs_settlement_route_value = {",
@@ -1221,7 +1232,12 @@ def main() -> int:
     }
     if obsolete_resistance_keys & (set(en_keys) | set(zh_keys)):
         errors.append("removed resistance localization keys must not remain")
+    speed_keys = {f"rule_{speed_rule}"}
+    for setting in speed_settings:
+        speed_keys.update((f"setting_{setting}", f"setting_{setting}_desc"))
     for language, keys in (("English", en_keys), ("Chinese", zh_keys)):
+        for missing in sorted(speed_keys.difference(keys)):
+            errors.append(f"{language} settlement speed localization missing: {missing}")
         duplicates = sorted(key for key, count in Counter(keys).items() if count > 1)
         if duplicates:
             errors.append(f"{language} duplicate localization keys: {duplicates}")

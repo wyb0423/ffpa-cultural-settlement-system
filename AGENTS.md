@@ -16,7 +16,7 @@ The identity and dependency contract in `.metadata/metadata.json` is authoritati
 
 This mod owns only:
 
-- the `ffcs_*` diplomatic action, triggers, values, effects, modifiers, events, notifications and save variables;
+- the `ffcs_*` settlement speed game rule, diplomatic action, triggers, values, effects, modifiers, events, notifications and save variables;
 - generated `ffcs_*` province-route triggers and state-region phase effects;
 - the final `REPLACE` copies of Firefall's `law_colonial_resettlement` and `law_frontier_colonization`, changed only to place the native colonial-growth-generation hard-off inside each existing `modifier` block;
 - the final `REPLACE:colonization_charter` copy needed to add both law guards to its singleton `possible` section;

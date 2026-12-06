@@ -46,3 +46,13 @@
  notification_ffcs_settlement_cancelled_name: "拓殖之路中断"
  notification_ffcs_settlement_cancelled_desc: "因法律授权失效、领土通路断裂，或竞争者已取得原目标的全部剩余领土，我国在[SCOPE.sState('ffcs_settlement_state').GetStateRegion.GetName]的计划已无法继续。测绘队与定居者正在撤回。"
  notification_ffcs_settlement_cancelled_tooltip: "#header $notification_ffcs_settlement_cancelled_name$#!\n$TOOLTIP_DELIMITER$\n$notification_ffcs_settlement_cancelled_desc$"
+
+ rule_ffcs_settlement_speed: "文化安置速度"
+ setting_ffcs_settlement_speed_half: "#tooltippable #tooltip:[GetPlayer.GetTooltipTag],setting_ffcs_settlement_speed_half_desc 0.5 倍#!#!"
+ setting_ffcs_settlement_speed_half_desc: "玩家和 AI 的文化安置项目每月获得一半的标准进度。"
+ setting_ffcs_settlement_speed_standard: "#tooltippable #tooltip:[GetPlayer.GetTooltipTag],setting_ffcs_settlement_speed_standard_desc 1 倍（默认）#!#!"
+ setting_ffcs_settlement_speed_standard_desc: "玩家和 AI 的文化安置项目按标准速度推进。缺少此项规则的旧存档也使用这一速度。"
+ setting_ffcs_settlement_speed_double: "#tooltippable #tooltip:[GetPlayer.GetTooltipTag],setting_ffcs_settlement_speed_double_desc 2 倍#!#!"
+ setting_ffcs_settlement_speed_double_desc: "玩家和 AI 的文化安置项目每月获得两倍的标准进度。"
+ setting_ffcs_settlement_speed_triple: "#tooltippable #tooltip:[GetPlayer.GetTooltipTag],setting_ffcs_settlement_speed_triple_desc 3 倍#!#!"
+ setting_ffcs_settlement_speed_triple_desc: "玩家和 AI 的文化安置项目每月获得三倍的标准进度。"

@@ -46,3 +46,13 @@
  notification_ffcs_settlement_cancelled_name: "The Settlement Road Closes"
  notification_ffcs_settlement_cancelled_desc: "Our project in [SCOPE.sState('ffcs_settlement_state').GetStateRegion.GetName] can no longer advance: its legal mandate has lapsed, its route has broken, or competitors have taken all remaining territory from its original target. Surveyors and settlers are being recalled."
  notification_ffcs_settlement_cancelled_tooltip: "#header $notification_ffcs_settlement_cancelled_name$#!\n$TOOLTIP_DELIMITER$\n$notification_ffcs_settlement_cancelled_desc$"
+
+ rule_ffcs_settlement_speed: "Homeland Settlement Speed"
+ setting_ffcs_settlement_speed_half: "#tooltippable #tooltip:[GetPlayer.GetTooltipTag],setting_ffcs_settlement_speed_half_desc 0.5×#!#!"
+ setting_ffcs_settlement_speed_half_desc: "Player and AI settlements gain half the standard monthly progress."
+ setting_ffcs_settlement_speed_standard: "#tooltippable #tooltip:[GetPlayer.GetTooltipTag],setting_ffcs_settlement_speed_standard_desc 1× (Default)#!#!"
+ setting_ffcs_settlement_speed_standard_desc: "Player and AI settlements gain the standard monthly progress. Existing campaigns without this rule use this speed."
+ setting_ffcs_settlement_speed_double: "#tooltippable #tooltip:[GetPlayer.GetTooltipTag],setting_ffcs_settlement_speed_double_desc 2×#!#!"
+ setting_ffcs_settlement_speed_double_desc: "Player and AI settlements gain twice the standard monthly progress."
+ setting_ffcs_settlement_speed_triple: "#tooltippable #tooltip:[GetPlayer.GetTooltipTag],setting_ffcs_settlement_speed_triple_desc 3×#!#!"
+ setting_ffcs_settlement_speed_triple_desc: "Player and AI settlements gain three times the standard monthly progress."

@@ -1,0 +1,8 @@
+ffcs_settlement_speed = {
+	default = ffcs_settlement_speed_standard
+
+	ffcs_settlement_speed_half = {}
+	ffcs_settlement_speed_standard = {}
+	ffcs_settlement_speed_double = {}
+	ffcs_settlement_speed_triple = {}
+}

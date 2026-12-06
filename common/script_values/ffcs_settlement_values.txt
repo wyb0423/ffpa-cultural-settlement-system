@@ -114,6 +114,19 @@ ffcs_monthly_settlement_progress_value = {
 	}
 	min = 0.25
 	multiply = 2.5
+	# Standard speed and saves without the rule use the existing formula.
+	if = {
+		limit = { has_game_rule = ffcs_settlement_speed_half }
+		multiply = 0.5
+	}
+	else_if = {
+		limit = { has_game_rule = ffcs_settlement_speed_double }
+		multiply = 2
+	}
+	else_if = {
+		limit = { has_game_rule = ffcs_settlement_speed_triple }
+		multiply = 3
+	}
 	divide = 3
 }
 
