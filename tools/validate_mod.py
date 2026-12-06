@@ -1015,7 +1015,6 @@ def main() -> int:
         "has_technology_researched = civilizing_mission",
         "is_adjacent_to_state = scope:ffcs_value_state",
         "turmoil >= 0.25",
-        "has_state_trait = state_trait_severe_malaria",
         "value = scope:ffcs_value_sponsor.var:ffcs_active_settlement_count_v1",
         "min = 0.25 multiply = 2.5 "
         "if = { limit = { has_game_rule = ffcs_settlement_speed_half } multiply = 0.5 } "
@@ -1032,6 +1031,8 @@ def main() -> int:
         errors.append("settlement growth must scale from incorporated population, not GDP")
     if "resistance" in settlement_values.lower():
         errors.append("settlement script values must not expose removed resistance")
+    if any("malaria" in token.lower() for token in settlement_value_tokens):
+        errors.append("settlement progress must not depend on malaria traits or prevention technology")
 
     region_lock_write = script_tokens(
         "state_region = { set_variable = { name = ffcs_settlement_sponsor_v1"

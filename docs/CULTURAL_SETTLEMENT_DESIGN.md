@@ -62,7 +62,7 @@ After the immediate foothold splits the state, the project variables remain on t
 
 Monthly progress starts at 0.5 points. Add 0.25 per Colonial Affairs level, 0.25 for quinine, 0.5 for civilizing mission, 0.5 for land adjacency and up to 2 points for incorporated population (1 per 10 million). Subtract 0.25 if turmoil reaches 25%.
 
-Severe malaria halves this subtotal until the sponsor researches malaria prevention. Divide by the sponsor's active project count, apply a floor of 0.25, then multiply by 2.5 and the Homeland Settlement Speed game rule before dividing by 3. The rule offers 0.5×, 1×, 2× and 3× for all sponsors. Both the default setting and saves without the rule use 1×. Fractional gains accumulate each month. The overview displays the monthly gain to two decimal places.
+Divide this subtotal by the sponsor's active project count, apply a floor of 0.25, then multiply by 2.5 and the Homeland Settlement Speed game rule before dividing by 3. The rule offers 0.5×, 1×, 2× and 3× for all sponsors. Both the default setting and saves without the rule use 1×. Fractional gains accumulate each month. The overview displays the monthly gain to two decimal places. Severe malaria requires quinine to start a project but does not reduce monthly progress.
 
 Acceptance initializes progress at 25 and immediately transfers one seed province, so every successful action produces a visible foothold. Later province transfers use dynamically spaced progress thresholds and each monthly pulse can transfer at most two provinces. The first transfer spends its threshold, any remaining monthly progress may spend the recalculated second threshold, and excess beyond that second transfer is discarded. New projects therefore cannot build a hidden transfer backlog or reach 100 while another reachable transfer remains. The 50, 75 and 95 thresholds remain presentation milestones only; crossing 50 grants the sponsor a state-region claim once. Territory disconnected by both pixel borders and unconditional map straits remains with the original owner.
 
@@ -87,7 +87,7 @@ After every transfer, the next threshold is recalculated as `current progress + 
 | overseas port cost and provision | reproduced | £100,000 at acceptance; level 1 port after foothold |
 | growth divided among colonies | reproduced in intent | custom active-project divisor |
 | institution/technology scaling | approximated | explicit tiered progress model |
-| malaria/terrain delay | approximated | scripted progress modifiers |
+| malaria/terrain delay | omitted | severe malaria retains the quinine entry requirement only |
 | competition | reproduced | multiple sponsors may compete in one region; each project can take only provinces still owned by its fixed original target |
 | colony tension/native uprising | omitted | no independent resistance timer or resistance-driven failure |
 | colony pause/resume | omitted initially | cancellation is automatic; manual controls can be added later |

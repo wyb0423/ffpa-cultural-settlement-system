@@ -98,15 +98,6 @@ ffcs_monthly_settlement_progress_value = {
 		limit = { turmoil >= 0.25 }
 		subtract = 0.25
 	}
-	if = {
-		limit = {
-			has_state_trait = state_trait_severe_malaria
-			scope:ffcs_value_sponsor = {
-				NOT = { has_technology_researched = malaria_prevention }
-			}
-		}
-		multiply = 0.5
-	}
 
 	divide = {
 		value = scope:ffcs_value_sponsor.var:ffcs_active_settlement_count_v1
