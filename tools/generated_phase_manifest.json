@@ -1,22 +1,22 @@
 {
-  "generator_schema": 6,
-  "selection_mode": "root_bound_staged_uniform_random_frontier",
+  "generator_schema": 7,
+  "selection_mode": "anchored_land_first_1_3_9",
   "state_region_count": 675,
   "province_count": 40718,
   "adjacencies_input_sha256": "e10e1b8296ee10e3cea73180bec223f72a8042e60f03be56ab64a704c5bfb0df",
   "strait_adjacency_edge_count": 227,
   "adjacency_edge_count": 115179,
   "internal_adjacency_edge_count": 100442,
-  "land_seed_candidate_count": 40661,
+  "land_seed_candidate_count": 40507,
   "frontier_candidate_count": 40653,
   "port_seed_count": 372,
-  "transfer_branch_count": 81686,
+  "transfer_branch_count": 81532,
   "disconnected_state_region_count": 44,
   "duplicate_province_resolutions": {
     "xC02050": "STATE_NORTH_ANGOLA"
   },
-  "trigger_output_sha256": "5abcf0954edbac7d18e2de42f527feaf2ea72a4c87d2410b61c7dfd76d431af6",
-  "effect_output_sha256": "695a08bbf5c0c4a063f852f8f858c9079977f909ca63051adb48f6930175e82b",
+  "trigger_output_sha256": "79968e0f85feacab24e1810abd49832c0906d589c16b7a14e86fba1256841405",
+  "effect_output_sha256": "f198aae7008caf5b59c3bcf0a3b89aa13221f9c247c91633131a7fe1cabff097",
   "states": {
     "STATE_ABRUZZO": {
       "province_count": 5,

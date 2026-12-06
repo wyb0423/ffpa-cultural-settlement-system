@@ -31,8 +31,9 @@ py -3 tools\validate_mod.py `
   --core-balance-root '<Core Balance root>'
 ```
 
-The final-stack result must report:
+The final-stack map check uses the same NumPy and Pillow dependencies as the generator. The final-stack result must report:
 
+- exact directed pixel borders for both seed dispatchers, and the distinct land and strait edges for the project frontier;
 - native colony port provision `yes`, cost `100000` and level `1`;
 - a negative colonial-growth remainder after the conservative positive-source bound;
 - exact final Firefall token parity for both replaced laws plus one hard-off field each;
@@ -129,11 +130,11 @@ As a separate negative control, prepare an otherwise eligible homeland state own
 For one valid project, confirm in order:
 
 1. acceptance immediately transfers a visible foothold and emits `PROJECT_CREATED`, `SEED_TRANSFERRED`, `PROJECT_CARRIER_REBOUND` and `PHASE_APPLIED|...|PHASE=1` once; the rebound carrier may remain on the original owner's residual state or follow the sponsor when the whole state changes hands;
-2. the first transferred land province touches sponsor territory by a pixel border or unconditional map strait, while an overseas project is directly adjacent across one sea node and transfers the port province first;
-3. the sponsor emits one `PROJECT_RECOUNTED` on the monthly pulse, progress changes in the next save, never exceeds the next province threshold while a transfer is available, and no pulse transfers more than one later province;
+2. the first transferred land province touches sponsor territory by a pixel border, while an overseas project is directly adjacent across one sea node and transfers the port province first;
+3. the sponsor emits one `PROJECT_RECOUNTED` on the monthly pulse, progress changes in the next save, never exceeds the next province threshold while a transfer is available, and no pulse transfers more than two threshold-based provinces;
 4. crossing 50 emits `PHASE_APPLIED` and `CLAIM_GRANTED` once and gives the sponsor a claim on the state region without a milestone transfer burst;
-5. every later transfer touches any sponsor-owned province in the state region, including a pre-existing sponsor enclave not recorded by this project, and recalculates `ffcs_settlement_next_province_progress_v3`;
-6. completion emits `PROJECT_COMPLETED`, leaves sponsor territory unincorporated unless already incorporated, prevents a new project from reaching 100 while another reachable transfer remains, and completes on the next monthly pulse only after no original-owner province touches any sponsor-owned province in the state region;
+5. every later transfer touches the connected project footprint and recalculates `ffcs_settlement_next_province_progress_v3`. In the Core Balance Uliastai opening, seed `x03AA72` has four eligible neighbours. The distant enclave beside `x03BD0A` must remain unavailable;
+6. with both a land and a strait candidate, only land can transfer. Once land is exhausted, cross the strait and resume land growth. The last province follows the same rule. Complete and release the slot when neither frontier remains;
 7. an overseas project deducts exactly `100000`, creates exactly a level 1 port after the foothold, and gives no refund on cancellation;
 8. sponsor active and target inbound counters return to zero.
 
@@ -148,6 +149,8 @@ Run separate cancellation cases for:
 - the active land or overseas route is lost.
 
 Losing only strategic-region interest must not cancel an active project. Also load a pre-0.3 active project without `ffcs_settlement_route_v2`; its next monthly check must cancel it, preserve transferred territory and recover both counters. A project from the quoted-province-ID or route-scope test build with phase progress but no sponsor-owned recorded province must clear the phantom frontier, re-evaluate the actual route and retry phase 1 on its next sponsor monthly pulse. An active project without `ffcs_settlement_next_province_progress_v3` must derive a threshold before its next monthly gain without resetting its current progress. A new large project whose monthly gain crosses one threshold must transfer exactly one reachable province and keep the unused progress below its recalculated next threshold. A gain large enough to cross two recalculated thresholds must transfer exactly two reachable provinces, discard excess beyond the second threshold and remain below 100 while another reachable transfer exists. A legacy project already at 100 must continue transferring up to two reachable provinces per pulse until it completes.
+
+Load an old multi-centre project. Verify that the first still-owned recorded province becomes the anchor, distant acquisitions keep their owner, and progress, thresholds and counters survive. Save and reload. Cut an intermediate project province and verify the disconnected branch stops contributing candidates. Capture the fixed anchor and verify cancellation even if other project provinces survive.
 
 Each case must emit one `PROJECT_CANCELLED` with the expected reason. No project marker or versioned state variable may remain.
 

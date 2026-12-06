@@ -40,6 +40,7 @@ Do not rename or change the meaning of these without a versioned migration:
 - `ffcs_settlement_schema_v2`
 - `ffcs_settlement_schema_v3`
 - `ffcs_settlement_route_v2`
+- `ffcs_settlement_anchor_v4` (first foothold; older projects adopt the first still-owned recorded province)
 - `ffcs_settlement_provinces_v2`
 - `ffcs_settlement_next_province_progress_v3`
 

@@ -1,0 +1,93 @@
+# Root = project carrier. Only the anchor and acquisition history belong in the save.
+ffcs_clear_frontier_v4 = {
+	clear_variable_list = ffcs_land_one_v4
+	clear_variable_list = ffcs_land_two_v4
+	clear_variable_list = ffcs_land_three_v4
+	clear_variable_list = ffcs_strait_one_v4
+	clear_variable_list = ffcs_strait_two_v4
+	clear_variable_list = ffcs_strait_three_v4
+}
+
+# Root = neighbour province. Each reachable project province contributes once per edge.
+ffcs_visit_neighbour_v4 = {
+	if = {
+		limit = { state.owner = scope:ffcs_settlement_sponsor }
+		scope:ffcs_settlement_project = {
+			if = {
+				limit = {
+					is_target_in_variable_list = { name = ffcs_settlement_provinces_v2 target = prev }
+					NOT = { is_target_in_variable_list = { name = ffcs_visited_v4 target = prev } }
+				}
+				add_to_variable_list = { name = ffcs_visited_v4 target = prev }
+				add_to_variable_list = { name = ffcs_next_wave_v4 target = prev }
+			}
+		}
+	}
+	else_if = {
+		limit = { state.owner = scope:ffcs_settlement_original_owner }
+		scope:ffcs_settlement_project = {
+			if = {
+				limit = { NOT = { is_target_in_variable_list = { name = ffcs_$KIND$_one_v4 target = prev } } }
+				add_to_variable_list = { name = ffcs_$KIND$_one_v4 target = prev }
+			}
+			else_if = {
+				limit = { NOT = { is_target_in_variable_list = { name = ffcs_$KIND$_two_v4 target = prev } } }
+				add_to_variable_list = { name = ffcs_$KIND$_two_v4 target = prev }
+			}
+			else_if = {
+				limit = { NOT = { is_target_in_variable_list = { name = ffcs_$KIND$_three_v4 target = prev } } }
+				add_to_variable_list = { name = ffcs_$KIND$_three_v4 target = prev }
+			}
+		}
+	}
+}
+
+# Root = project carrier. Rebuild from live ownership after a transfer or on the next pulse.
+ffcs_refresh_frontier_v4 = {
+	ffcs_clear_frontier_v4 = yes
+	if = {
+		limit = { has_variable = ffcs_settlement_anchor_v4 var:ffcs_settlement_anchor_v4.state.owner ?= scope:ffcs_settlement_sponsor }
+		add_to_variable_list = { name = ffcs_visited_v4 target = var:ffcs_settlement_anchor_v4 }
+		add_to_variable_list = { name = ffcs_next_wave_v4 target = var:ffcs_settlement_anchor_v4 }
+		while = {
+			limit = { has_variable_list = ffcs_next_wave_v4 }
+			every_in_list = {
+				variable = ffcs_next_wave_v4
+				scope:ffcs_settlement_project = { add_to_variable_list = { name = ffcs_wave_v4 target = prev } }
+			}
+			clear_variable_list = ffcs_next_wave_v4
+			every_in_list = {
+				variable = ffcs_wave_v4
+				save_temporary_scope_as = ffcs_visit_v4
+				scope:ffcs_settlement_project = {
+					ffcs_generated_read_neighbours_v4 = yes
+					every_in_list = { variable = ffcs_land_neighbours_v4 ffcs_visit_neighbour_v4 = { KIND = land } }
+					every_in_list = { variable = ffcs_strait_neighbours_v4 ffcs_visit_neighbour_v4 = { KIND = strait } }
+					clear_variable_list = ffcs_land_neighbours_v4
+					clear_variable_list = ffcs_strait_neighbours_v4
+				}
+			}
+			clear_variable_list = ffcs_wave_v4
+		}
+		clear_variable_list = ffcs_visited_v4
+	}
+}
+
+# Root = project carrier. Each list contains unique candidates with at least N contacts.
+ffcs_choose_frontier_v4 = {
+	random_in_list = {
+		variable = ffcs_$KIND$_one_v4
+		weight = {
+			base = 1
+			modifier = {
+				add = 2
+				prev = { is_target_in_variable_list = { name = ffcs_$KIND$_two_v4 target = prev } }
+			}
+			modifier = {
+				add = 6
+				prev = { is_target_in_variable_list = { name = ffcs_$KIND$_three_v4 target = prev } }
+			}
+		}
+		prev = { set_variable = { name = ffcs_selected_v4 value = prev } }
+	}
+}
