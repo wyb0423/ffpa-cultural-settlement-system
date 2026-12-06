@@ -27,7 +27,10 @@ da_ffcs_establish_cultural_settlement = {
 		}
 		is_at_war = no
 		in_default = no
-		ffcs_below_settlement_cap = yes
+		custom_tooltip = {
+			text = FFCS_BELOW_SETTLEMENT_CAP_TT
+			ffcs_below_settlement_cap = yes
+		}
 	}
 
 	second_state_trigger = {

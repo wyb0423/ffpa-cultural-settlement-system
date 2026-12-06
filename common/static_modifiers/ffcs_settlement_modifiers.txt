@@ -1,2 +1,4 @@
-# Empty by design: this is a player-visible project marker, not a hidden bonus.
-ffcs_cultural_settlement_project = { }
+# Empty modifier stats by design: player-visible project marker with dedicated icon.
+ffcs_cultural_settlement_project = {
+	icon = gfx/interface/icons/ffcs_icons/ffcs_icon_settlement_corridor.dds
+}
