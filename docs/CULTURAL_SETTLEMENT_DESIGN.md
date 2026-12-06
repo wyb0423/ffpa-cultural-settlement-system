@@ -60,14 +60,9 @@ After the immediate foothold splits the state, the project variables remain on t
 
 ## Progress model
 
-Monthly progress is calculated in integer points:
+Monthly progress starts at 0.5 points. Add 0.25 per Colonial Affairs level, 0.25 for quinine, 0.5 for civilizing mission, 0.5 for land adjacency and up to 2 points for incorporated population (1 per 10 million). Subtract 0.25 if turmoil reaches 25%.
 
-- base: 5;
-- colonial affairs institution level: +2/+4/+6/+8/+10;
-- quinine: +2;
-- civilizing mission: +3;
-- land adjacency: +3;
-- active projects divide the final total, with a floor of 1.
+Severe malaria halves this subtotal until the sponsor researches malaria prevention. Divide by the sponsor's active project count, apply a floor of 0.25, then multiply by 2.5 and divide by 3. Fractional gains accumulate each month. The overview displays the monthly gain to two decimal places.
 
 Acceptance initializes progress at 25 and immediately transfers one seed province, so every successful action produces a visible foothold. Later province transfers use dynamically spaced progress thresholds and each monthly pulse can transfer at most two provinces. The first transfer spends its threshold, any remaining monthly progress may spend the recalculated second threshold, and excess beyond that second transfer is discarded. New projects therefore cannot build a hidden transfer backlog or reach 100 while another reachable transfer remains. The 50, 75 and 95 thresholds remain presentation milestones only; crossing 50 grants the sponsor a state-region claim once. Territory disconnected by both pixel borders and unconditional map straits remains with the original owner.
 

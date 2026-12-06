@@ -134,7 +134,7 @@ types ffcs_settlement_overview_types {
 					}
 					textbox = {
 						size = { 40 24 }
-						text = "[State.MakeScope.ScriptValue('ffcs_monthly_settlement_progress_value')|0]"
+						text = "[State.MakeScope.ScriptValue('ffcs_monthly_settlement_progress_value')|2]"
 						default_format = "#p"
 						align = right|nobaseline
 					}

@@ -989,8 +989,7 @@ def main() -> int:
         "turmoil >= 0.25",
         "has_state_trait = state_trait_severe_malaria",
         "value = scope:ffcs_value_sponsor.var:ffcs_active_settlement_count_v1",
-        "min = 0.25",
-        "multiply = 2.5",
+        "min = 0.25 multiply = 2.5 divide = 3 }",
         "ffcs_settlement_progress_fraction = {",
         "ffcs_settlement_phase_value = {",
         "ffcs_settlement_route_value = {",
@@ -1094,7 +1093,7 @@ def main() -> int:
     for required in (
         "JournalEntry.GetCountry.MakeScope.GetList('ffcs_active_settlement_states_v1')",
         "State.MakeScope.ScriptValue('ffcs_settlement_progress_fraction')",
-        "State.MakeScope.ScriptValue('ffcs_monthly_settlement_progress_value')",
+        "[State.MakeScope.ScriptValue('ffcs_monthly_settlement_progress_value')|2]",
         "State.MakeScope.ScriptValue('ffcs_settlement_phase_value')",
         "State.MakeScope.ScriptValue('ffcs_settlement_route_value')",
         "InformationPanelBar.OpenStatePanel(State.AccessSelf)",
