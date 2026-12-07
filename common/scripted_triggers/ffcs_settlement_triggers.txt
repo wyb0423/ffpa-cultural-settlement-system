@@ -50,6 +50,14 @@ ffcs_state_is_in_settlement_scope = {
 	}
 }
 
+# Current scope = target state. The sponsor needs strategic access to the target's port.
+ffcs_state_has_sea_seed = {
+	is_coastal = yes
+	$COUNTRY$ = { has_strategic_adjacency = $STATE$ }
+	$COUNTRY$ = { has_port_country = yes }
+	ffcs_generated_has_port_seed_v2 = { TARGET = $TARGET$ }
+}
+
 # Current scope = state; COUNTRY = acting country; TARGET = target owner; STATE = target state
 ffcs_state_is_eligible_for_settlement = {
 	custom_tooltip = {
@@ -80,11 +88,10 @@ ffcs_state_is_eligible_for_settlement = {
 				COUNTRY = $COUNTRY$
 				TARGET = $TARGET$
 			}
-			AND = {
-				is_coastal = yes
-				$COUNTRY$ = { has_strategic_adjacency = $STATE$ }
-				$COUNTRY$ = { has_port_country = yes }
-				ffcs_generated_has_port_seed_v2 = { TARGET = $TARGET$ }
+			ffcs_state_has_sea_seed = {
+				COUNTRY = $COUNTRY$
+				TARGET = $TARGET$
+				STATE = $STATE$
 			}
 		}
 	}
@@ -114,16 +121,16 @@ ffcs_settlement_project_remains_valid = {
 		AND = {
 			NOT = { has_variable = ffcs_settlement_anchor_v4 }
 			NOT = { has_variable_list = ffcs_settlement_provinces_v2 }
-			OR = {
-				ffcs_generated_has_land_seed_v2 = {
-					COUNTRY = $COUNTRY$
-					TARGET = $TARGET$
-				}
-				AND = {
-					$COUNTRY$ = { has_port_country = yes }
-					is_coastal = yes
-					ffcs_generated_has_port_seed_v2 = {
+			scope:ffcs_settlement_target_state = {
+				OR = {
+					ffcs_generated_has_land_seed_v2 = {
+						COUNTRY = $COUNTRY$
 						TARGET = $TARGET$
+					}
+					ffcs_state_has_sea_seed = {
+						COUNTRY = $COUNTRY$
+						TARGET = $TARGET$
+						STATE = scope:ffcs_settlement_target_state
 					}
 				}
 			}
@@ -163,7 +170,7 @@ ffcs_settlement_project_remains_valid = {
 	$TARGET$ = { is_country_type = decentralized }
 }
 
-# Root = project carrier. Both the monthly loop and the last-province transfer use this frontier.
+# Root = project carrier. The monthly loop can advance while either frontier has candidates.
 ffcs_project_has_frontier_v4 = {
 	OR = {
 		has_variable_list = ffcs_land_one_v4

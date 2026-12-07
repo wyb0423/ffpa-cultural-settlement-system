@@ -686,7 +686,7 @@ def main() -> int:
         "save_temporary_scope_as = ffcs_settlement_project",
         "state_region = { save_temporary_scope_as = ffcs_settlement_state_region }",
         "ffcs_generated_has_land_seed_v2 = { COUNTRY = scope:ffcs_settlement_sponsor TARGET = scope:ffcs_settlement_original_owner }",
-        "else_if = { limit = { ffcs_generated_has_port_seed_v2 = { TARGET = scope:ffcs_settlement_original_owner } } set_variable = { name = ffcs_settlement_route_v2 value = 2 } }",
+        "else_if = { limit = { ffcs_state_has_sea_seed = { COUNTRY = scope:ffcs_settlement_sponsor TARGET = scope:ffcs_settlement_original_owner STATE = scope:ffcs_accept_target_state } } set_variable = { name = ffcs_settlement_route_v2 value = 2 } }",
         "set_variable = { name = ffcs_settlement_route_v2 value = 1 }",
         "set_variable = { name = ffcs_settlement_route_v2 value = 2 }",
         "set_variable = { name = ffcs_settlement_sponsor_v1 value = scope:ffcs_settlement_sponsor }",
@@ -816,13 +816,16 @@ def main() -> int:
         errors.append("player and AI settlement entry must allow any strategic-region interest tier")
     if re.search(r"\$[A-Z_]+\$\.", cap_trigger):
         errors.append("script parameters must not use unsupported chained access")
-    if len(
-        find_token_sequence(
-            trigger_tokens,
-            script_tokens("$COUNTRY$ = { has_strategic_adjacency = $STATE$ }"),
-        )
-    ) != 1:
-        errors.append("overseas entry must require direct strategic adjacency")
+    for required in (
+        "ffcs_state_has_sea_seed = { is_coastal = yes $COUNTRY$ = { has_strategic_adjacency = $STATE$ } "
+        "$COUNTRY$ = { has_port_country = yes } ffcs_generated_has_port_seed_v2 = { TARGET = $TARGET$ } }",
+        "ffcs_state_has_sea_seed = { COUNTRY = $COUNTRY$ TARGET = $TARGET$ STATE = $STATE$ }",
+        "NOT = { has_variable = ffcs_settlement_anchor_v4 } NOT = { has_variable_list = ffcs_settlement_provinces_v2 } "
+        "scope:ffcs_settlement_target_state = { OR = { ffcs_generated_has_land_seed_v2 = { COUNTRY = $COUNTRY$ TARGET = $TARGET$ } "
+        "ffcs_state_has_sea_seed = { COUNTRY = $COUNTRY$ TARGET = $TARGET$ STATE = scope:ffcs_settlement_target_state } } }",
+    ):
+        if not find_token_sequence(trigger_tokens, script_tokens(required)):
+            errors.append(f"entry and anchorless recovery must check the full sea route: {required}")
     if any(
         token.lower() == "root" or token.lower().startswith("root.")
         for token in trigger_tokens
@@ -865,7 +868,8 @@ def main() -> int:
         "every_in_list = { variable = ffcs_settlement_provinces_v2 scope:ffcs_new_settlement_project = { add_to_variable_list = { name = ffcs_settlement_provinces_v2 target = prev } } }",
         "scope:ffcs_old_settlement_project = { ffcs_clear_project_variables_v1 = yes } scope:ffcs_new_settlement_project = { save_temporary_scope_as = ffcs_settlement_project",
         "limit = { ffcs_generated_has_land_seed_v2 = { COUNTRY = scope:ffcs_settlement_sponsor TARGET = scope:ffcs_settlement_original_owner } } scope:ffcs_settlement_project = { set_variable = { name = ffcs_settlement_route_v2 value = 1 } } ffcs_generated_take_land_seed_v2 = { COUNTRY = scope:ffcs_settlement_sponsor TARGET = scope:ffcs_settlement_original_owner PROJECT = scope:ffcs_settlement_project }",
-        "limit = { ffcs_generated_has_port_seed_v2 = { TARGET = scope:ffcs_settlement_original_owner } } scope:ffcs_settlement_project = { set_variable = { name = ffcs_settlement_route_v2 value = 2 } } ffcs_generated_take_port_seed_v2 = { COUNTRY = scope:ffcs_settlement_sponsor TARGET = scope:ffcs_settlement_original_owner PROJECT = scope:ffcs_settlement_project }",
+        "ffcs_transfer_one_settlement_province_v3 = { save_temporary_scope_as = ffcs_settlement_target_state",
+        "limit = { ffcs_state_has_sea_seed = { COUNTRY = scope:ffcs_settlement_sponsor TARGET = scope:ffcs_settlement_original_owner STATE = scope:ffcs_settlement_target_state } } scope:ffcs_settlement_project = { set_variable = { name = ffcs_settlement_route_v2 value = 2 } } ffcs_generated_take_port_seed_v2 = { COUNTRY = scope:ffcs_settlement_sponsor TARGET = scope:ffcs_settlement_original_owner PROJECT = scope:ffcs_settlement_project }",
         "change_variable = { name = ffcs_settlement_progress_v1 add = ffcs_monthly_settlement_progress_value }",
         "save_temporary_scope_as = ffcs_settlement_state",
         "save_temporary_scope_as = ffcs_settlement_project",
@@ -975,11 +979,21 @@ def main() -> int:
     ):
         errors.append("settlement phase 4 must be recorded at 95 progress")
 
-    for phase in (2, 3, 4):
-        if settlement_effects.count(
-            f"post_notification = ffcs_settlement_phase_{phase}"
-        ) != 1:
-            errors.append(f"settlement phase {phase} must post exactly one notification")
+    notices = ("foothold", "phase_2", "phase_3", "phase_4", "completed", "cancelled")
+    notice_region = "state_region = { save_scope_as = ffcs_notice_region }"
+    for notice in notices:
+        post = f"post_notification = ffcs_settlement_{notice}"
+        if len(find_token_sequence(settlement_effect_tokens, script_tokens(post))) != 1:
+            errors.append(f"expected one notification dispatch: {notice}")
+        if not find_token_sequence(settlement_effect_tokens, script_tokens(f"{post} }} clear_saved_scope = ffcs_notice_region")):
+            errors.append(f"{notice} must release its saved scope before the next project")
+        if notice in ("completed", "cancelled"):
+            effect = "complete" if notice == "completed" else "cancel"
+            binding = f"ffcs_{effect}_settlement_project_v1 = {{ save_temporary_scope_as = ffcs_settlement_state {notice_region}"
+        else:
+            binding = f"{notice_region} }} scope:ffcs_settlement_sponsor = {{ {post} }}"
+        if not find_token_sequence(settlement_effect_tokens, script_tokens(binding)):
+            errors.append(f"{notice} must capture its own state region before dispatch or cleanup")
     for target in (
         "scope:ffcs_settlement_state",
         "scope:ffcs_settlement_project",
@@ -1240,6 +1254,22 @@ def main() -> int:
     zh_keys, zh_bom = localization_keys(chinese)
     if not en_bom or not zh_bom:
         errors.append("localization files must use UTF-8 BOM")
+    for path in (english, chinese):
+        entries = dict(re.findall(
+            r'^\s*(notification_ffcs_settlement_\w+):\s*"([^"\n]*)"',
+            path.read_text(encoding="utf-8-sig"),
+            re.MULTILINE,
+        ))
+        for notice in notices:
+            key = f"notification_ffcs_settlement_{notice}"
+            for field in ("name", "desc"):
+                scopes = re.findall(r"\[SCOPE\.[^\]]+\]", entries.get(f"{key}_{field}", ""))
+                expected = ["[SCOPE.sStateRegion('ffcs_notice_region').GetName]"] if field == "desc" or notice == "completed" else []
+                if scopes != expected:
+                    errors.append(f"{path.name}: incorrect notification region in {key}_{field}")
+            tooltip = entries.get(f"{key}_tooltip", "")
+            if f"${key}_name$" not in tooltip or f"${key}_desc$" not in tooltip:
+                errors.append(f"{path.name}: {key}_tooltip must reuse its title and description")
     if set(en_keys) != set(zh_keys):
         errors.append(
             "localization key mismatch: "
@@ -1325,12 +1355,26 @@ def main() -> int:
     if len(find_token_sequence(settlement_effect_tokens, monthly_refresh)) != 2:
         errors.append("both monthly transfer slots must refresh the frontier after transfer")
     for required in (
-        "num_provinces = 1 OR = { scope:ffcs_settlement_project = { ffcs_project_has_frontier_v4 = yes }",
+        "num_provinces = 1 owner = scope:ffcs_settlement_original_owner state_region = scope:ffcs_settlement_project.state_region "
+        "OR = { scope:ffcs_settlement_project = { has_variable = ffcs_settlement_anchor_v4 OR = { "
+        "any_in_list = { variable = ffcs_land_one_v4 state = scope:ffcs_settlement_state } "
+        "any_in_list = { variable = ffcs_strait_one_v4 state = scope:ffcs_settlement_state } } } "
+        "AND = { scope:ffcs_settlement_project = { NOT = { has_variable = ffcs_settlement_anchor_v4 } "
+        "NOT = { has_variable_list = ffcs_settlement_provinces_v2 } } "
+        "state_region = { any_scope_state = { count = 1 owner = scope:ffcs_settlement_original_owner } } "
+        "OR = { AND = { scope:ffcs_settlement_project = { var:ffcs_settlement_route_v2 = 1 } "
+        "ffcs_generated_has_land_seed_v2 = { COUNTRY = scope:ffcs_settlement_sponsor TARGET = scope:ffcs_settlement_original_owner } } "
+        "AND = { scope:ffcs_settlement_project = { var:ffcs_settlement_route_v2 = 2 } ffcs_state_has_sea_seed = { "
+        "COUNTRY = scope:ffcs_settlement_sponsor TARGET = scope:ffcs_settlement_original_owner STATE = scope:ffcs_settlement_state } } } } } } "
+        "set_local_variable = { name = ffcs_claim_final_state_v2 value = 1 } }",
+        "if = { limit = { local_var:ffcs_claim_final_state_v2 = 1 } set_state_owner = scope:ffcs_settlement_sponsor }",
         "ffcs_refresh_frontier_v4 = yes scope:ffcs_settlement_target_state = { if = {",
         "NOT = { has_variable = ffcs_settlement_anchor_v4 } var:ffcs_settlement_phase_v1 >= 1",
     ):
         if not find_token_sequence(settlement_effect_tokens, script_tokens(required)):
             errors.append(f"project completion or recovery gate missing: {required}")
+    if settlement_effect_tokens.count("set_state_owner") != 1:
+        errors.append("only the validated final province may be transferred as a whole state")
     for required in (
         "ffcs_project_has_frontier_v4 = { OR = { has_variable_list = ffcs_land_one_v4 has_variable_list = ffcs_strait_one_v4 } }",
         "NOT = { has_variable = ffcs_settlement_anchor_v4 } NOT = { has_variable_list = ffcs_settlement_provinces_v2 }",
