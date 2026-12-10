@@ -140,6 +140,10 @@ ffcs_monthly_country_pulse_v1 = {
 				ffcs_advance_settlement_project_v1 = yes
 			}
 			if = {
+				limit = { NOT = { has_variable = ffcs_active_settlement_count_v1 } }
+				clear_variable_list = ffcs_active_settlement_states_v1
+			}
+			else_if = {
 				limit = { var:ffcs_active_settlement_count_v1 < 1 }
 				remove_variable = ffcs_active_settlement_count_v1
 				clear_variable_list = ffcs_active_settlement_states_v1

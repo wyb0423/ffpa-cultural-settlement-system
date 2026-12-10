@@ -897,17 +897,26 @@ def main() -> int:
         "remove_variable = ffcs_settlement_resistance_v1",
         "set_variable = { name = ffcs_settlement_schema_v3 value = 1 }",
         "remove_variable = ffcs_settlement_next_province_progress_v3",
-        "value = 100 subtract = local_var:ffcs_current_progress_v3 divide = num_provinces add = local_var:ffcs_current_progress_v3 max = 100",
-        "set_variable = { name = ffcs_transfer_budget_v2 value = 1 }",
+        "ffcs_update_next_province_progress_v3 = { if = { limit = { exists = scope:ffcs_settlement_project "
+        "scope:ffcs_settlement_project = { has_variable = ffcs_settlement_progress_v1 } "
+        "exists = scope:ffcs_settlement_original_owner owner = scope:ffcs_settlement_original_owner "
+        "state_region = scope:ffcs_settlement_project.state_region num_provinces > 0 } "
+        "save_temporary_scope_as = ffcs_settlement_target_state scope:ffcs_settlement_project = { "
+        "set_variable = { name = ffcs_settlement_next_province_progress_v3 value = ffcs_next_province_threshold_v3 } } } }",
+        "remove_variable = ffcs_settlement_next_province_progress_v3 set_variable = { name = ffcs_transfer_budget_v2 value = 1 }",
+        "clear_saved_scope = ffcs_settlement_target_state scope:ffcs_settlement_state_region = { "
+        "every_scope_state = { limit = { owner = scope:ffcs_settlement_original_owner } save_temporary_scope_as = ffcs_settlement_target_state } } "
+        "scope:ffcs_settlement_target_state ?= { ffcs_update_next_province_progress_v3 = yes }",
         "NOT = { has_variable = ffcs_settlement_next_province_progress_v3 }",
         "set_local_variable = { name = ffcs_monthly_can_transfer_v3 value = 0 }",
         "set_local_variable = { name = ffcs_monthly_can_transfer_v3 value = 1 }",
         "set_local_variable = { name = ffcs_monthly_progress_target_v4 value = var:ffcs_settlement_progress_v1 }",
         "set_variable = { name = ffcs_settlement_progress_v1 value = var:ffcs_settlement_next_province_progress_v3 }",
-        "var:ffcs_settlement_progress_v1 >= var:ffcs_settlement_next_province_progress_v3",
-        "local_var:ffcs_monthly_progress_target_v4 >= var:ffcs_settlement_next_province_progress_v3",
+        "has_variable = ffcs_settlement_next_province_progress_v3 var:ffcs_settlement_progress_v1 >= var:ffcs_settlement_next_province_progress_v3",
+        "has_variable = ffcs_settlement_next_province_progress_v3 local_var:ffcs_monthly_progress_target_v4 >= var:ffcs_settlement_next_province_progress_v3",
         "set_variable = { name = ffcs_settlement_progress_v1 value = local_var:ffcs_monthly_progress_target_v4 }",
         "ffcs_transfer_one_settlement_province_v3 = yes",
+        "scope:ffcs_settlement_target_state = { ffcs_complete_settlement_project_v1 = yes }",
         "set_variable = { name = ffcs_settlement_progress_v1 value = 100 }",
         "clear_variable_list = ffcs_settlement_provinces_v2",
         "remove_variable = ffcs_settlement_route_v2",
@@ -935,7 +944,8 @@ def main() -> int:
         "NOT = { state_region = { any_scope_state = { owner = scope:ffcs_settlement_original_owner } } }",
         "ffcs_cancel_settlement_project_v1 = { REASON = TARGET_EXHAUSTED }",
         "ffcs_cancel_settlement_project_v1 = { REASON = PROJECT_INVALID }",
-        "scope:ffcs_settlement_target_state = { if = { limit = { scope:ffcs_settlement_project = { has_variable_list = ffcs_settlement_provinces_v2 } NOT = { scope:ffcs_settlement_project = { ffcs_project_has_frontier_v4 = yes } } } ffcs_complete_settlement_project_v1 = yes } else = { ffcs_apply_monthly_settlement_progress_v1 = yes } }",
+        "scope:ffcs_settlement_target_state = { if = { limit = { scope:ffcs_settlement_project = { has_variable_list = ffcs_settlement_provinces_v2 } NOT = { scope:ffcs_settlement_project = { ffcs_project_has_frontier_v4 = yes } } } ffcs_complete_settlement_project_v1 = yes } "
+        "else_if = { limit = { num_provinces > 0 scope:ffcs_settlement_project = { has_variable = ffcs_settlement_progress_v1 } } ffcs_apply_monthly_settlement_progress_v1 = yes } }",
     ):
         if not find_token_sequence(settlement_effect_tokens, script_tokens(required)):
             errors.append(f"settlement phase state machine missing: {required}")
@@ -1073,6 +1083,8 @@ def main() -> int:
     if script_tokens(rule_path.read_text(encoding="utf-8-sig")) != script_tokens(expected_rule):
         errors.append("settlement speed must offer four settings and default to standard")
     for required in (
+        "ffcs_next_province_threshold_v3 = { value = 100 subtract = var:ffcs_settlement_progress_v1 "
+        "divide = scope:ffcs_settlement_target_state.num_provinces add = var:ffcs_settlement_progress_v1 max = 100 }",
         "ffcs_monthly_settlement_progress_value = { save_temporary_scope_as = ffcs_value_state",
         "add = 0.5",
         "value = scope:ffcs_value_sponsor.cached_ai_incorporated_population divide = 10000000 max = 2",
@@ -1155,7 +1167,10 @@ def main() -> int:
         "add_to_variable_list = { name = ffcs_active_settlement_states_v1 target = prev }",
         "add_journal_entry = { type = je_ffcs_cultural_settlement_overview }",
         "every_state = { limit = { has_variable = ffcs_settlement_sponsor_v1 var:ffcs_settlement_sponsor_v1 ?= scope:ffcs_monthly_sponsor } ffcs_advance_settlement_project_v1 = yes }",
-        "limit = { var:ffcs_active_settlement_count_v1 < 1 } remove_variable = ffcs_active_settlement_count_v1",
+        "ffcs_advance_settlement_project_v1 = yes } "
+        "if = { limit = { NOT = { has_variable = ffcs_active_settlement_count_v1 } } clear_variable_list = ffcs_active_settlement_states_v1 } "
+        "else_if = { limit = { var:ffcs_active_settlement_count_v1 < 1 } remove_variable = ffcs_active_settlement_count_v1 "
+        "clear_variable_list = ffcs_active_settlement_states_v1 }",
         "on_state_owner_change = { on_actions = { ffcs_cancel_project_on_owner_change_v1 ffcs_reconcile_region_on_owner_change_v2 } }",
         "var:ffcs_settlement_sponsor_v1 ?= owner",
         "ffcs_cancel_settlement_project_v1 = { REASON = OWNER_CHANGED }",
@@ -1424,9 +1439,11 @@ def main() -> int:
         promote = f"limit = {{ NOT = {{ is_target_in_variable_list = {{ name = {name} target = prev }} }} }} add_to_variable_list = {{ name = {name} target = prev }}"
         if not find_token_sequence(frontier_tokens, script_tokens(promote)):
             errors.append(f"frontier contact tier missing: {tier}")
-    monthly_refresh = script_tokens("ffcs_transfer_one_settlement_province_v3 = yes scope:ffcs_settlement_project = { ffcs_refresh_frontier_v4 = yes")
-    if len(find_token_sequence(settlement_effect_tokens, monthly_refresh)) != 2:
-        errors.append("both monthly transfer slots must refresh the frontier after transfer")
+    for transfer in ("ffcs_transfer_one_settlement_province_v3 = yes",
+                     "scope:ffcs_settlement_target_state = { ffcs_transfer_one_settlement_province_v3 = yes }"):
+        refresh = script_tokens(transfer + " scope:ffcs_settlement_project = { ffcs_refresh_frontier_v4 = yes")
+        if not find_token_sequence(script_tokens(monthly_effects), refresh):
+            errors.append(f"monthly transfer must refresh the frontier afterwards: {transfer}")
     for required in (
         "num_provinces = 1 owner = scope:ffcs_settlement_original_owner state_region = scope:ffcs_settlement_project.state_region "
         "OR = { scope:ffcs_settlement_project = { has_variable = ffcs_settlement_anchor_v4 OR = { "
@@ -1442,7 +1459,7 @@ def main() -> int:
         "set_local_variable = { name = ffcs_claim_final_state_v2 value = 1 } }",
         "if = { limit = { local_var:ffcs_claim_final_state_v2 = 1 } set_state_owner = scope:ffcs_settlement_sponsor }",
         "ffcs_refresh_frontier_v4 = yes scope:ffcs_settlement_target_state = { if = {",
-        "NOT = { has_variable = ffcs_settlement_anchor_v4 } var:ffcs_settlement_phase_v1 >= 1",
+        "NOT = { has_variable = ffcs_settlement_anchor_v4 } has_variable = ffcs_settlement_progress_v1 var:ffcs_settlement_phase_v1 >= 1",
     ):
         if not find_token_sequence(settlement_effect_tokens, script_tokens(required)):
             errors.append(f"project completion or recovery gate missing: {required}")

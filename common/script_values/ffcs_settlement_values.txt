@@ -1,3 +1,12 @@
+# Evaluated on the project carrier, with the original owner's remaining state selected.
+ffcs_next_province_threshold_v3 = {
+	value = 100
+	subtract = var:ffcs_settlement_progress_v1
+	divide = scope:ffcs_settlement_target_state.num_provinces
+	add = var:ffcs_settlement_progress_v1
+	max = 100
+}
+
 # Root = state carrying a settlement project
 ffcs_monthly_settlement_progress_value = {
 	save_temporary_scope_as = ffcs_value_state
