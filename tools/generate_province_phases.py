@@ -64,7 +64,6 @@ def extract_blocks(text: str) -> list[tuple[str, str]]:
 def parse_state_regions(directory: Path) -> tuple[list[StateRegion], dict[int, list[str]]]:
     regions: list[StateRegion] = []
     names: set[str] = set()
-    occurrences: dict[int, list[str]] = {}
     for path in sorted(directory.glob("*.txt")):
         text = path.read_text(encoding="utf-8-sig")
         for name, body in extract_blocks(text):
@@ -82,16 +81,21 @@ def parse_state_regions(directory: Path) -> tuple[list[StateRegion], dict[int, l
             port = int(port_match.group(1), 16) if port_match else None
             if port not in provinces:
                 port = None
-            for province_id in provinces:
-                occurrences.setdefault(province_id, []).append(name)
             names.add(name)
             regions.append(StateRegion(name, provinces, port))
-    duplicates = {
+    return sorted(regions, key=lambda region: region.name), duplicate_provinces(regions)
+
+
+def duplicate_provinces(regions: list[StateRegion]) -> dict[int, list[str]]:
+    occurrences: dict[int, list[str]] = {}
+    for region in regions:
+        for province_id in region.provinces:
+            occurrences.setdefault(province_id, []).append(region.name)
+    return {
         province_id: owners
         for province_id, owners in occurrences.items()
         if len(owners) > 1
     }
-    return sorted(regions, key=lambda region: region.name), duplicates
 
 
 def build_adjacency(image_path: Path, provinces: set[int]) -> dict[int, set[int]]:
@@ -511,7 +515,7 @@ def main() -> None:
 
     manifest = {
         "generator_schema": 7,
-        "selection_mode": "anchored_land_first_1_3_9",
+        "selection_mode": "anchored_nearest_land_layer_1_3_9",
         "state_region_count": len(regions),
         "province_count": len(resolved),
         "adjacencies_input_sha256": hashlib.sha256(

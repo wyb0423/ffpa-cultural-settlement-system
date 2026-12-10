@@ -9,7 +9,7 @@ import hashlib
 import json
 import re
 import sys
-from collections import Counter
+from collections import Counter, deque
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -253,6 +253,41 @@ def generated_route_edges(
     return edges
 
 
+def validate_konya_frontier(neighbours: dict[int, set[int]]) -> list[str]:
+    """Replay the northern foothold, including a narrow footprint from an older save."""
+    anchor = 0x1D4A61
+    fixtures = (
+        ([], {0x8505DE: 1, 0x9E386C: 1}),
+        ([0x8505DE], {0x9E386C: 3}),
+        ([0x8505DE, 0x9E386C], {0x56087A: 1, 0x93F78F: 1, 0xF7871B: 3}),
+        ([0x8505DE, 0x9E386C, 0xF7871B, 0x472F2C], {0x56087A: 3, 0x93F78F: 9}),
+    )
+    errors = []
+    for history, expected in fixtures:
+        owned = {anchor, *history}
+        distance = {anchor: 0}
+        contacts = Counter()
+        queue = deque([anchor])
+        while queue:
+            source = queue.popleft()
+            for target in neighbours.get(source, ()):
+                if target not in distance:
+                    distance[target] = distance[source] + 1
+                    if target in owned:
+                        queue.append(target)
+                if target not in owned:
+                    contacts[target] += 1
+        nearest = min((distance[target] for target in contacts), default=None)
+        weights = {
+            target: (1, 3, 9)[min(count, 3) - 1]
+            for target, count in contacts.items()
+            if distance[target] == nearest
+        }
+        if weights != expected:
+            errors.append(f"Konya nearest-layer weights differ for {len(owned)} acquired provinces: {weights}")
+    return errors
+
+
 def final_definition_provider(
     stack_roots: list[StackRoot], database: str, key: str
 ) -> tuple[str, Path] | None:
@@ -349,7 +384,9 @@ def validate_final_stack(
                 r"var:ffcs_random_original_owner_v5 \?= p:x([0-9A-Fa-f]{6})\.state\.owner",
                 r"var:ffcs_random_sponsor_v5 \?= p:x([0-9A-Fa-f]{6})\.state\.owner",
             )
-            from generate_province_phases import build_adjacency, parse_state_regions, resolve_duplicate_provinces
+            from generate_province_phases import (
+                build_adjacency, duplicate_provinces, parse_state_regions, resolve_duplicate_provinces,
+            )
 
             image = next((r.path / "map_data/provinces.png" for r in reversed(stack_roots)
                           if (r.path / "map_data/provinces.png").is_file()), None)
@@ -357,13 +394,23 @@ def validate_final_stack(
                 errors.append("final stack has no province image")
             else:
                 regions, duplicates = parse_state_regions(state_region_root)
-                pixel = build_adjacency(image, {int(v, 16) for v in source_provinces})
+                province_ids = {int(v, 16) for v in source_provinces}
+                pixel = build_adjacency(image, province_ids)
+                effective_regions = {r.name: r for r in regions}
                 regions, _ = resolve_duplicate_provinces(regions, duplicates, pixel)
                 membership = {f"{v:06X}": r.name for r in regions for v in r.provinces}
                 for layer in stack_roots[3:]:
                     overrides, _ = parse_state_regions(layer.path / "map_data/state_regions")
-                    if any(region not in regions for region in overrides):
+                    if not overrides:
+                        continue
+                    effective_regions.update((r.name, r) for r in overrides)
+                    # Partial overrides inherit the other regions, including duplicate claims.
+                    merged = sorted(effective_regions.values(), key=lambda r: r.name)
+                    if {p for r in merged for p in r.provinces} == province_ids:
+                        merged, _ = resolve_duplicate_provinces(merged, duplicate_provinces(merged), pixel)
+                    if merged != regions:
                         errors.append(f"{layer.label} changes province or port assignments after Firefall")
+                        break  # Later layers inherit this mismatch.
                 land = {(f"{a:06X}", f"{b:06X}") for a, ns in pixel.items() for b in ns}
                 if trigger_edges != land or effect_edges != land:
                     errors.append("land seed eligibility and transfer must match directed pixel borders")
@@ -388,6 +435,11 @@ def validate_final_stack(
                     errors.append("generated frontier graph differs from final in-region pixel/strait topology")
                 else:
                     report.append(f"frontier: {len(expected_land)//2} land borders, {len(expected_sea)//2} separate straits; seed graph matches {label} map")
+                    konya = {int(p, 16) for p, region in membership.items() if region == "STATE_KONYA"}
+                    konya_errors = validate_konya_frontier({p: pixel[p] & konya for p in konya})
+                    errors.extend(konya_errors)
+                    if not konya_errors:
+                        report.append(f"Konya: {len(konya)} provinces, northern foothold and legacy frontier weights match")
 
     for define, expected in COLONY_PORT_DEFINES.items():
         matches: list[tuple[str, Path, str]] = []
@@ -1329,10 +1381,31 @@ def main() -> int:
         "limit = { state.owner = scope:ffcs_settlement_original_owner }",
         "add_to_variable_list = { name = ffcs_next_wave_v4 target = var:ffcs_settlement_anchor_v4 }",
         "while = { limit = { has_variable_list = ffcs_next_wave_v4 }",
-        "every_in_list = { variable = ffcs_land_neighbours_v4 ffcs_visit_neighbour_v4 = { KIND = land } }",
-        "every_in_list = { variable = ffcs_strait_neighbours_v4 ffcs_visit_neighbour_v4 = { KIND = strait } }",
+        "every_in_list = { variable = ffcs_land_neighbours_v4 ffcs_visit_neighbour_v4 = { KIND = land QUEUE = ffcs_next_wave_v4 } }",
+        "every_in_list = { variable = ffcs_strait_neighbours_v4 ffcs_visit_neighbour_v4 = { KIND = strait QUEUE = ffcs_settled_shores_v5 } }",
         "prev = { set_variable = { name = ffcs_selected_v4 value = prev } }",
         "random_in_list = { variable = ffcs_$KIND$_one_v4 weight = { base = 1",
+        "NOT = { is_target_in_variable_list = { name = $QUEUE$ target = prev } } } "
+        "add_to_variable_list = { name = $QUEUE$ target = prev }",
+        "variable = ffcs_next_wave_v4 scope:ffcs_settlement_project = { "
+        "add_to_variable_list = { name = ffcs_visited_v4 target = prev } "
+        "add_to_variable_list = { name = ffcs_wave_v4 target = prev } } } clear_variable_list = ffcs_next_wave_v4",
+        "limit = { NOT = { is_target_in_variable_list = { name = ffcs_$KIND$_one_v4 target = prev } } } "
+        "if = { limit = { NOT = { has_variable = ffcs_$KIND$_layer_closed_v5 } } "
+        "add_to_variable_list = { name = ffcs_$KIND$_one_v4 target = prev } }",
+        "clear_variable_list = ffcs_wave_v4 "
+        "if = { limit = { has_variable_list = ffcs_land_one_v4 } set_variable = ffcs_land_layer_closed_v5 } "
+        "if = { limit = { has_variable_list = ffcs_strait_one_v4 } set_variable = ffcs_strait_layer_closed_v5 }",
+        "limit = { NOT = { has_variable_list = ffcs_next_wave_v4 } has_variable_list = ffcs_settled_shores_v5 } "
+        "every_in_list = { variable = ffcs_settled_shores_v5 limit = { scope:ffcs_settlement_project = { "
+        "NOT = { is_target_in_variable_list = { name = ffcs_visited_v4 target = prev } } } } "
+        "scope:ffcs_settlement_project = { add_to_variable_list = { name = ffcs_next_wave_v4 target = prev } } } "
+        "clear_variable_list = ffcs_settled_shores_v5",
+        "clear_variable_list = ffcs_visited_v4 "
+        "remove_variable = ffcs_land_layer_closed_v5 remove_variable = ffcs_strait_layer_closed_v5",
+        "limit = { has_variable_list = ffcs_land_one_v4 has_variable_list = ffcs_strait_one_v4 } "
+        "clear_variable_list = ffcs_strait_one_v4 clear_variable_list = ffcs_strait_two_v4 "
+        "clear_variable_list = ffcs_strait_three_v4",
         "modifier = { add = 2 prev = { is_target_in_variable_list = { name = ffcs_$KIND$_two_v4 target = prev } } }",
         "modifier = { add = 6 prev = { is_target_in_variable_list = { name = ffcs_$KIND$_three_v4 target = prev } } }",
     ):
@@ -1346,7 +1419,7 @@ def main() -> int:
     ):
         if not find_token_sequence(settlement_effect_tokens, script_tokens(required)):
             errors.append(f"project anchor lifecycle missing: {required}")
-    for tier in ("one", "two", "three"):
+    for tier in ("two", "three"):
         name = f"ffcs_$KIND$_{tier}_v4"
         promote = f"limit = {{ NOT = {{ is_target_in_variable_list = {{ name = {name} target = prev }} }} }} add_to_variable_list = {{ name = {name} target = prev }}"
         if not find_token_sequence(frontier_tokens, script_tokens(promote)):
@@ -1402,8 +1475,8 @@ def main() -> int:
             errors.append("generated manifest must include unconditional strait adjacency")
         if not manifest.get("adjacencies_input_sha256"):
             errors.append("generated manifest must identify its adjacency input")
-        if manifest.get("selection_mode") != "anchored_land_first_1_3_9":
-            errors.append("generated manifest selection mode must be anchored and land-first")
+        if manifest.get("selection_mode") != "anchored_nearest_land_layer_1_3_9":
+            errors.append("generated manifest must identify nearest-layer land-first selection")
         hashes = (
             (
                 "effect_output_sha256",

@@ -8,7 +8,8 @@ ffcs_clear_frontier_v4 = {
 	clear_variable_list = ffcs_strait_three_v4
 }
 
-# Root = neighbour province. Each reachable project province contributes once per edge.
+# Root = neighbour province. New candidates enter only during the nearest layer.
+# Later layers still contribute contacts to candidates already in that pool.
 ffcs_visit_neighbour_v4 = {
 	if = {
 		limit = { state.owner = scope:ffcs_settlement_sponsor }
@@ -17,9 +18,9 @@ ffcs_visit_neighbour_v4 = {
 				limit = {
 					is_target_in_variable_list = { name = ffcs_settlement_provinces_v2 target = prev }
 					NOT = { is_target_in_variable_list = { name = ffcs_visited_v4 target = prev } }
+					NOT = { is_target_in_variable_list = { name = $QUEUE$ target = prev } }
 				}
-				add_to_variable_list = { name = ffcs_visited_v4 target = prev }
-				add_to_variable_list = { name = ffcs_next_wave_v4 target = prev }
+				add_to_variable_list = { name = $QUEUE$ target = prev }
 			}
 		}
 	}
@@ -28,7 +29,10 @@ ffcs_visit_neighbour_v4 = {
 		scope:ffcs_settlement_project = {
 			if = {
 				limit = { NOT = { is_target_in_variable_list = { name = ffcs_$KIND$_one_v4 target = prev } } }
-				add_to_variable_list = { name = ffcs_$KIND$_one_v4 target = prev }
+				if = {
+					limit = { NOT = { has_variable = ffcs_$KIND$_layer_closed_v5 } }
+					add_to_variable_list = { name = ffcs_$KIND$_one_v4 target = prev }
+				}
 			}
 			else_if = {
 				limit = { NOT = { is_target_in_variable_list = { name = ffcs_$KIND$_two_v4 target = prev } } }
@@ -47,13 +51,15 @@ ffcs_refresh_frontier_v4 = {
 	ffcs_clear_frontier_v4 = yes
 	if = {
 		limit = { has_variable = ffcs_settlement_anchor_v4 var:ffcs_settlement_anchor_v4.state.owner ?= scope:ffcs_settlement_sponsor }
-		add_to_variable_list = { name = ffcs_visited_v4 target = var:ffcs_settlement_anchor_v4 }
 		add_to_variable_list = { name = ffcs_next_wave_v4 target = var:ffcs_settlement_anchor_v4 }
 		while = {
 			limit = { has_variable_list = ffcs_next_wave_v4 }
 			every_in_list = {
 				variable = ffcs_next_wave_v4
-				scope:ffcs_settlement_project = { add_to_variable_list = { name = ffcs_wave_v4 target = prev } }
+				scope:ffcs_settlement_project = {
+					add_to_variable_list = { name = ffcs_visited_v4 target = prev }
+					add_to_variable_list = { name = ffcs_wave_v4 target = prev }
+				}
 			}
 			clear_variable_list = ffcs_next_wave_v4
 			every_in_list = {
@@ -61,15 +67,43 @@ ffcs_refresh_frontier_v4 = {
 				save_temporary_scope_as = ffcs_visit_v4
 				scope:ffcs_settlement_project = {
 					ffcs_generated_read_neighbours_v4 = yes
-					every_in_list = { variable = ffcs_land_neighbours_v4 ffcs_visit_neighbour_v4 = { KIND = land } }
-					every_in_list = { variable = ffcs_strait_neighbours_v4 ffcs_visit_neighbour_v4 = { KIND = strait } }
+					every_in_list = { variable = ffcs_land_neighbours_v4 ffcs_visit_neighbour_v4 = { KIND = land QUEUE = ffcs_next_wave_v4 } }
+					every_in_list = { variable = ffcs_strait_neighbours_v4 ffcs_visit_neighbour_v4 = { KIND = strait QUEUE = ffcs_settled_shores_v5 } }
 					clear_variable_list = ffcs_land_neighbours_v4
 					clear_variable_list = ffcs_strait_neighbours_v4
 				}
 			}
 			clear_variable_list = ffcs_wave_v4
+			if = {
+				limit = { has_variable_list = ffcs_land_one_v4 }
+				set_variable = ffcs_land_layer_closed_v5
+			}
+			if = {
+				limit = { has_variable_list = ffcs_strait_one_v4 }
+				set_variable = ffcs_strait_layer_closed_v5
+			}
+			# Land paths on this island take precedence over even an already held strait.
+			# A recorded far shore starts the next island's land layers after this one.
+			if = {
+				limit = { NOT = { has_variable_list = ffcs_next_wave_v4 } has_variable_list = ffcs_settled_shores_v5 }
+				every_in_list = {
+					variable = ffcs_settled_shores_v5
+					limit = { scope:ffcs_settlement_project = { NOT = { is_target_in_variable_list = { name = ffcs_visited_v4 target = prev } } } }
+					scope:ffcs_settlement_project = { add_to_variable_list = { name = ffcs_next_wave_v4 target = prev } }
+				}
+				clear_variable_list = ffcs_settled_shores_v5
+			}
 		}
 		clear_variable_list = ffcs_visited_v4
+		remove_variable = ffcs_land_layer_closed_v5
+		remove_variable = ffcs_strait_layer_closed_v5
+		# Completion and normal transfers use the same land-first frontier.
+		if = {
+			limit = { has_variable_list = ffcs_land_one_v4 has_variable_list = ffcs_strait_one_v4 }
+			clear_variable_list = ffcs_strait_one_v4
+			clear_variable_list = ffcs_strait_two_v4
+			clear_variable_list = ffcs_strait_three_v4
+		}
 	}
 }
 

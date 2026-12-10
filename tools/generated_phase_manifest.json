@@ -1,6 +1,6 @@
 {
   "generator_schema": 7,
-  "selection_mode": "anchored_land_first_1_3_9",
+  "selection_mode": "anchored_nearest_land_layer_1_3_9",
   "state_region_count": 675,
   "province_count": 40718,
   "adjacencies_input_sha256": "e10e1b8296ee10e3cea73180bec223f72a8042e60f03be56ab64a704c5bfb0df",
