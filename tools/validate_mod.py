@@ -396,9 +396,9 @@ def validate_final_stack(
                 regions, duplicates = parse_state_regions(state_region_root)
                 province_ids = {int(v, 16) for v in source_provinces}
                 pixel = build_adjacency(image, province_ids)
-                effective_regions = {r.name: r for r in regions}
-                regions, _ = resolve_duplicate_provinces(regions, duplicates, pixel)
-                membership = {f"{v:06X}": r.name for r in regions for v in r.provinces}
+                allowed = {r.name: r for r in regions}
+                effective_regions = allowed.copy()
+                regions, resolutions = resolve_duplicate_provinces(regions, duplicates, pixel)
                 for layer in stack_roots[3:]:
                     overrides, _ = parse_state_regions(layer.path / "map_data/state_regions")
                     if not overrides:
@@ -406,11 +406,32 @@ def validate_final_stack(
                     effective_regions.update((r.name, r) for r in overrides)
                     # Partial overrides inherit the other regions, including duplicate claims.
                     merged = sorted(effective_regions.values(), key=lambda r: r.name)
-                    if {p for r in merged for p in r.provinces} == province_ids:
-                        merged, _ = resolve_duplicate_provinces(merged, duplicate_provinces(merged), pixel)
+                    if {p for r in merged for p in r.provinces} != province_ids:
+                        errors.append(f"{layer.label} changes the province inventory")
+                        break
+                    claims = duplicate_provinces(merged)
+                    if layer.label == "firefall_compat" and duplicates and not claims:
+                        # The map patch may settle an ambiguous upstream claim. It must
+                        # preserve every uncontested province, port and region.
+                        if set(allowed) == set(effective_regions) and all(
+                            r.port == allowed[r.name].port
+                            and set(allowed[r.name].provinces) - duplicates.keys() <= set(r.provinces)
+                            and set(r.provinces) <= set(allowed[r.name].provinces)
+                            for r in merged
+                        ):
+                            regions, resolutions = merged, {}
+                    merged, _ = resolve_duplicate_provinces(merged, claims, pixel)
                     if merged != regions:
                         errors.append(f"{layer.label} changes province or port assignments after Firefall")
                         break  # Later layers inherit this mismatch.
+                if resolutions != manifest.get("duplicate_province_resolutions"):
+                    errors.append("regenerate the phase manifest from the effective state regions")
+                for region in regions:
+                    record = manifest["states"].get(region.name, {})
+                    port = f"x{region.port:06X}" if region.port is not None else None
+                    if len(region.provinces) != record.get("province_count") or port != record.get("port"):
+                        errors.append(f"effective province count or port changed for {region.name}")
+                membership = {f"{v:06X}": r.name for r in regions for v in r.provinces}
                 land = {(f"{a:06X}", f"{b:06X}") for a, ns in pixel.items() for b in ns}
                 if trigger_edges != land or effect_edges != land:
                     errors.append("land seed eligibility and transfer must match directed pixel borders")
