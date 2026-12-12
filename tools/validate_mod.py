@@ -1228,6 +1228,7 @@ def main() -> int:
     for required in (
         "JournalEntry.GetCountry.MakeScope.GetList('ffcs_active_settlement_states_v1')",
         "State.MakeScope.ScriptValue('ffcs_settlement_progress_fraction')",
+        'text = "FFCS_SETTLEMENT_PROGRESS_DISPLAY"',
         "[State.MakeScope.ScriptValue('ffcs_monthly_settlement_progress_value')|2]",
         "State.MakeScope.ScriptValue('ffcs_settlement_phase_value')",
         "State.MakeScope.ScriptValue('ffcs_settlement_route_value')",
@@ -1364,6 +1365,11 @@ def main() -> int:
             f"English-only={sorted(set(en_keys) - set(zh_keys))}, "
             f"Chinese-only={sorted(set(zh_keys) - set(en_keys))}"
         )
+    for key in ("FFCS_SETTLEMENT_PROGRESS_DISPLAY",
+                "da_ffcs_establish_cultural_settlement_action_notification_third_party_name",
+                "da_ffcs_establish_cultural_settlement_action_notification_third_party_desc"):
+        if key not in en_keys or key not in zh_keys:
+            errors.append(f"missing settlement notification or progress text: {key}")
     obsolete_resistance_keys = {
         "FFCS_SETTLEMENT_RESISTANCE_LABEL",
         "notification_ffcs_settlement_setback_name",

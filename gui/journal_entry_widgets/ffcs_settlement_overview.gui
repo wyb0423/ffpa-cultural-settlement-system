@@ -76,7 +76,7 @@ types ffcs_settlement_overview_types {
 
 					textbox = {
 						layoutpolicy_horizontal = expanding
-						text = "[State.MakeScope.ScriptValue('ffcs_settlement_progress_value')|0]/100"
+						text = "FFCS_SETTLEMENT_PROGRESS_DISPLAY"
 						align = right|nobaseline
 					}
 				}
