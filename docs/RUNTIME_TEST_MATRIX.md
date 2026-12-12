@@ -17,13 +17,13 @@ Use a disposable save. Do not benchmark performance while diagnostic logging is 
 Run local validation:
 
 ```powershell
-py -3 tools\validate_mod.py
+py -3.11 tools\validate_mod.py
 ```
 
 Run final-stack validation by supplying installation paths as arguments. Paths are development inputs and must not be written into portable Mod data:
 
 ```powershell
-py -3 tools\validate_mod.py `
+py -3.11 tools\validate_mod.py `
   --game-root '<Victoria 3 game data root>' `
   --tech-res-root '<Tech & Res root>' `
   --firefall-root '<Firefall root>' `
@@ -39,6 +39,17 @@ The final-stack map check uses the same NumPy and Pillow dependencies as the gen
 - exact final Firefall token parity for both replaced laws plus one hard-off field each;
 - exact Core Balance AI token parity plus one shared two-law gate;
 - the expected final upstream law and company-charter providers for both laws.
+
+### Regression controls after changing the map or generated data
+
+Use Python 3.11 with NumPy and Pillow for the map comparison. When reproducing generation, use `tools/generate_province_phases.py` with `--state-regions`, `--provinces-image` and `--adjacencies` from the same resolved installation. Direct `--effects-output`, `--triggers-output` and `--manifest` to temporary files for a read-only comparison.
+
+| Case | Check |
+|---|---|
+| Raw duplicate claim resolved by the compatibility layer | Confirm `xC02050` belongs only to South Cameroon in the resolved map. Verify the manifest reflects the resolution even when route scripts did not change. |
+| Negative control in a temporary fixture | Move an uncontested province or change a port. The validator must reject the fixture even when province totals agree. |
+| Journal reads 100 while still open | Record unrounded progress, `ffcs_settlement_next_province_progress_v3` and the two frontier lists. Advance one monthly pulse and compare the anchor, transferred provinces and notifications. |
+| Third-party observer | Confirm the action title and description for both the actor and an observer in English and Simplified Chinese. Check that each row displays its own progress and monthly gain. |
 
 ## Diagnostic switch
 

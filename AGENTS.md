@@ -2,7 +2,7 @@
 
 ## Scope
 
-This Victoria 3 1.15 mod replaces the native player, AI and company-charter paths for Colonial Resettlement and Frontier Colonization with a custom, primary-culture-homeland-only settlement system. It is designed for the final database produced by:
+This Victoria 3 1.15 mod replaces the native player, AI and company-charter paths for Colonial Resettlement and Frontier Colonization with a custom settlement system. Targets must initially be homelands of a sponsor primary culture. Neoimperialism lifts this restriction. It is designed for the final database produced by:
 
 1. `[1.15] Tech & Res`
 2. `2050: The Fire Falls`
@@ -46,7 +46,14 @@ Do not rename or change the meaning of these without a versioned migration:
 
 ## Generated data
 
-`common/scripted_effects/ffcs_generated_province_phases.txt` and `common/scripted_triggers/ffcs_generated_province_routes.txt` are generated from the Firefall state-region database and `provinces.png`. Keep them directly inside their database directories because Victoria 3 does not load these databases recursively. Modify the generator, not the generated files. Generated effects must use unquoted literal province database IDs because Victoria 3 1.13 has no proven dynamic province-list effect input. Generated seed triggers must receive sponsor and target-owner scopes explicitly and must not depend on the caller's `root` scope.
+`common/scripted_effects/ffcs_generated_province_phases.txt` and `common/scripted_triggers/ffcs_generated_province_routes.txt` are generated from the effective Firefall state regions, `provinces.png` and `adjacencies.csv`. Keep them directly inside their database directories because Victoria 3 does not load these databases recursively. Modify the generator, not the generated files. Generated effects must use unquoted literal province database IDs to preserve the literal province references verified by the generator. Generated seed triggers must receive sponsor and target-owner scopes explicitly and must not depend on the caller's `root` scope.
+
+## Regression rules for routes and journal rows
+
+- Apply partial state overrides on top of inherited regions. Accept resolution of an upstream duplicate only when the province stays with an original claimant, the full province inventory and uncontested assignments are preserved, and ports and region keys remain intact. Reject a later reassignment even if the total count stays constant.
+- Compare the manifest’s duplicate resolutions, per-region counts, port IDs, adjacency input and generated hashes against the resolved map. Regenerate effects, triggers and the manifest from the same inputs. When only a manifest changes, verify both generated scripts are still byte-identical.
+- Check every caller after a trigger signature change. In particular `ffcs_project_has_frontier_v4` reads land and strait candidate lists on the project carrier. Test an exhausted land frontier with a valid strait, a missing anchor in a legacy save and competition for the original owner’s last province. Never infer exhaustion from a rounded percentage.
+- Keep `FFCS_SETTLEMENT_PROGRESS_DISPLAY` in both languages and evaluate it in the state row. Verify the ordinary and `_third_party_name` / `_third_party_desc` notification keys. Reuse the ordinary text only when both audiences have the required scopes.
 
 ## Required checks
 

@@ -1,6 +1,6 @@
 # FFPA — Cultural Settlement System
 
-This mod completely replaces engine-native colonization for countries using **Colonial Resettlement** or **Frontier Colonization**. A settlement can only target a state region owned by a decentralized country that is a homeland of one of the acting country's primary cultures.
+This mod completely replaces engine-native colonization for countries using **Colonial Resettlement** or **Frontier Colonization**. The target must belong to a decentralized country. Initially it must also be a homeland of one of the sponsor's primary cultures. Researching Neoimperialism lifts the homeland restriction. The other eligibility and route checks still apply.
 
 The player starts a project through the **Establish Homeland Settlement** diplomatic action and chooses the exact target state. Acceptance immediately establishes the first visible foothold. AI countries use a half-yearly dispatcher with the same hard eligibility checks and shared startup effect. Each Colonial Affairs institution level supports two concurrent projects, for a level 1–5 range of 2/4/6/8/10. Different countries may compete in the same state region, but one sponsor cannot run two projects there. Land projects start on a province sharing a real border with sponsor territory; overseas projects must be directly adjacent across one sea node, cost £100,000, start at the port province and create a level 1 port with the foothold. Monthly progress can transfer up to two provinces from the original target. Growth follows the sponsor-owned project provinces connected to the first foothold. Each transfer draws from the nearest available land layer around the foothold. Within that layer, candidates touching one, two or at least three connected project provinces have relative weights of 1, 3 and 9. A project crosses a same-region strait after exhausting its reachable land. Land expansion then spreads out from the acquired shore.
 
@@ -15,6 +15,14 @@ Both laws receive a hard negative colonial-growth-generation sentinel. Victoria 
 3. `2050 Firefall — Victoria 3 1.15 Compatibility`
 4. `2050 Firefall — Core Balance Adapter`
 5. `FFPA — Cultural Settlement System`
+
+## Troubleshooting after a map or game update
+
+- **A route disappears.** Check the final province owner, the state’s port province and the applicable land or sea connection. A coastal state alone does not prove the sponsor controls a usable port. Compare the effective map after the compatibility and Core Balance layers with the generated manifest.
+- **The journal shows 100 but a project is active.** The label rounds to an integer. Check the saved progress, next transfer threshold, original owner, anchor and reachable frontier before changing anything. A rounded label cannot establish that a transfer ran.
+- **A notification shows a raw key.** Test the initiating country and an observer separately. Each language needs the third-party name and description as well as the ordinary keys. Confirm that the progress display resolves on the state row.
+
+See the [runtime test matrix](docs/RUNTIME_TEST_MATRIX.md) for the controls to run before and after a map change.
 
 ## Important limitation
 
