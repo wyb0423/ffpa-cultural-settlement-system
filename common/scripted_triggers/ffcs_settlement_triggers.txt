@@ -50,12 +50,15 @@ ffcs_state_is_in_settlement_scope = {
 	}
 }
 
-# Current scope = target state. The sponsor needs strategic access to the target's port.
+# Single-province islands use the same sea access and immediate completion as ports.
 ffcs_state_has_sea_seed = {
 	is_coastal = yes
 	$COUNTRY$ = { has_strategic_adjacency = $STATE$ }
 	$COUNTRY$ = { has_port_country = yes }
-	ffcs_generated_has_port_seed_v2 = { TARGET = $TARGET$ }
+	OR = {
+		ffcs_generated_has_port_seed_v2 = { TARGET = $TARGET$ }
+		ffcs_generated_has_island_seed_v1 = { TARGET = $TARGET$ STATE = $STATE$ }
+	}
 }
 
 # Current scope = state; COUNTRY = acting country; TARGET = target owner; STATE = target state

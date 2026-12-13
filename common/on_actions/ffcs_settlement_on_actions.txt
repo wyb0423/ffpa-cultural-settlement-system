@@ -22,10 +22,12 @@ ffcs_half_yearly_ai_settlement_pulse_v1 = {
 		random_state = {
 			limit = {
 				owner = { is_country_type = decentralized }
+				# Keep the candidate state when the sea check scopes into the sponsor.
+				save_temporary_scope_as = ffcs_ai_candidate_state
 				ffcs_state_is_eligible_for_settlement = {
 					COUNTRY = scope:ffcs_ai_settlement_sponsor
 					TARGET = owner
-					STATE = this
+					STATE = scope:ffcs_ai_candidate_state
 				}
 			}
 			save_temporary_scope_as = ffcs_ai_settlement_state

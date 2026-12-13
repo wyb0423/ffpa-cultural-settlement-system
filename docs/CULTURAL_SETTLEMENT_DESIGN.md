@@ -29,7 +29,7 @@ A project may start only when all of the following are true:
 - actor is recognized or unrecognized, but not decentralized;
 - target is decentralized;
 - selected state is a primary-culture homeland of the actor;
-- actor has an actual province border with the target, or direct strategic adjacency across one sea node to a target-controlled port province;
+- actor has an actual province border with the target, or direct strategic adjacency across one sea node to a target-controlled port province or an isolated single-province coastal state;
 - selected state has no active `ffcs` project;
 - actor has no other active project in the selected state region; projects sponsored by other countries are allowed;
 - actor is below its custom project cap of two projects per Colonial Affairs level;
@@ -70,7 +70,7 @@ The institution is read through proven 1–5 trigger tiers because Victoria 3 1.
 
 ## Province progress
 
-The generator separates four-neighbour land borders (with horizontal wrapping) from unconditional sea straits. A land seed requires a real border with the sponsor. An overseas seed uses the target-owned regional port and requires direct strategic adjacency. Each project stores its seed in `ffcs_settlement_anchor_v4`. Older projects adopt their first surviving recorded acquisition on the next pulse. State-carrier rebinding copies the anchor with the acquisition history.
+The generator separates four-neighbour land borders (with horizontal wrapping) from unconditional sea straits. A land seed requires a real border with the sponsor. Overseas routes require a sponsor port and direct strategic adjacency to the coastal target. The usual landing site is the target-held regional port. A one-province state with no pixel land borders can instead land directly on its own island, even if it has a strait. The island check binds the exact selected state and owner. Immediate completion rechecks the same route before transferring the state and provisioning its port. Each continuing project stores its seed in `ffcs_settlement_anchor_v4`. Older projects adopt their first surviving recorded acquisition on the next pulse. State-carrier rebinding copies the anchor with the acquisition history.
 
 To build the frontier, traverse only recorded, currently sponsor-owned provinces reachable from the anchor within the region. Visit the anchor’s land neighbours in order of their shortest distance through the project footprint. Admit all original-owner candidates in the first land layer with a frontier. Later layers can add contacts to those candidates. Count one contact per adjoining project province, with weights of 1, 3 and 9 for one, two and at least three contacts. After traversing the land component, use recorded, still-owned far shores as the starting points for the next islands’ land layers. This also handles old projects with multiple landings. A new strait crossing uses the nearest eligible strait layer only when all reachable islands lack land candidates. Each refresh derives the layers from current ownership, the saved anchor and the acquisition history. Rebuild on each project pulse and after every monthly transfer. The last-province check and early completion read the same frontier. Losing an established anchor cancels the project.
 
@@ -81,8 +81,8 @@ After every transfer, the next threshold is recalculated as `current progress + 
 | Native behavior | Result | Notes |
 |---|---|---|
 | exact target eligibility | reproduced | hard state trigger for both player and AI |
-| coastal/adjacent access | reproduced | actual province border or one-sea-node strategic adjacency to a target-controlled port province |
-| initial foothold | reproduced | land-border seed or port seed transferred on acceptance |
+| coastal/adjacent access | reproduced | actual province border or one-sea-node strategic adjacency to a target-controlled port province or an isolated single-province coastal state |
+| initial foothold | reproduced | land or port foothold, or immediate single-island transfer on acceptance |
 | province-by-province visual growth | approximated | one contiguous project-frontier province at each dynamic threshold |
 | overseas port cost and provision | reproduced | £100,000 at acceptance; level 1 port after foothold |
 | growth divided among colonies | reproduced in intent | custom active-project divisor |

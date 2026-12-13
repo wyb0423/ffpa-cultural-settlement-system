@@ -1,5 +1,5 @@
 {
-  "generator_schema": 7,
+  "generator_schema": 8,
   "selection_mode": "anchored_nearest_land_layer_1_3_9",
   "state_region_count": 675,
   "province_count": 40718,
@@ -8,12 +8,13 @@
   "adjacency_edge_count": 115179,
   "internal_adjacency_edge_count": 100442,
   "land_seed_candidate_count": 40507,
+  "island_seed_candidate_count": 192,
   "frontier_candidate_count": 40653,
   "port_seed_count": 372,
   "transfer_branch_count": 81532,
   "disconnected_state_region_count": 44,
   "duplicate_province_resolutions": {},
-  "trigger_output_sha256": "79968e0f85feacab24e1810abd49832c0906d589c16b7a14e86fba1256841405",
+  "trigger_output_sha256": "b06371ca4967d05b14a46c38067f21a82daf61c791d6b430807c844d53143f9b",
   "effect_output_sha256": "f90d33fdb5c8741ee4177c3f334d4f1f4751afddf4572e4a8b9d5eb46d3ac4a4",
   "states": {
     "STATE_ABRUZZO": {

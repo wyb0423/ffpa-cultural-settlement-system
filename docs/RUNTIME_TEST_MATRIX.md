@@ -34,6 +34,7 @@ py -3.11 tools\validate_mod.py `
 The final-stack map check uses the same NumPy and Pillow dependencies as the generator. The final-stack result must report:
 
 - exact directed pixel borders for both seed dispatchers, and the distinct land and strait edges for the project frontier;
+- all isolated non-port provinces as island candidates, including Hormuz even with its mainland strait;
 - native colony port provision `yes`, cost `100000` and level `1`;
 - a negative colonial-growth remainder after the conservative positive-source bound;
 - exact final Firefall token parity for both replaced laws plus one hard-off field each;
@@ -151,10 +152,20 @@ For one valid project, confirm in order:
 
 A selectable target state with only one remaining province must instead transfer and complete immediately on acceptance, including the normal overseas charge when applicable.
 
-Run separate cancellation cases for:
+### Hormuz island landing
+
+1. Use a copy of the Ottoman save with Neoimperialism, a port on the Persian Gulf and a free slot. Confirm J74 holds only `x0170A0` in `STATE_LARISTAN` while Iran owns `x350DED`. The strait to `xAAA21C` must not count as a free land route.
+2. Preview the action twice. Neither preview should deduct funds. Accept once and verify route 2, one £100,000 charge, immediate transfer of the island and a level 1 port if absent. Iran keeps its mainland, designated port and existing port levels.
+3. Check that the sponsor's project count returns to its previous value and no project modifier or journal row remains. Reload, advance a month and verify no second charge or transfer.
+4. Repeat with the AI eligibility probe and half-yearly pulse. Check that the candidate state survives the switch to sponsor scope. Without a sponsor port or strategic adjacency, neither entry path should qualify.
+5. Negative controls with no land route or target-held regional port include a one-province coastal mainland state and a multi-province state containing an isolated island. Neither may use the fallback.
+
+### Cancellation and recovery
+
+Run separate cancellation cases for ongoing multi-province projects.
 
 - sponsor changes away from both FFCS laws;
-- target ceases to be a primary-culture homeland;
+- target ceases to be a primary-culture homeland before Neoimperialism;
 - target owner changes externally;
 - sponsor becomes invalid or hostile to the current target owner;
 - the active land or overseas route is lost.

@@ -276,6 +276,28 @@ def generated_route_edges(
     return edges
 
 
+def island_seed_candidates(text: str) -> set[tuple[str, str]] | None:
+    """Read only the guarded single-state fallback, rejecting broader conditions."""
+    block = re.search(
+        r"^ffcs_generated_has_island_seed_v1 = \{\n"
+        r"\tnum_provinces = 1\n\towner = \$TARGET\$\n\tOR = \{\n"
+        r"(.*?)^\t\}\n\}",
+        text, re.MULTILINE | re.DOTALL,
+    )
+    if not block:
+        return None
+    candidates = set()
+    for line in block[1].splitlines():
+        entry = re.fullmatch(
+            r"\s*AND = \{ state_region = s:(STATE_\w+) p:x([0-9A-F]{6})\.state = \$STATE\$ \}",
+            line,
+        )
+        if not entry or entry.groups() in candidates:
+            return None
+        candidates.add(entry.groups())
+    return candidates
+
+
 def validate_konya_frontier(neighbours: dict[int, set[int]]) -> list[str]:
     """Replay the northern foothold, including a narrow footprint from an older save."""
     anchor = 0x1D4A61
@@ -458,6 +480,15 @@ def validate_final_stack(
                 land = {(f"{a:06X}", f"{b:06X}") for a, ns in pixel.items() for b in ns}
                 if trigger_edges != land or effect_edges != land:
                     errors.append("land seed eligibility and transfer must match directed pixel borders")
+                # Use the final map without strait edges. Check borders across regions too.
+                ports = {r.port for r in regions}
+                islands = {(membership[f"{p:06X}"], f"{p:06X}") for p, ns in pixel.items()
+                           if not ns and p not in ports}
+                if island_seed_candidates(generated_trigger_text) != islands:
+                    errors.append("island landing candidates differ from isolated non-port provinces")
+                if ("STATE_LARISTAN", "0170A0") not in islands:
+                    errors.append("Hormuz island must remain eligible despite its strait to the mainland")
+                report.append(f"island landing candidates: {len(islands)} isolated non-port provinces")
                 expected_land = {(a, b) for a, b in land if membership[a] == membership[b]}
                 expected_sea = {(u, v) for a, b in strait_edges for u, v in ((a, b), (b, a))
                                 if membership[u] == membership[v] and (u, v) not in land}
@@ -759,7 +790,10 @@ def main() -> int:
     for required in (
         "on_half_yearly_pulse_country = { on_actions = { ffcs_half_yearly_ai_settlement_pulse_v1 } }",
         "ffcs_half_yearly_ai_settlement_pulse_v1 = { trigger = { is_ai = yes",
-        "random_state = { limit = { owner = { is_country_type = decentralized } ffcs_state_is_eligible_for_settlement = { COUNTRY = scope:ffcs_ai_settlement_sponsor TARGET = owner STATE = this } }",
+        "random_state = { limit = { owner = { is_country_type = decentralized } "
+        "save_temporary_scope_as = ffcs_ai_candidate_state "
+        "ffcs_state_is_eligible_for_settlement = { COUNTRY = scope:ffcs_ai_settlement_sponsor "
+        "TARGET = owner STATE = scope:ffcs_ai_candidate_state } }",
         "scope:ffcs_ai_settlement_state = { ffcs_start_settlement_project_v1 = { COUNTRY = scope:ffcs_ai_settlement_sponsor TARGET = scope:ffcs_ai_settlement_target } }",
     ):
         if not find_token_sequence(on_action_tokens, script_tokens(required)):
@@ -917,7 +951,8 @@ def main() -> int:
         errors.append("script parameters must not use unsupported chained access")
     for required in (
         "ffcs_state_has_sea_seed = { is_coastal = yes $COUNTRY$ = { has_strategic_adjacency = $STATE$ } "
-        "$COUNTRY$ = { has_port_country = yes } ffcs_generated_has_port_seed_v2 = { TARGET = $TARGET$ } }",
+        "$COUNTRY$ = { has_port_country = yes } OR = { ffcs_generated_has_port_seed_v2 = { TARGET = $TARGET$ } "
+        "ffcs_generated_has_island_seed_v1 = { TARGET = $TARGET$ STATE = $STATE$ } } }",
         "ffcs_state_has_sea_seed = { COUNTRY = $COUNTRY$ TARGET = $TARGET$ STATE = $STATE$ }",
         "NOT = { has_variable = ffcs_settlement_anchor_v4 } NOT = { has_variable_list = ffcs_settlement_provinces_v2 } "
         "scope:ffcs_settlement_target_state = { OR = { ffcs_generated_has_land_seed_v2 = { COUNTRY = $COUNTRY$ TARGET = $TARGET$ } "
@@ -1530,7 +1565,7 @@ def main() -> int:
         errors.append("old country-wide frontier must not be used")
     for body, names in (
         (generated_effect_text, ("take_land_seed_v2", "take_port_seed_v2", "read_neighbours_v4", "transfer_selected_v4")),
-        (generated_trigger_text, ("has_land_seed_v2", "has_port_seed_v2", "country_owns_port_v2")),
+        (generated_trigger_text, ("has_land_seed_v2", "has_port_seed_v2", "has_island_seed_v1", "country_owns_port_v2")),
     ):
         for name in names:
             if f"\nffcs_generated_{name} = {{" not in body:
@@ -1541,8 +1576,13 @@ def main() -> int:
     manifest_path = root / "tools" / "generated_phase_manifest.json"
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        if manifest.get("generator_schema") != 7:
-            errors.append("generated manifest schema must be 7")
+        if manifest.get("generator_schema") != 8:
+            errors.append("generated manifest schema must be 8")
+        island_candidates = island_seed_candidates(generated_trigger_text)
+        if not island_candidates:
+            errors.append("island landings must check single-province size, owner and unique state bindings")
+        elif len(island_candidates) != manifest.get("island_seed_candidate_count"):
+            errors.append("generated island landing count differs from manifest")
         if manifest.get("strait_adjacency_edge_count", 0) <= 0:
             errors.append("generated manifest must include unconditional strait adjacency")
         if not manifest.get("adjacencies_input_sha256"):
