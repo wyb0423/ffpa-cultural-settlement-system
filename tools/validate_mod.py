@@ -182,6 +182,29 @@ def find_token_sequence(tokens: list[str], sequence: list[str]) -> list[int]:
     ]
 
 
+def overview_layout_errors(text: str) -> list[str]:
+    """Layout containers position their direct children. Nested widgets may use anchors."""
+    tokens = script_tokens(text)
+    parents: list[str] = []
+    errors: list[str] = []
+    for index, token in enumerate(tokens):
+        if token == "{":
+            key = tokens[index - 2] if index >= 2 and tokens[index - 1] == "=" else ""
+            parents.append(key)
+        elif token == "}":
+            if parents:
+                parents.pop()
+        elif (
+            len(parents) >= 2
+            and parents[-2] in {"hbox", "vbox"}
+            and parents[-1] == "default_progressbar_horizontal"
+            and token.lower() in {"parentanchor", "widgetanchor", "position"}
+            and tokens[index + 1:index + 2] == ["="]
+        ):
+            errors.append(f"settlement overview progress bar in {parents[-2]} cannot set {token}")
+    return errors
+
+
 def definition_tokens(path: Path, key: str) -> list[str]:
     tokens = script_tokens(path.read_text(encoding="utf-8-sig"))
     names = {key, f"REPLACE:{key}"}
@@ -1228,7 +1251,9 @@ def main() -> int:
     overview_gui = (
         root / "gui" / "journal_entry_widgets" / "ffcs_settlement_overview.gui"
     ).read_text(encoding="utf-8-sig")
+    errors.extend(overview_layout_errors(overview_gui))
     for required in (
+        "default_progressbar_horizontal = {",
         "JournalEntry.GetCountry.MakeScope.GetList('ffcs_active_settlement_states_v1')",
         "State.MakeScope.ScriptValue('ffcs_settlement_progress_fraction')",
         'text = "FFCS_SETTLEMENT_PROGRESS_DISPLAY"',

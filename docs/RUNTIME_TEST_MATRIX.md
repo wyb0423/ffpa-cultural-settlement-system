@@ -188,7 +188,7 @@ Each case must emit one `PROJECT_CANCELLED` with the expected reason. No project
 ## Journal overview
 
 1. Start one land project and one overseas project. Confirm a single **Cultural Settlements** Journal Entry appears with two rows.
-2. Confirm each row shows the correct state, route, phase, progress and monthly capacity; clicking a row must open that state.
+2. Confirm each row shows the correct state, route, phase, progress and monthly capacity. Clicking a row must open that state. Reopen the overview and check that the bar fits between its label and percentage at each tested UI scale. Check the new session's GUI log for any `Widget cannot have a position in a layout` error from `ffcs_settlement_overview.gui`.
 3. Advance one monthly pulse and confirm the actual progress change equals the smaller of the displayed monthly capacity and the distance to the next province threshold.
 4. Cross 50, 75 and 95 progress and confirm the row phase and corresponding notification update once each, including when one pulse jumps directly to 100, with no extra province transfer caused solely by a milestone.
 5. Complete or cancel one project and confirm only its row disappears. End the last project and confirm the Journal Entry invalidates, clears its saved row list and emits `JOURNAL_INVALIDATED` only while debug logging is enabled.

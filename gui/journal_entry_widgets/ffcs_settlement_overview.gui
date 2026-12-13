@@ -65,7 +65,6 @@ types ffcs_settlement_overview_types {
 
 					default_progressbar_horizontal = {
 						size = { 330 20 }
-						parentanchor = vcenter
 
 						blockoverride "values" {
 							value = "[FixedPointToFloat(State.MakeScope.ScriptValue('ffcs_settlement_progress_fraction'))]"
