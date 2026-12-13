@@ -11,14 +11,14 @@
   "adjacency_edge_count": 115179,
   "internal_adjacency_edge_count": 100442,
   "land_seed_candidate_count": 40507,
-  "island_seed_candidate_count": 192,
+  "island_seed_candidate_count": 671,
   "frontier_candidate_count": 40653,
   "port_seed_count": 372,
-  "transfer_branch_count": 81532,
+  "transfer_branch_count": 82203,
   "disconnected_state_region_count": 44,
   "duplicate_province_resolutions": {},
-  "trigger_output_sha256": "b06371ca4967d05b14a46c38067f21a82daf61c791d6b430807c844d53143f9b",
-  "effect_output_sha256": "f90d33fdb5c8741ee4177c3f334d4f1f4751afddf4572e4a8b9d5eb46d3ac4a4",
+  "trigger_output_sha256": "bd6255b3e4cb4c0788e268ac2de2647497ae976bac6f17aefff25f3589dbacbe",
+  "effect_output_sha256": "489f29bd5d4c38cadd477f03475e9beb080507a7f9e54430778a34de8fa42ec9",
   "states": {
     "STATE_ABRUZZO": {
       "province_count": 5,

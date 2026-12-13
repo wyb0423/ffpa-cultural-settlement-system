@@ -34,7 +34,7 @@ py -3.11 tools\validate_mod.py `
 The final-stack map check uses the same NumPy and Pillow dependencies as the generator. The final-stack result must report:
 
 - exact directed pixel borders for both seed dispatchers, and the distinct land and strait edges for the project frontier;
-- all isolated non-port provinces as island candidates, including Hormuz even with its mainland strait;
+- sea-facing shores on portless land masses, including Hormuz despite its strait, excluding the M35 lake island;
 - native colony port provision `yes`, cost `100000` and level `1`;
 - a negative colonial-growth remainder after the conservative positive-source bound;
 - exact final Firefall token parity for both replaced laws plus one hard-off field each;
@@ -43,7 +43,7 @@ The final-stack map check uses the same NumPy and Pillow dependencies as the gen
 
 ### Regression controls after changing the map or generated data
 
-Use Python 3.11 with NumPy and Pillow for the map comparison. When reproducing generation, use `tools/generate_province_phases.py` with `--state-regions`, `--provinces-image` and `--adjacencies` from the same resolved installation. Direct `--effects-output`, `--triggers-output` and `--manifest` to temporary files for a read-only comparison.
+Use Python 3.11 with NumPy and Pillow for the map comparison. When reproducing generation, use `tools/generate_province_phases.py` with `--state-regions`, `--provinces-image` and `--adjacencies` from the same resolved installation. Pass `--default-map` when the effective sea definitions do not sit next to the province image. Direct `--effects-output`, `--triggers-output` and `--manifest` to temporary files for a read-only comparison.
 
 | Case | Check |
 |---|---|
@@ -142,7 +142,7 @@ As a separate negative control, prepare an otherwise eligible homeland state own
 For one valid project, confirm in order:
 
 1. acceptance immediately transfers a visible foothold and emits `PROJECT_CREATED`, `SEED_TRANSFERRED`, `PROJECT_CARRIER_REBOUND` and `PHASE_APPLIED|...|PHASE=1` once; the rebound carrier may remain on the original owner's residual state or follow the sponsor when the whole state changes hands;
-2. the first transferred land province touches sponsor territory by a pixel border, while an overseas project is directly adjacent across one sea node and transfers the port province first;
+2. the first transferred land province touches sponsor territory by a pixel border, while an overseas project is directly adjacent across one sea node and transfers the port province or one eligible island shore first;
 3. the sponsor emits one `PROJECT_RECOUNTED` on the monthly pulse, progress changes in the next save, never exceeds the next province threshold while a transfer is available, and no pulse transfers more than two threshold-based provinces;
 4. crossing 50 emits `PHASE_APPLIED` and `CLAIM_GRANTED` once and gives the sponsor a claim on the state region without a milestone transfer burst;
 5. every later transfer touches the connected project footprint and recalculates `ffcs_settlement_next_province_progress_v3`. In the Core Balance Uliastai opening, seed `x03AA72` has four eligible neighbours. The distant enclave beside `x03BD0A` must remain unavailable. In Konya, start at `x1D4A61` and acquire `x8505DE`. The next transfer must be `x9E386C`, the other neighbour of the foothold. Reload an older project that already owns all three plus `xF7871B` and `x472F2C`. Its next transfer must select `x56087A` or `x93F78F` with relative weights 3 and 9;
@@ -158,7 +158,13 @@ A selectable target state with only one remaining province must instead transfer
 2. Preview the action twice. Neither preview should deduct funds. Accept once and verify route 2, one £100,000 charge, immediate transfer of the island and a level 1 port if absent. Iran keeps its mainland, designated port and existing port levels.
 3. Check that the sponsor's project count returns to its previous value and no project modifier or journal row remains. Reload, advance a month and verify no second charge or transfer.
 4. Repeat with the AI eligibility probe and half-yearly pulse. Check that the candidate state survives the switch to sponsor scope. Without a sponsor port or strategic adjacency, neither entry path should qualify.
-5. Negative controls with no land route or target-held regional port include a one-province coastal mainland state and a multi-province state containing an isolated island. Neither may use the fallback.
+5. Negative controls include a mainland shore connected to a third-party port and the lake island M35. Neither may use the fallback.
+
+### Nunavut and archipelagos
+
+1. Use a sponsor with strategic adjacency, a port, a free slot and the required technology. Check N13, N14, N15, N17, N18 and N22. Record the coastal and strategic adjacency gates separately for the Arctic sea nodes.
+2. Accept N13. Confirm one charge, one coastal transfer, the anchor on that shore, a local port and no transfer of the mainland port. Save and reload. Confirm the monthly pulse keeps the project and observes the ordinary two-transfer limit.
+3. Confirm a two-province island keeps its second province until its threshold. Losing the landing or local port must invalidate a continuing project. For a disconnected archipelago, complete the reachable frontier before starting a separate landing. Check the AI pulse uses the same rules.
 
 ### Cancellation and recovery
 

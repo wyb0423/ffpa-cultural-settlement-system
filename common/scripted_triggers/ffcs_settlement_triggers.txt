@@ -50,14 +50,14 @@ ffcs_state_is_in_settlement_scope = {
 	}
 }
 
-# Single-province islands use the same sea access and immediate completion as ports.
+# Portless islands use the same strategic access and sponsor port checks.
 ffcs_state_has_sea_seed = {
 	is_coastal = yes
 	$COUNTRY$ = { has_strategic_adjacency = $STATE$ }
 	$COUNTRY$ = { has_port_country = yes }
 	OR = {
 		ffcs_generated_has_port_seed_v2 = { TARGET = $TARGET$ }
-		ffcs_generated_has_island_seed_v1 = { TARGET = $TARGET$ STATE = $STATE$ }
+		ffcs_generated_has_island_seed_v2 = { TARGET = $TARGET$ STATE = $STATE$ }
 	}
 }
 
@@ -148,11 +148,12 @@ ffcs_settlement_project_remains_valid = {
 			has_variable_list = ffcs_settlement_provinces_v2
 			var:ffcs_settlement_route_v2 = 2
 			$COUNTRY$ = { has_port_country = yes }
-			ffcs_generated_country_owns_port_v2 = {
-				COUNTRY = $COUNTRY$
-			}
 			has_variable = ffcs_settlement_anchor_v4
 			var:ffcs_settlement_anchor_v4.state.owner ?= $COUNTRY$
+			OR = {
+				ffcs_generated_country_owns_port_v2 = { COUNTRY = $COUNTRY$ }
+				ffcs_generated_has_island_anchor_v2 = yes
+			}
 			state_region = {
 				any_scope_state = {
 					owner = $COUNTRY$
