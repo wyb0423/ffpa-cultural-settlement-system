@@ -166,6 +166,12 @@ A selectable target state with only one remaining province must instead transfer
 2. Accept N13. Confirm one charge, one coastal transfer, the anchor on that shore, a local port and no transfer of the mainland port. Save and reload. Confirm the monthly pulse keeps the project and observes the ordinary two-transfer limit.
 3. Confirm a two-province island keeps its second province until its threshold. Losing the landing or local port must invalidate a continuing project. For a disconnected archipelago, complete the reachable frontier before starting a separate landing. Check the AI pulse uses the same rules.
 
+### Single-province preview and completion
+
+1. Hover and cancel one land target and one island target repeatedly. Check rotated error logs for missing route variables and invalid comparisons. Verify no money, project counters, modifiers, ownership or ports changed.
+2. Accept the sea target, then the land target. Confirm only the sea target costs £100,000 and receives port provision. Repeat in reverse order and with both targets eligible in the same AI pulse across different sponsors.
+3. Confirm the project clears once, the last province changes hands once, and the next monthly pulse performs no further transfers or charges.
+
 ### Cancellation and recovery
 
 Run separate cancellation cases for ongoing multi-province projects.

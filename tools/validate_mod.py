@@ -881,7 +881,12 @@ def main() -> int:
         "ffcs_transfer_one_settlement_province_v3 = yes",
         "if = { limit = { exists = scope:ffcs_settlement_project scope:ffcs_settlement_project = { has_variable_list = ffcs_settlement_provinces_v2 owner = scope:ffcs_settlement_sponsor } } scope:ffcs_settlement_project = { set_variable = { name = ffcs_settlement_progress_v1 value = 25 } set_variable = { name = ffcs_settlement_phase_v1 value = 1 }",
         "scope:ffcs_settlement_target_state ?= { ffcs_update_next_province_progress_v3 = yes }",
-        "limit = { num_provinces = 1 } set_variable = { name = ffcs_settlement_progress_v1 value = 100 } ffcs_complete_settlement_project_v1 = yes",
+        "limit = { num_provinces = 1 } if = { limit = { has_variable = ffcs_settlement_route_v2 "
+        "var:ffcs_settlement_sponsor_v1 ?= scope:ffcs_settlement_sponsor "
+        "var:ffcs_settlement_original_owner_v1 ?= scope:ffcs_settlement_original_owner } "
+        "set_variable = { name = ffcs_settlement_progress_v1 value = 100 } "
+        "ffcs_complete_settlement_project_v1 = yes } } else = { scope:ffcs_settlement_project = { "
+        "set_variable = ffcs_internal_transfer_guard_v1 } ffcs_transfer_one_settlement_province_v3 = yes",
         "add_to_variable_list = { name = ffcs_active_settlement_states_v1 target = scope:ffcs_settlement_project }",
         "add_journal_entry = { type = je_ffcs_cultural_settlement_overview }",
     ):
@@ -1603,17 +1608,32 @@ def main() -> int:
         "AND = { scope:ffcs_settlement_project = { NOT = { has_variable = ffcs_settlement_anchor_v4 } "
         "NOT = { has_variable_list = ffcs_settlement_provinces_v2 } } "
         "state_region = { any_scope_state = { count = 1 owner = scope:ffcs_settlement_original_owner } } "
-        "OR = { AND = { scope:ffcs_settlement_project = { var:ffcs_settlement_route_v2 = 1 } "
+        "OR = { AND = { scope:ffcs_settlement_project = { var:ffcs_settlement_route_v2 ?= 1 } "
         "ffcs_generated_has_land_seed_v2 = { COUNTRY = scope:ffcs_settlement_sponsor TARGET = scope:ffcs_settlement_original_owner } } "
-        "AND = { scope:ffcs_settlement_project = { var:ffcs_settlement_route_v2 = 2 } ffcs_state_has_sea_seed = { "
+        "AND = { scope:ffcs_settlement_project = { var:ffcs_settlement_route_v2 ?= 2 } ffcs_state_has_sea_seed = { "
         "COUNTRY = scope:ffcs_settlement_sponsor TARGET = scope:ffcs_settlement_original_owner STATE = scope:ffcs_settlement_state } } } } } } "
         "set_local_variable = { name = ffcs_claim_final_state_v2 value = 1 } }",
         "if = { limit = { local_var:ffcs_claim_final_state_v2 = 1 } set_state_owner = scope:ffcs_settlement_sponsor }",
+        "clear_saved_scope = ffcs_completion_port_region scope:ffcs_settlement_project = {",
+        "if = { limit = { var:ffcs_settlement_route_v2 ?= 2 } "
+        "state_region = { save_temporary_scope_as = ffcs_completion_port_region } } "
+        "set_variable = ffcs_internal_transfer_guard_v1",
+        "scope:ffcs_completion_port_region ?= { ffcs_ensure_overseas_port_v2 = yes } "
+        "clear_saved_scope = ffcs_completion_port_region",
         "ffcs_refresh_frontier_v4 = yes scope:ffcs_settlement_target_state = { if = {",
         "NOT = { has_variable = ffcs_settlement_anchor_v4 } has_variable = ffcs_settlement_progress_v1 var:ffcs_settlement_phase_v1 >= 1",
     ):
         if not find_token_sequence(settlement_effect_tokens, script_tokens(required)):
             errors.append(f"project completion or recovery gate missing: {required}")
+    completion = definition_tokens(
+        root / "common/scripted_effects/ffcs_settlement_effects.txt", "ffcs_complete_settlement_project_v1"
+    )
+    for i, token in enumerate(completion):
+        if "ffcs_completion_route_v2" in token or (
+            token.endswith("var:ffcs_settlement_route_v2") and completion[i + 1] != "?="
+        ):
+            errors.append("completion must not assume a route exists during action previews")
+            break
     if settlement_effect_tokens.count("set_state_owner") != 1:
         errors.append("only the validated final province may be transferred as a whole state")
     for required in (
