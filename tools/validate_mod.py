@@ -744,7 +744,7 @@ def main() -> int:
     for required in (
         "show_effect_in_tooltip = no",
         "ffcs_state_is_eligible_for_settlement = { COUNTRY = scope:country TARGET = scope:target_country STATE = root }",
-        "scope:second_state = { ffcs_start_settlement_project_v1 = { COUNTRY = root TARGET = scope:target_country } }",
+        "hidden_effect = { scope:second_state = { ffcs_start_settlement_project_v1 = { COUNTRY = root TARGET = scope:target_country } } }",
     ):
         if not find_token_sequence(diplomatic_action_tokens, script_tokens(required)):
             errors.append(f"diplomatic settlement entry missing: {required}")
@@ -764,7 +764,10 @@ def main() -> int:
         "set_variable = { name = ffcs_settlement_route_v2 value = 2 }",
         "set_variable = { name = ffcs_settlement_sponsor_v1 value = scope:ffcs_settlement_sponsor }",
         "set_variable = { name = ffcs_settlement_original_owner_v1 value = scope:ffcs_settlement_original_owner }",
-        "limit = { var:ffcs_settlement_route_v2 = 2 } scope:ffcs_settlement_sponsor = { add_treasury = -100000 }",
+        "limit = { var:ffcs_settlement_route_v2 ?= 2 } scope:ffcs_settlement_sponsor = { add_treasury = -100000 }",
+        "scope:ffcs_settlement_project = { var:ffcs_settlement_route_v2 ?= 2 } } state_region = { ffcs_ensure_overseas_port_v2 = yes }",
+        "scope:ffcs_settlement_project ?= { remove_variable = ffcs_internal_transfer_guard_v1 }",
+        "scope:ffcs_settlement_project ?= { remove_variable = ffcs_transfer_budget_v2 }",
         "scope:ffcs_settlement_project = { set_variable = ffcs_internal_transfer_guard_v1 }",
         "ffcs_transfer_one_settlement_province_v3 = yes",
         "if = { limit = { exists = scope:ffcs_settlement_project scope:ffcs_settlement_project = { has_variable_list = ffcs_settlement_provinces_v2 owner = scope:ffcs_settlement_sponsor } } scope:ffcs_settlement_project = { set_variable = { name = ffcs_settlement_progress_v1 value = 25 } set_variable = { name = ffcs_settlement_phase_v1 value = 1 }",
@@ -1558,6 +1561,16 @@ def main() -> int:
             errors.append("each seed must persist the actual transferred province as its anchor")
         if random_candidates != expected_random_candidates:
             errors.append("every generated land seed must be randomized")
+        if "ffcs_random_project_v5" in generated_effect_text:
+            errors.append("land draws must not depend on a temporary project variable")
+        seed_guard = (
+            "exists = $PROJECT$ $PROJECT$ = { has_variable = ffcs_transfer_budget_v2 "
+            "var:ffcs_transfer_budget_v2 > 0 } num_provinces > 1"
+        )
+        land_guards = generated_effect_text.count(seed_guard + " }\n\t\tremove_variable = ffcs_random_candidate_v5")
+        port_guards = generated_effect_text.count(seed_guard + " p:x")
+        if land_guards != generated_effect_text.count("random_list = {") or port_guards != manifest["port_seed_count"]:
+            errors.append("each land draw and port seed must require a live project and a positive budget")
         selector_writes = generated_effect_text.count(
             "set_variable = { name = ffcs_random_candidate_v5 value = "
         )

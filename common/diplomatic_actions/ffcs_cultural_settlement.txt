@@ -44,10 +44,13 @@ da_ffcs_establish_cultural_settlement = {
 	accept_effect = {
 		if = {
 			limit = { exists = scope:second_state }
-			scope:second_state = {
-				ffcs_start_settlement_project_v1 = {
-					COUNTRY = root
-					TARGET = scope:target_country
+			# Preview has no project carrier or transfer budget yet.
+			hidden_effect = {
+				scope:second_state = {
+					ffcs_start_settlement_project_v1 = {
+						COUNTRY = root
+						TARGET = scope:target_country
+					}
 				}
 			}
 		}

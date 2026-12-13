@@ -165,6 +165,12 @@ Load an old multi-centre project. Verify that the first still-owned recorded pro
 
 Each case must emit one `PROJECT_CANCELLED` with the expected reason. No project marker or versioned state variable may remain.
 
+## Diplomatic preview and acceptance
+
+1. Pause and repeatedly hover, switch and cancel targets with a land seed (Konya) and an overseas port (Adana). Check every rotated error log for missing project, route and budget variables. Preview must leave money, ownership, counters and project variables unchanged.
+2. Accept each route on a multi-province target. Check one recorded foothold and one anchor on the rebound carrier. The land route is free and the sea route costs 100,000 exactly once. No budget or transfer guard may survive the action.
+3. Repeat with an AI sponsor, a one-province target and a target that loses eligibility between selection and acceptance. Check the existing immediate-completion and rejection paths.
+
 ## Competitive settlement
 
 1. Have countries A and B start projects in the same state region against the same decentralized country D. Both projects must establish distinct sponsor-owned carriers and appear only in their own sponsor's Journal Entry.

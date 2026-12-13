@@ -273,6 +273,14 @@ def transfer(candidate: int, *, seed: bool = False) -> str:
     )
 
 
+# All candidates in a seed draw spend the same single transfer. Check this
+# before entering random_list, where the caller's project scope is unavailable.
+SEED_GUARD = (
+    "exists = $PROJECT$ $PROJECT$ = { has_variable = ffcs_transfer_budget_v2 "
+    "var:ffcs_transfer_budget_v2 > 0 } num_provinces > 1"
+)
+
+
 def grouped_effect(
     name: str,
     regions: list[StateRegion],
@@ -291,19 +299,16 @@ def grouped_effect(
         lines.extend(
             [
                 f"\t{keyword} = {{",
-                f"\t\tlimit = {{ state_region = s:{region.name} }}",
+                f"\t\tlimit = {{ state_region = s:{region.name} {SEED_GUARD} }}",
                 "\t\tremove_variable = ffcs_random_candidate_v5",
                 "\t\tset_variable = { name = ffcs_random_sponsor_v5 value = $COUNTRY$ }",
                 "\t\tset_variable = { name = ffcs_random_original_owner_v5 value = $TARGET$ }",
-                "\t\tset_variable = { name = ffcs_random_project_v5 value = $PROJECT$ }",
                 "\t\trandom_list = {",
             ]
         )
         for ordinal, (candidate, neighbours) in enumerate(entries, 1):
             lines.append(
                 f"\t\t\t1 = {{ trigger = {{ "
-                "var:ffcs_random_project_v5 = { var:ffcs_transfer_budget_v2 > 0 } "
-                "num_provinces > 1 "
                 f"var:ffcs_random_original_owner_v5 ?= {p(candidate)}.state.owner "
                 f"{neighbour_test(neighbours)} }} "
                 "set_variable = { name = ffcs_random_candidate_v5 "
@@ -314,7 +319,6 @@ def grouped_effect(
             [
                 "\t\tremove_variable = ffcs_random_sponsor_v5",
                 "\t\tremove_variable = ffcs_random_original_owner_v5",
-                "\t\tremove_variable = ffcs_random_project_v5",
             ]
         )
         for ordinal, (candidate, _) in enumerate(entries, 1):
@@ -406,7 +410,7 @@ def render_outputs(
         keyword = "if" if branch == 0 else "else_if"
         effect_lines.append(
             f"\t{keyword} = {{ limit = {{ state_region = s:{region.name} "
-            "$PROJECT$ = { var:ffcs_transfer_budget_v2 > 0 } num_provinces > 1 "
+            f"{SEED_GUARD} "
             f"{p(region.port)}.state.owner = $TARGET$ }} "
             f"{transfer(region.port, seed=True)} }}"
         )

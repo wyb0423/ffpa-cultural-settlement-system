@@ -14,7 +14,7 @@
   "disconnected_state_region_count": 44,
   "duplicate_province_resolutions": {},
   "trigger_output_sha256": "79968e0f85feacab24e1810abd49832c0906d589c16b7a14e86fba1256841405",
-  "effect_output_sha256": "f198aae7008caf5b59c3bcf0a3b89aa13221f9c247c91633131a7fe1cabff097",
+  "effect_output_sha256": "f90d33fdb5c8741ee4177c3f334d4f1f4751afddf4572e4a8b9d5eb46d3ac4a4",
   "states": {
     "STATE_ABRUZZO": {
       "province_count": 5,
