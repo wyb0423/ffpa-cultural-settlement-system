@@ -116,6 +116,42 @@ def build_adjacency(image_path: Path, provinces: set[int]) -> dict[int, set[int]
     return adjacency
 
 
+def land_and_coast(
+    image: Path, provinces: set[int], default_map: Path
+) -> tuple[dict[int, set[int]], set[int]]:
+    """Keep sea contact separate from land borders, ignoring lake pixels."""
+    text = re.sub(r"#.*", "", default_map.read_text(encoding="utf-8-sig"))
+    block = re.search(r"\bsea_starts\s*=\s*\{([^}]*)\}", text)
+    sea = {int(v, 16) for v in PROVINCE.findall(block[1])} if block else set()
+    if not sea or sea & provinces:
+        raise ValueError(f"Missing or overlapping sea provinces in {default_map}")
+    graph = build_adjacency(image, provinces | sea)
+    coast = {v for v in provinces if not graph[v].isdisjoint(sea)}
+    return {v: graph[v] - sea for v in provinces}, coast
+
+
+def island_shores(
+    borders: dict[int, set[int]], coast: set[int], ports: set[int]
+) -> list[tuple[int, ...]]:
+    """Find portless land masses globally, before adding straits or splitting by region."""
+    remaining = set(borders)
+    islands = []
+    while remaining:
+        start = remaining.pop()
+        land = {start}
+        queue = deque([start])
+        while queue:
+            for neighbour in borders[queue.popleft()]:
+                if neighbour in remaining:
+                    remaining.remove(neighbour)
+                    land.add(neighbour)
+                    queue.append(neighbour)
+        if land.isdisjoint(ports) and not land.isdisjoint(coast):
+            islands.append((len(land), tuple(sorted(land & coast))))
+    # Prefer larger land masses when a target spans disconnected islands.
+    return [shore for _, shore in sorted(islands, key=lambda item: (-item[0], item[1]))]
+
+
 def add_strait_adjacencies(
     path: Path, adjacency: dict[int, set[int]]
 ) -> set[tuple[int, int]]:
@@ -490,6 +526,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--state-regions", required=True, type=Path)
     parser.add_argument("--provinces-image", required=True, type=Path)
+    parser.add_argument("--default-map", type=Path, help="Defaults to default.map beside provinces.png")
     parser.add_argument("--adjacencies", required=True, type=Path)
     parser.add_argument(
         "--effects-output",
@@ -516,7 +553,8 @@ def main() -> None:
 
     regions, duplicates = parse_state_regions(args.state_regions)
     all_provinces = {province_id for region in regions for province_id in region.provinces}
-    adjacency = build_adjacency(args.provinces_image, all_provinces)
+    default_map = args.default_map or args.provinces_image.with_name("default.map")
+    adjacency, coast = land_and_coast(args.provinces_image, all_provinces, default_map)
     validate_adjacency(adjacency)
     regions, duplicate_resolutions = resolve_duplicate_provinces(
         regions, duplicates, adjacency
@@ -528,6 +566,7 @@ def main() -> None:
         if province_id in resolved
     }
     pixel = {source: neighbours.copy() for source, neighbours in adjacency.items()}
+    shores = island_shores(pixel, coast, {r.port for r in regions if r.port is not None})
     strait_edges = add_strait_adjacencies(args.adjacencies, adjacency)
     validate_adjacency(adjacency)
 
@@ -541,7 +580,10 @@ def main() -> None:
             output.write(text)
 
     manifest = {
-        "generator_schema": 8,
+        "generator_schema": 9,
+        "default_map_sha256": hashlib.sha256(default_map.read_bytes()).hexdigest(),
+        "portless_island_count": len(shores),
+        "island_shore_count": sum(map(len, shores)),
         "selection_mode": "anchored_nearest_land_layer_1_3_9",
         "state_region_count": len(regions),
         "province_count": len(resolved),

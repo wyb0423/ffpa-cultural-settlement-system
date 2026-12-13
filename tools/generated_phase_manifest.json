@@ -1,5 +1,8 @@
 {
-  "generator_schema": 8,
+  "generator_schema": 9,
+  "default_map_sha256": "a3470019f516b6c0942fa3c910dd036b8a0e5fd50f458746670de7346f80d669",
+  "portless_island_count": 240,
+  "island_shore_count": 671,
   "selection_mode": "anchored_nearest_land_layer_1_3_9",
   "state_region_count": 675,
   "province_count": 40718,

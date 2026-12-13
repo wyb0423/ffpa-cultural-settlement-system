@@ -430,17 +430,21 @@ def validate_final_stack(
                 r"var:ffcs_random_sponsor_v5 \?= p:x([0-9A-Fa-f]{6})\.state\.owner",
             )
             from generate_province_phases import (
-                build_adjacency, duplicate_provinces, parse_state_regions, resolve_duplicate_provinces,
+                island_shores, land_and_coast, duplicate_provinces, parse_state_regions, resolve_duplicate_provinces,
             )
 
             image = next((r.path / "map_data/provinces.png" for r in reversed(stack_roots)
                           if (r.path / "map_data/provinces.png").is_file()), None)
-            if image is None:
-                errors.append("final stack has no province image")
+            default_map = next((r.path / "map_data/default.map" for r in reversed(stack_roots)
+                                if (r.path / "map_data/default.map").is_file()), None)
+            if image is None or default_map is None:
+                errors.append("final stack needs both provinces.png and default.map")
             else:
                 regions, duplicates = parse_state_regions(state_region_root)
                 province_ids = {int(v, 16) for v in source_provinces}
-                pixel = build_adjacency(image, province_ids)
+                pixel, coast = land_and_coast(image, province_ids, default_map)
+                if manifest.get("default_map_sha256") != hashlib.sha256(default_map.read_bytes()).hexdigest():
+                    errors.append("regenerate the map manifest for the final sea definitions")
                 allowed = {r.name: r for r in regions}
                 effective_regions = allowed.copy()
                 regions, resolutions = resolve_duplicate_provinces(regions, duplicates, pixel)
@@ -481,7 +485,21 @@ def validate_final_stack(
                 if trigger_edges != land or effect_edges != land:
                     errors.append("land seed eligibility and transfer must match directed pixel borders")
                 # Use the final map without strait edges. Check borders across regions too.
-                ports = {r.port for r in regions}
+                ports = {r.port for r in regions if r.port is not None}
+                shores = island_shores(pixel, coast, ports)
+                # Independent cross-check: flood from every regional port across real land.
+                connected = set(ports)
+                queue = deque(ports)
+                while queue:
+                    for neighbour in pixel[queue.popleft()] - connected:
+                        connected.add(neighbour)
+                        queue.append(neighbour)
+                landing_sites = coast - connected
+                if (len(shores) != manifest.get("portless_island_count")
+                        or len(landing_sites) != manifest.get("island_shore_count")
+                        or {v for shore in shores for v in shore} != landing_sites):
+                    errors.append("island shores must cover exactly the sea coast disconnected from all ports")
+                report.append(f"portless islands: {len(shores)} with {len(landing_sites)} coastal provinces")
                 islands = {(membership[f"{p:06X}"], f"{p:06X}") for p, ns in pixel.items()
                            if not ns and p not in ports}
                 if island_seed_candidates(generated_trigger_text) != islands:
@@ -1576,8 +1594,8 @@ def main() -> int:
     manifest_path = root / "tools" / "generated_phase_manifest.json"
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        if manifest.get("generator_schema") != 8:
-            errors.append("generated manifest schema must be 8")
+        if manifest.get("generator_schema") != 9:
+            errors.append("generated manifest schema must be 9")
         island_candidates = island_seed_candidates(generated_trigger_text)
         if not island_candidates:
             errors.append("island landings must check single-province size, owner and unique state bindings")
