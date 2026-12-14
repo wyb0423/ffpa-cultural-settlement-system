@@ -367,155 +367,178 @@ def validate_final_stack(
     if errors:
         return errors, report
 
+    validate_stack_map(stack_roots, root, errors, report)
+    validate_colony_limits(stack_roots, hard_off, errors, report)
+    validate_ai_override(stack_roots[-1].path, root, errors, report)
+    validate_law_overrides(stack_roots, root, errors, report)
+    return errors, report
+
+
+def validate_stack_map(stack_roots, root, errors, report) -> None:
     state_region_root = stack_roots[2].path / "map_data" / "state_regions"
     manifest_path = root / "tools" / "generated_phase_manifest.json"
     if not state_region_root.is_dir():
         errors.append(f"Firefall root has no state-region database: {state_region_root}")
-    elif not manifest_path.exists():
+        return
+    if not manifest_path.exists():
         errors.append("generated phase manifest is missing")
+        return
+    source_states, source_provinces = state_region_inventory(state_region_root)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    generated_states = set(manifest.get("states", {}))
+    if source_states != generated_states:
+        missing = sorted(source_states - generated_states)
+        extra = sorted(generated_states - source_states)
+        errors.append(
+            "generated state-region coverage differs from Firefall: "
+            f"missing={missing}, extra={extra}"
+        )
+    if len(source_provinces) != manifest.get("province_count"):
+        errors.append(
+            "generated province coverage differs from Firefall: "
+            f"source={len(source_provinces)}, generated={manifest.get('province_count')}"
+        )
+    if source_states == generated_states and len(source_provinces) == manifest.get("province_count"):
+        report.append(
+            "generated map coverage: "
+            f"{len(source_states)} state regions, {len(source_provinces)} provinces"
+        )
+    adjacency_provider: tuple[str, Path] | None = None
+    for stack_root in stack_roots:
+        candidate = stack_root.path / "map_data" / "adjacencies.csv"
+        if candidate.is_file():
+            adjacency_provider = (stack_root.label, candidate)
+    if adjacency_provider is None:
+        errors.append("final stack has no map_data/adjacencies.csv")
+        return
+    label, adjacency_path = adjacency_provider
+    strait_edges = unconditional_strait_edges(adjacency_path, source_provinces)
+    if manifest.get("strait_adjacency_edge_count") != len(strait_edges):
+        errors.append(
+            "generated strait count differs from final adjacency table: "
+            f"source={len(strait_edges)}, "
+            f"generated={manifest.get('strait_adjacency_edge_count')}"
+        )
+    adjacency_hash = hashlib.sha256(adjacency_path.read_bytes()).hexdigest()
+    if manifest.get("adjacencies_input_sha256") != adjacency_hash:
+        errors.append("generated topology does not match final adjacency table")
+    image = next((r.path / "map_data/provinces.png" for r in reversed(stack_roots)
+                  if (r.path / "map_data/provinces.png").is_file()), None)
+    if image is None:
+        errors.append("final stack has no province image")
+        return
+    regions, pixel = effective_regions_and_borders(
+        stack_roots[3:], state_region_root, source_provinces, image, manifest, errors
+    )
+    validate_frontier_graph(root, regions, pixel, strait_edges, label, errors, report)
+
+
+def effective_regions_and_borders(layers, state_region_root, source_provinces, image, manifest, errors):
+    from generate_province_phases import (
+        build_adjacency, duplicate_provinces, parse_state_regions, resolve_duplicate_provinces,
+    )
+
+    regions, duplicates = parse_state_regions(state_region_root)
+    province_ids = {int(v, 16) for v in source_provinces}
+    pixel = build_adjacency(image, province_ids)
+    allowed = {r.name: r for r in regions}
+    effective_regions = allowed.copy()
+    regions, resolutions = resolve_duplicate_provinces(regions, duplicates, pixel)
+    for layer in layers:
+        overrides, _ = parse_state_regions(layer.path / "map_data/state_regions")
+        if not overrides:
+            continue
+        effective_regions.update((r.name, r) for r in overrides)
+        # Partial overrides inherit the other regions, including duplicate claims.
+        merged = sorted(effective_regions.values(), key=lambda r: r.name)
+        if {p for r in merged for p in r.provinces} != province_ids:
+            errors.append(f"{layer.label} changes the province inventory")
+            break
+        claims = duplicate_provinces(merged)
+        if layer.label == "firefall_compat" and duplicates and not claims:
+            # The map patch may settle an ambiguous upstream claim. It must
+            # preserve every uncontested province, port and region.
+            if set(allowed) == set(effective_regions) and all(
+                r.port == allowed[r.name].port
+                and set(allowed[r.name].provinces) - duplicates.keys() <= set(r.provinces)
+                and set(r.provinces) <= set(allowed[r.name].provinces)
+                for r in merged
+            ):
+                regions, resolutions = merged, {}
+        merged, _ = resolve_duplicate_provinces(merged, claims, pixel)
+        if merged != regions:
+            errors.append(f"{layer.label} changes province or port assignments after Firefall")
+            break  # Later layers inherit this mismatch.
+    if resolutions != manifest.get("duplicate_province_resolutions"):
+        errors.append("regenerate the phase manifest from the effective state regions")
+    for region in regions:
+        record = manifest["states"].get(region.name, {})
+        port = f"x{region.port:06X}" if region.port is not None else None
+        if len(region.provinces) != record.get("province_count") or port != record.get("port"):
+            errors.append(f"effective province count or port changed for {region.name}")
+    return regions, pixel
+
+
+def validate_frontier_graph(root, regions, pixel, strait_edges, label, errors, report) -> None:
+    generated_trigger_text = (
+        root / "common" / "scripted_triggers" / "ffcs_generated_province_routes.txt"
+    ).read_text(encoding="utf-8-sig")
+    generated_effect_text = (
+        root / "common" / "scripted_effects" / "ffcs_generated_province_phases.txt"
+    ).read_text(encoding="utf-8-sig")
+    trigger_edges = generated_route_edges(
+        generated_trigger_text,
+        r"p:x([0-9A-Fa-f]{6})\.state\.owner = \$TARGET\$",
+        r"p:x([0-9A-Fa-f]{6})\.state\.owner = \$COUNTRY\$",
+    )
+    effect_edges = generated_route_edges(
+        generated_effect_text,
+        r"var:ffcs_random_original_owner_v5 \?= p:x([0-9A-Fa-f]{6})\.state\.owner",
+        r"var:ffcs_random_sponsor_v5 \?= p:x([0-9A-Fa-f]{6})\.state\.owner",
+    )
+    membership = {f"{v:06X}": r.name for r in regions for v in r.provinces}
+    land = {(f"{a:06X}", f"{b:06X}") for a, ns in pixel.items() for b in ns}
+    if trigger_edges != land or effect_edges != land:
+        errors.append("land seed eligibility and transfer must match directed pixel borders")
+    # Use the final map without strait edges. Check borders across regions too.
+    ports = {r.port for r in regions}
+    islands = {(membership[f"{p:06X}"], f"{p:06X}") for p, ns in pixel.items()
+               if not ns and p not in ports}
+    if island_seed_candidates(generated_trigger_text) != islands:
+        errors.append("island landing candidates differ from isolated non-port provinces")
+    if ("STATE_LARISTAN", "0170A0") not in islands:
+        errors.append("Hormuz island must remain eligible despite its strait to the mainland")
+    report.append(f"island landing candidates: {len(islands)} isolated non-port provinces")
+    expected_land = {(a, b) for a, b in land if membership[a] == membership[b]}
+    expected_sea = {(u, v) for a, b in strait_edges for u, v in ((a, b), (b, a))
+                    if membership[u] == membership[v] and (u, v) not in land}
+    actual = {"land": set(), "strait": set()}
+    region_name = None
+    for line in generated_effect_text.splitlines():
+        if "limit = { state_region = s:" in line:
+            region_name = line.split("state_region = s:")[1].split()[0]
+        if not (source := re.search(r"scope:ffcs_visit_v4 = p:x([A-F0-9]{6})", line)):
+            continue
+        province = source[1]
+        if membership.get(province) != region_name:
+            errors.append(f"misplaced province neighbour branch: {province}")
+        for kind, target in re.findall(r"name = ffcs_(land|strait)_neighbours_v4 target = p:x([A-F0-9]{6})", line):
+            edge = (province, target)
+            if edge in actual[kind]:
+                errors.append(f"duplicate {kind} frontier contact: {edge}")
+            actual[kind].add(edge)
+    if actual["land"] != expected_land or actual["strait"] != expected_sea:
+        errors.append("generated frontier graph differs from final in-region pixel/strait topology")
     else:
-        source_states, source_provinces = state_region_inventory(state_region_root)
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        generated_states = set(manifest.get("states", {}))
-        if source_states != generated_states:
-            missing = sorted(source_states - generated_states)
-            extra = sorted(generated_states - source_states)
-            errors.append(
-                "generated state-region coverage differs from Firefall: "
-                f"missing={missing}, extra={extra}"
-            )
-        if len(source_provinces) != manifest.get("province_count"):
-            errors.append(
-                "generated province coverage differs from Firefall: "
-                f"source={len(source_provinces)}, generated={manifest.get('province_count')}"
-            )
-        if source_states == generated_states and len(source_provinces) == manifest.get("province_count"):
-            report.append(
-                "generated map coverage: "
-                f"{len(source_states)} state regions, {len(source_provinces)} provinces"
-            )
-        adjacency_provider: tuple[str, Path] | None = None
-        for stack_root in stack_roots:
-            candidate = stack_root.path / "map_data" / "adjacencies.csv"
-            if candidate.is_file():
-                adjacency_provider = (stack_root.label, candidate)
-        if adjacency_provider is None:
-            errors.append("final stack has no map_data/adjacencies.csv")
-        else:
-            label, adjacency_path = adjacency_provider
-            strait_edges = unconditional_strait_edges(adjacency_path, source_provinces)
-            if manifest.get("strait_adjacency_edge_count") != len(strait_edges):
-                errors.append(
-                    "generated strait count differs from final adjacency table: "
-                    f"source={len(strait_edges)}, "
-                    f"generated={manifest.get('strait_adjacency_edge_count')}"
-                )
-            adjacency_hash = hashlib.sha256(adjacency_path.read_bytes()).hexdigest()
-            if manifest.get("adjacencies_input_sha256") != adjacency_hash:
-                errors.append("generated topology does not match final adjacency table")
-            generated_trigger_text = (
-                root / "common" / "scripted_triggers" / "ffcs_generated_province_routes.txt"
-            ).read_text(encoding="utf-8-sig")
-            generated_effect_text = (
-                root / "common" / "scripted_effects" / "ffcs_generated_province_phases.txt"
-            ).read_text(encoding="utf-8-sig")
-            trigger_edges = generated_route_edges(
-                generated_trigger_text,
-                r"p:x([0-9A-Fa-f]{6})\.state\.owner = \$TARGET\$",
-                r"p:x([0-9A-Fa-f]{6})\.state\.owner = \$COUNTRY\$",
-            )
-            effect_edges = generated_route_edges(
-                generated_effect_text,
-                r"var:ffcs_random_original_owner_v5 \?= p:x([0-9A-Fa-f]{6})\.state\.owner",
-                r"var:ffcs_random_sponsor_v5 \?= p:x([0-9A-Fa-f]{6})\.state\.owner",
-            )
-            from generate_province_phases import (
-                build_adjacency, duplicate_provinces, parse_state_regions, resolve_duplicate_provinces,
-            )
+        report.append(f"frontier: {len(expected_land)//2} land borders, {len(expected_sea)//2} separate straits; seed graph matches {label} map")
+        konya = {int(p, 16) for p, region in membership.items() if region == "STATE_KONYA"}
+        konya_errors = validate_konya_frontier({p: pixel[p] & konya for p in konya})
+        errors.extend(konya_errors)
+        if not konya_errors:
+            report.append(f"Konya: {len(konya)} provinces, northern foothold and legacy frontier weights match")
 
-            image = next((r.path / "map_data/provinces.png" for r in reversed(stack_roots)
-                          if (r.path / "map_data/provinces.png").is_file()), None)
-            if image is None:
-                errors.append("final stack has no province image")
-            else:
-                regions, duplicates = parse_state_regions(state_region_root)
-                province_ids = {int(v, 16) for v in source_provinces}
-                pixel = build_adjacency(image, province_ids)
-                allowed = {r.name: r for r in regions}
-                effective_regions = allowed.copy()
-                regions, resolutions = resolve_duplicate_provinces(regions, duplicates, pixel)
-                for layer in stack_roots[3:]:
-                    overrides, _ = parse_state_regions(layer.path / "map_data/state_regions")
-                    if not overrides:
-                        continue
-                    effective_regions.update((r.name, r) for r in overrides)
-                    # Partial overrides inherit the other regions, including duplicate claims.
-                    merged = sorted(effective_regions.values(), key=lambda r: r.name)
-                    if {p for r in merged for p in r.provinces} != province_ids:
-                        errors.append(f"{layer.label} changes the province inventory")
-                        break
-                    claims = duplicate_provinces(merged)
-                    if layer.label == "firefall_compat" and duplicates and not claims:
-                        # The map patch may settle an ambiguous upstream claim. It must
-                        # preserve every uncontested province, port and region.
-                        if set(allowed) == set(effective_regions) and all(
-                            r.port == allowed[r.name].port
-                            and set(allowed[r.name].provinces) - duplicates.keys() <= set(r.provinces)
-                            and set(r.provinces) <= set(allowed[r.name].provinces)
-                            for r in merged
-                        ):
-                            regions, resolutions = merged, {}
-                    merged, _ = resolve_duplicate_provinces(merged, claims, pixel)
-                    if merged != regions:
-                        errors.append(f"{layer.label} changes province or port assignments after Firefall")
-                        break  # Later layers inherit this mismatch.
-                if resolutions != manifest.get("duplicate_province_resolutions"):
-                    errors.append("regenerate the phase manifest from the effective state regions")
-                for region in regions:
-                    record = manifest["states"].get(region.name, {})
-                    port = f"x{region.port:06X}" if region.port is not None else None
-                    if len(region.provinces) != record.get("province_count") or port != record.get("port"):
-                        errors.append(f"effective province count or port changed for {region.name}")
-                membership = {f"{v:06X}": r.name for r in regions for v in r.provinces}
-                land = {(f"{a:06X}", f"{b:06X}") for a, ns in pixel.items() for b in ns}
-                if trigger_edges != land or effect_edges != land:
-                    errors.append("land seed eligibility and transfer must match directed pixel borders")
-                # Use the final map without strait edges. Check borders across regions too.
-                ports = {r.port for r in regions}
-                islands = {(membership[f"{p:06X}"], f"{p:06X}") for p, ns in pixel.items()
-                           if not ns and p not in ports}
-                if island_seed_candidates(generated_trigger_text) != islands:
-                    errors.append("island landing candidates differ from isolated non-port provinces")
-                if ("STATE_LARISTAN", "0170A0") not in islands:
-                    errors.append("Hormuz island must remain eligible despite its strait to the mainland")
-                report.append(f"island landing candidates: {len(islands)} isolated non-port provinces")
-                expected_land = {(a, b) for a, b in land if membership[a] == membership[b]}
-                expected_sea = {(u, v) for a, b in strait_edges for u, v in ((a, b), (b, a))
-                                if membership[u] == membership[v] and (u, v) not in land}
-                actual = {"land": set(), "strait": set()}
-                for line in generated_effect_text.splitlines():
-                    if "limit = { state_region = s:" in line:
-                        region_name = line.split("state_region = s:")[1].split()[0]
-                    if not (source := re.search(r"scope:ffcs_visit_v4 = p:x([A-F0-9]{6})", line)):
-                        continue
-                    province = source[1]
-                    if membership.get(province) != region_name:
-                        errors.append(f"misplaced province neighbour branch: {province}")
-                    for kind, target in re.findall(r"name = ffcs_(land|strait)_neighbours_v4 target = p:x([A-F0-9]{6})", line):
-                        edge = (province, target)
-                        if edge in actual[kind]:
-                            errors.append(f"duplicate {kind} frontier contact: {edge}")
-                        actual[kind].add(edge)
-                if actual["land"] != expected_land or actual["strait"] != expected_sea:
-                    errors.append("generated frontier graph differs from final in-region pixel/strait topology")
-                else:
-                    report.append(f"frontier: {len(expected_land)//2} land borders, {len(expected_sea)//2} separate straits; seed graph matches {label} map")
-                    konya = {int(p, 16) for p, region in membership.items() if region == "STATE_KONYA"}
-                    konya_errors = validate_konya_frontier({p: pixel[p] & konya for p in konya})
-                    errors.extend(konya_errors)
-                    if not konya_errors:
-                        report.append(f"Konya: {len(konya)} provinces, northern foothold and legacy frontier weights match")
 
+def validate_colony_limits(stack_roots, hard_off, errors, report) -> None:
     for define, expected in COLONY_PORT_DEFINES.items():
         matches: list[tuple[str, Path, str]] = []
         pattern = re.compile(rf"^\s*{define}\s*=\s*([^\s#]+)", re.MULTILINE)
@@ -542,7 +565,7 @@ def validate_final_stack(
     # from earlier layers are still counted, and every institution modifier is
     # multiplied by the maximum supported investment level of five.
     positive_bound = 0.0
-    positive_sources: list[tuple[str, Path, int, float, int]] = []
+    positive_sources = 0
     for stack_root in stack_roots:
         common_root = stack_root.path / "common"
         for path in sorted(common_root.rglob("*.txt")):
@@ -565,9 +588,7 @@ def validate_final_stack(
                     continue
                 multiplier = 5 if relative.parts[0] == "institutions" else 1
                 positive_bound += value * multiplier
-                positive_sources.append(
-                    (stack_root.label, relative, line_number, value, multiplier)
-                )
+                positive_sources += 1
 
     if hard_off + positive_bound >= 0:
         errors.append(
@@ -578,11 +599,13 @@ def validate_final_stack(
         "colonial growth bound: "
         f"hard-off {hard_off:g}, positive upper bound {positive_bound:g}, "
         f"remaining {hard_off + positive_bound:g}, "
-        f"sources {len(positive_sources)}"
+        f"sources {positive_sources}"
     )
 
+
+def validate_ai_override(core_root, root, errors, report) -> None:
     ai_baseline_matches = files_containing(
-        stack_roots[-1].path / "common" / "ai_strategies",
+        core_root / "common" / "ai_strategies",
         "INJECT:ai_strategy_default",
         "strategic_region_stance_type_scores",
     )
@@ -633,6 +656,9 @@ def validate_final_stack(
                     "AI table: exact Core Balance token parity plus one two-law gate"
                 )
 
+
+def validate_law_overrides(stack_roots, root, errors, report) -> None:
+    roots = {layer.label: layer.path for layer in stack_roots}
     target_laws = (
         root / "common" / "laws" / "zzzzz_ffcs_colonial_resettlement_guard.txt"
     )
@@ -664,7 +690,7 @@ def validate_final_stack(
                     )
             report.append(
                 f"{law} provider: {label}:"
-                f"{path.relative_to(stack_roots[[r.label for r in stack_roots].index(label)].path)}"
+                f"{path.relative_to(roots[label])}"
             )
 
     charter_provider = final_definition_provider(
@@ -675,24 +701,16 @@ def validate_final_stack(
     else:
         label, path = charter_provider
         report.append(
-            f"charter provider: {label}:{path.relative_to(stack_roots[[r.label for r in stack_roots].index(label)].path)}"
+            f"charter provider: {label}:{path.relative_to(roots[label])}"
         )
 
-    return errors, report
+
+NOTICES = ("foothold", "phase_2", "phase_3", "phase_4", "completed", "cancelled")
+SPEED_RULE = "ffcs_settlement_speed"
+SPEED_SETTINGS = [f"{SPEED_RULE}_{tier}" for tier in ("half", "standard", "double", "triple")]
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--fix-localization-bom", action="store_true")
-    parser.add_argument("--game-root", type=Path)
-    parser.add_argument("--tech-res-root", type=Path)
-    parser.add_argument("--firefall-root", type=Path)
-    parser.add_argument("--firefall-compat-root", type=Path)
-    parser.add_argument("--core-balance-root", type=Path)
-    args = parser.parse_args()
-    root = Path(__file__).resolve().parents[1]
-    errors: list[str] = []
-
+def validate_sources(root: Path, errors: list[str]) -> None:
     metadata = root / ".metadata" / "metadata.json"
     try:
         parsed = json.loads(metadata.read_text(encoding="utf-8"))
@@ -714,35 +732,66 @@ def main() -> int:
     for path in script_files:
         errors.extend(script_balance(path))
 
-    cap_trigger = (
-        root / "common" / "scripted_triggers" / "ffcs_settlement_triggers.txt"
-    ).read_text(encoding="utf-8-sig")
-    cap_values = re.findall(
-        r"var:ffcs_active_settlement_count_v1\s*<\s*(\d+)", cap_trigger
-    )
-    if cap_values != ["2", "4", "6", "8", "10"]:
-        errors.append(
-            "settlement cap must be 2/4/6/8/10 by Colonial Affairs level"
-        )
-    cultural_law_trigger = script_tokens(
-        "ffcs_uses_cultural_settlement_law = { OR = { "
-        "has_law_or_variant = law_type:law_colonial_resettlement "
-        "has_law_or_variant = law_type:law_frontier_colonization } }"
-    )
-    if len(find_token_sequence(script_tokens(cap_trigger), cultural_law_trigger)) != 1:
-        errors.append("cultural-settlement law trigger must contain both owned laws")
+    text_files = [
+        path
+        for path in root.rglob("*")
+        if path.is_file()
+        and path.suffix.lower() in {".txt", ".gui", ".yml", ".md", ".py", ".json"}
+    ]
+    for path in text_files:
+        data = path.read_bytes()
+        if b"\x00" in data:
+            errors.append(f"{path.relative_to(root)}: contains NUL bytes")
+        for line_number, line in enumerate(
+            data.decode("utf-8-sig").splitlines(), start=1
+        ):
+            if line.rstrip(" \t") != line:
+                errors.append(f"{path.relative_to(root)}:{line_number}: trailing whitespace")
 
+    by_database: dict[str, list[tuple[str, Path]]] = {}
+    for path in common_files:
+        relative = path.relative_to(root / "common")
+        database = relative.parts[0]
+        by_database.setdefault(database, []).extend(
+            (key, path) for key in top_level_keys(path)
+        )
+    for database, entries in sorted(by_database.items()):
+        counts = Counter(key for key, _ in entries)
+        for key, count in sorted(counts.items()):
+            if count > 1:
+                locations = sorted(
+                    str(path.relative_to(root)) for found, path in entries if found == key
+                )
+                errors.append(
+                    f"duplicate top-level key in common/{database}: {key} -> {locations}"
+                )
+
+
+def settlement_effect(source: str, key: str, errors: list[str]) -> str:
+    """Isolate a named effect without depending on adjacent comments or effect order."""
+    start = re.search(rf"(?m)^{re.escape(key)}\s*=\s*\{{", source)
+    if start:
+        depth = 1
+        for token in re.finditer(r'"(?:\\.|[^"\\])*"|#[^\n]*|[{}]', source[start.end():]):
+            depth += (token[0] == "{") - (token[0] == "}")
+            if not depth:
+                return source[start.start():start.end() + token.end()]
+    errors.append(f"missing or incomplete effect: {key}")
+    return ""
+
+
+def validate_entry(
+    root: Path, settlement_effects: str, settlement_effect_tokens: list[str], errors: list[str]
+) -> None:
     diplomatic_action = (
         root / "common" / "diplomatic_actions" / "ffcs_cultural_settlement.txt"
     ).read_text(encoding="utf-8-sig")
-    diplomatic_action_tokens = script_tokens(diplomatic_action)
-    settlement_effects = (
-        root / "common" / "scripted_effects" / "ffcs_settlement_effects.txt"
-    ).read_text(encoding="utf-8-sig")
-    settlement_effect_tokens = script_tokens(settlement_effects)
     on_actions = (
         root / "common" / "on_actions" / "ffcs_settlement_on_actions.txt"
     ).read_text(encoding="utf-8-sig")
+    if "ffcs_settlement_resistance_v1" in diplomatic_action:
+        errors.append("new settlement projects must not initialize resistance")
+    diplomatic_action_tokens = script_tokens(diplomatic_action)
     on_action_tokens = script_tokens(on_actions)
     sponsor_type_gate = script_tokens(
         "OR = { is_country_type = recognized is_country_type = unrecognized }"
@@ -835,9 +884,25 @@ def main() -> int:
     ):
         if not find_token_sequence(settlement_effect_tokens, script_tokens(required)):
             errors.append(f"shared settlement startup missing: {required}")
-    start_begin = settlement_effects.find("ffcs_start_settlement_project_v1 = {")
-    start_end = settlement_effects.find("# Root = sponsor country", start_begin)
-    start_effect_tokens = script_tokens(settlement_effects[start_begin:start_end])
+
+    region_lock_write = script_tokens(
+        "state_region = { set_variable = { name = ffcs_settlement_sponsor_v1"
+    )
+    if any(find_token_sequence(tokens, region_lock_write) for tokens in (
+        diplomatic_action_tokens, on_action_tokens, settlement_effect_tokens
+    )):
+        errors.append("runtime paths must not write the obsolete global region lock")
+
+    start = settlement_effect(settlement_effects, "ffcs_start_settlement_project_v1", errors)
+    start_tokens = script_tokens(start)
+    validate_startup(start, start_tokens, errors)
+    validate_pulses(on_action_tokens, errors)
+    validate_diagnostics(diplomatic_action, settlement_effects, on_actions, errors)
+    validate_routes(root, (diplomatic_action_tokens, on_action_tokens, start_tokens),
+                    sponsor_type_gate, settlement_effects, errors)
+
+
+def validate_startup(start: str, start_effect_tokens: list[str], errors: list[str]) -> None:
     revalidation_positions = find_token_sequence(
         start_effect_tokens,
         script_tokens(
@@ -852,9 +917,7 @@ def main() -> int:
         ),
     )
     if not (
-        start_begin >= 0
-        and start_end >= 0
-        and mutation_positions
+        mutation_positions
         and any(
             position < mutation_positions[0] for position in revalidation_positions
         )
@@ -863,11 +926,102 @@ def main() -> int:
     if re.search(
         r"name\s*=\s*ffcs_settlement_(?:sponsor|original_owner)_v1\s+"
         r"value\s*=\s*(?:root|owner)\b",
-        settlement_effects[start_begin:start_end],
+        start,
     ):
         errors.append("settlement scope variables must be initialized from explicit saved scopes")
 
+
+def validate_diagnostics(
+    diplomatic_action: str, settlement_effects: str, on_actions: str, errors: list[str]
+) -> None:
+    diagnostic_text = "\n".join((diplomatic_action, settlement_effects, on_actions))
+    for marker in (
+        "PROJECT_CREATED",
+        "PROJECT_REJECTED",
+        "AI_PROJECT_STARTED",
+        "PROJECT_CARRIER_REBOUND",
+        "PROJECT_RECOUNTED",
+        "PHASE_APPLIED",
+        "CLAIM_GRANTED",
+        "TARGET_EXHAUSTED",
+        "PROJECT_COMPLETED",
+        "PROJECT_CANCELLED",
+        "INVARIANT_FAILED",
+    ):
+        if f"FFCS|{marker}" not in diagnostic_text:
+            errors.append(f"runtime diagnostic marker missing: FFCS|{marker}")
+    debug_lines = [line for line in diagnostic_text.splitlines() if "debug_log" in line]
+    if any("SCOPE.s" in line for line in debug_lines):
+        errors.append("debug logs must use direct scopes or saved-variable data functions")
+    for match in re.finditer(r'debug_log\s*=\s*"FFCS\|([^|]+)', diagnostic_text):
+        marker = match.group(1)
+        if marker not in ("AI_PROJECT_STARTED", "INVARIANT_FAILED") and "has_global_variable = ffcs_debug_enabled_v1" not in diagnostic_text[max(0, match.start() - 500) : match.start()]:
+            errors.append(f"routine diagnostic marker must be debug-gated: FFCS|{marker}")
+    if diagnostic_text.count("FFCS|AI_PROJECT_STARTED") != 1 or not re.search(
+        r'if\s*=\s*\{\s*limit\s*=\s*\{\s*scope:ffcs_settlement_sponsor\s*=\s*'
+        r'\{\s*is_ai\s*=\s*yes\s*\}\s*\}\s*debug_log\s*=\s*"FFCS\|AI_PROJECT_STARTED',
+        settlement_effects,
+    ):
+        errors.append("AI project startup must have exactly one unconditional diagnostic marker")
+    if diagnostic_text.count("FFCS|INVARIANT_FAILED") != 1:
+        errors.append("project carrier invariant failure must have exactly one diagnostic marker")
+    for marker in ("PROJECT_COMPLETED", "PROJECT_CANCELLED"):
+        if diagnostic_text.count(f"FFCS|{marker}") != 1:
+            errors.append(f"terminal diagnostic must have one shared definition: FFCS|{marker}")
+
+
+def validate_pulses(on_action_tokens: list[str], errors: list[str]) -> None:
+    for required in (
+        "on_monthly_pulse = { on_actions = { ffcs_monthly_orphan_project_cleanup_v1 } }",
+        "ffcs_monthly_orphan_project_cleanup_v1 = { effect = { every_state = { limit = { has_variable = ffcs_settlement_sponsor_v1 } if = { limit = { exists = var:ffcs_settlement_sponsor_v1 }",
+        "var:ffcs_settlement_sponsor_v1 ?= { save_temporary_scope_as = ffcs_settlement_sponsor } state_region = { ffcs_rebind_settlement_project_v2 = yes }",
+        "else = { ffcs_cancel_settlement_project_v1 = { REASON = SPONSOR_DESTROYED } }",
+        "on_monthly_pulse_country = { on_actions = { ffcs_monthly_country_pulse_v1 } }",
+        "limit = { has_variable = ffcs_active_settlement_count_v1 } save_temporary_scope_as = ffcs_monthly_sponsor",
+        "every_state = { limit = { has_variable = ffcs_settlement_sponsor_v1 var:ffcs_settlement_sponsor_v1 ?= scope:ffcs_monthly_sponsor NOT = { owner = scope:ffcs_monthly_sponsor } }",
+        "set_variable = { name = ffcs_active_settlement_count_v1 value = 0 }",
+        "clear_variable_list = ffcs_active_settlement_states_v1",
+        "change_variable = { name = ffcs_active_settlement_count_v1 add = 1 }",
+        "add_to_variable_list = { name = ffcs_active_settlement_states_v1 target = prev }",
+        "add_journal_entry = { type = je_ffcs_cultural_settlement_overview }",
+        "every_state = { limit = { has_variable = ffcs_settlement_sponsor_v1 var:ffcs_settlement_sponsor_v1 ?= scope:ffcs_monthly_sponsor } ffcs_advance_settlement_project_v1 = yes }",
+        "ffcs_advance_settlement_project_v1 = yes } "
+        "if = { limit = { NOT = { has_variable = ffcs_active_settlement_count_v1 } } clear_variable_list = ffcs_active_settlement_states_v1 } "
+        "else_if = { limit = { var:ffcs_active_settlement_count_v1 < 1 } remove_variable = ffcs_active_settlement_count_v1 "
+        "clear_variable_list = ffcs_active_settlement_states_v1 }",
+        "on_state_owner_change = { on_actions = { ffcs_cancel_project_on_owner_change_v1 ffcs_reconcile_region_on_owner_change_v2 } }",
+        "var:ffcs_settlement_sponsor_v1 ?= owner",
+        "ffcs_cancel_settlement_project_v1 = { REASON = OWNER_CHANGED }",
+        "ffcs_reconcile_region_on_owner_change_v2 = { trigger = { state_region = { any_scope_state = { has_variable = ffcs_settlement_sponsor_v1 has_variable = ffcs_settlement_original_owner_v1 } } }",
+        "state_region = { ffcs_reconcile_exhausted_settlement_projects_v2 = yes }",
+    ):
+        if not find_token_sequence(on_action_tokens, script_tokens(required)):
+            errors.append(f"settlement scheduler or owner-change injection missing: {required}")
+
+
+def validate_routes(
+    root: Path, entry_tokens: tuple[list[str], ...], sponsor_type_gate: list[str],
+    settlement_effects: str, errors: list[str],
+) -> None:
+    cap_trigger = (
+        root / "common" / "scripted_triggers" / "ffcs_settlement_triggers.txt"
+    ).read_text(encoding="utf-8-sig")
+    cap_values = re.findall(
+        r"var:ffcs_active_settlement_count_v1\s*<\s*(\d+)", cap_trigger
+    )
+    if cap_values != ["2", "4", "6", "8", "10"]:
+        errors.append(
+            "settlement cap must be 2/4/6/8/10 by Colonial Affairs level"
+        )
+    cultural_law_trigger = script_tokens(
+        "ffcs_uses_cultural_settlement_law = { OR = { "
+        "has_law_or_variant = law_type:law_colonial_resettlement "
+        "has_law_or_variant = law_type:law_frontier_colonization } }"
+    )
     trigger_tokens = script_tokens(cap_trigger)
+    if len(find_token_sequence(trigger_tokens, cultural_law_trigger)) != 1:
+        errors.append("cultural-settlement law trigger must contain both owned laws")
+
     cultural_scope_gate = script_tokens(
         "ffcs_state_is_in_settlement_scope = { OR = { "
         "is_homeland_of_country_cultures = $COUNTRY$ "
@@ -944,7 +1098,7 @@ def main() -> int:
         errors.append("two-law trigger must have one definition and one project-validity call")
     if any(
         "has_strategic_region_interest_tier" in tokens
-        for tokens in (diplomatic_action_tokens, trigger_tokens, on_action_tokens, start_effect_tokens)
+        for tokens in (*entry_tokens, trigger_tokens)
     ):
         errors.append("player and AI settlement entry must allow any strategic-region interest tier")
     if re.search(r"\$[A-Z_]+\$\.", cap_trigger):
@@ -971,12 +1125,13 @@ def main() -> int:
         cap_trigger + settlement_effects,
     ):
         errors.append("nested settlement checks must use restored country scopes, not local var links")
+
+
+def validate_transfer(settlement_effects, settlement_effect_tokens, errors) -> None:
     for required in (
         "limit = { NOT = { has_variable = ffcs_settlement_schema_v2 } }",
-        "state_region = { remove_variable = ffcs_settlement_sponsor_v1 }",
         "set_variable = { name = ffcs_settlement_schema_v2 value = 1 }",
         "limit = { NOT = { has_variable = ffcs_settlement_schema_v3 } }",
-        "remove_variable = ffcs_settlement_resistance_v1",
         "set_variable = { name = ffcs_settlement_schema_v3 value = 1 }",
         "remove_variable = ffcs_settlement_next_province_progress_v3",
         "ffcs_update_next_province_progress_v3 = { if = { limit = { exists = scope:ffcs_settlement_project "
@@ -1002,7 +1157,6 @@ def main() -> int:
         "set_variable = { name = ffcs_settlement_progress_v1 value = 100 }",
         "clear_variable_list = ffcs_settlement_provinces_v2",
         "remove_variable = ffcs_settlement_route_v2",
-        "state_region = { remove_variable = ffcs_settlement_sponsor_v1 }",
         "create_building = { building = building_port level = 1 }",
         "ffcs_rebind_settlement_project_v2 = { save_temporary_scope_as = ffcs_rebind_state_region every_scope_state = { limit = { has_variable = ffcs_settlement_sponsor_v1 var:ffcs_settlement_sponsor_v1 ?= scope:ffcs_settlement_sponsor } save_temporary_scope_as = ffcs_old_settlement_project }",
         "scope:ffcs_old_settlement_project = { state_region = scope:ffcs_rebind_state_region var:ffcs_settlement_sponsor_v1 ?= scope:ffcs_settlement_sponsor NOT = { owner = scope:ffcs_settlement_sponsor }",
@@ -1035,23 +1189,55 @@ def main() -> int:
         errors.append("project carrier migration must emit a diagnostic marker")
     if settlement_effects.count("ffcs_rebind_settlement_project_v2 = yes") != 2:
         errors.append("every state-splitting transfer path must rebind the project carrier")
+    if "state_region = { remove_variable = ffcs_settlement_sponsor_v1 }" in settlement_effects:
+        errors.append("cleanup must operate on the state carrier only")
     if "while = {" in settlement_effects:
         errors.append("settlement transfers must not batch provinces in a while loop")
-    if "ffcs_settlement_resistance_v1" in diplomatic_action:
-        errors.append("new settlement projects must not initialize resistance")
-    if settlement_effects.count("ffcs_settlement_resistance_v1") != 2:
-        errors.append("legacy resistance may appear only in schema migration and cleanup")
-    if re.search(r"(?:set|change)_variable\s*=\s*\{[^{}]*ffcs_settlement_resistance_v1", settlement_effects):
-        errors.append("settlement state machine must not set or change resistance")
-    if "var:ffcs_settlement_resistance_v1" in settlement_effects:
-        errors.append("settlement state machine must not branch on resistance")
+    if "ffcs_settlement_resistance_v1" in settlement_effects:
+        errors.append("new games must not read, write or remove the retired resistance variable")
+    schema = settlement_effect(settlement_effects, "ffcs_initialize_country_schema_v1", errors)
+    if "every_state" in schema or "ffcs_schema_v" in schema:
+        errors.append("country initialization must not rescan every state for obsolete projects")
+    for version in (2, 3):
+        if schema.count(f"|SCHEMA={version}\"") != 1:
+            errors.append(f"missing one-time schema diagnostic for v{version}")
     if "ffcs_settlement_setback" in settlement_effects:
         errors.append("settlement state machine must not post resistance setbacks")
-    monthly_start = settlement_effects.find("ffcs_apply_monthly_settlement_progress_v1 = {")
-    monthly_end = settlement_effects.find(
-        "# Current scope = state carrying a project", monthly_start
+
+    notice_region = "state_region = { save_scope_as = ffcs_notice_region }"
+    for notice in NOTICES:
+        post = f"post_notification = ffcs_settlement_{notice}"
+        if len(find_token_sequence(settlement_effect_tokens, script_tokens(post))) != 1:
+            errors.append(f"expected one notification dispatch: {notice}")
+        if not find_token_sequence(settlement_effect_tokens, script_tokens(f"{post} }} clear_saved_scope = ffcs_notice_region")):
+            errors.append(f"{notice} must release its saved scope before the next project")
+        if notice in ("completed", "cancelled"):
+            effect = "complete" if notice == "completed" else "cancel"
+            binding = f"ffcs_{effect}_settlement_project_v1 = {{ save_temporary_scope_as = ffcs_settlement_state {notice_region}"
+        else:
+            binding = f"{notice_region} }} scope:ffcs_settlement_sponsor = {{ {post} }}"
+        if not find_token_sequence(settlement_effect_tokens, script_tokens(binding)):
+            errors.append(f"{notice} must capture its own state region before dispatch or cleanup")
+    for target in (
+        "scope:ffcs_settlement_state",
+        "scope:ffcs_settlement_project",
+    ):
+        required = (
+            "remove_list_variable = { "
+            "name = ffcs_active_settlement_states_v1 "
+            f"target = {target} }}"
+        )
+        if not find_token_sequence(settlement_effect_tokens, script_tokens(required)):
+            errors.append(f"settlement cleanup must unregister project state: {target}")
+
+    if "local_var:ffcs_monthly_progress_points" in settlement_effects:
+        errors.append("monthly progress must use a directly supported change-variable value block")
+
+
+def validate_monthly(settlement_effects: str, errors: list[str]) -> str:
+    monthly_effects = settlement_effect(
+        settlement_effects, "ffcs_apply_monthly_settlement_progress_v1", errors
     )
-    monthly_effects = settlement_effects[monthly_start:monthly_end]
     threshold_initialization = monthly_effects.find(
         "NOT = { has_variable = ffcs_settlement_next_province_progress_v3 }"
     )
@@ -1076,8 +1262,6 @@ def main() -> int:
     )
     if (
         min(
-            monthly_start,
-            monthly_end,
             threshold_initialization,
             monthly_growth,
             monthly_target,
@@ -1122,46 +1306,17 @@ def main() -> int:
         re.DOTALL,
     ):
         errors.append("settlement phase 4 must be recorded at 95 progress")
+    return monthly_effects
 
-    notices = ("foothold", "phase_2", "phase_3", "phase_4", "completed", "cancelled")
-    notice_region = "state_region = { save_scope_as = ffcs_notice_region }"
-    for notice in notices:
-        post = f"post_notification = ffcs_settlement_{notice}"
-        if len(find_token_sequence(settlement_effect_tokens, script_tokens(post))) != 1:
-            errors.append(f"expected one notification dispatch: {notice}")
-        if not find_token_sequence(settlement_effect_tokens, script_tokens(f"{post} }} clear_saved_scope = ffcs_notice_region")):
-            errors.append(f"{notice} must release its saved scope before the next project")
-        if notice in ("completed", "cancelled"):
-            effect = "complete" if notice == "completed" else "cancel"
-            binding = f"ffcs_{effect}_settlement_project_v1 = {{ save_temporary_scope_as = ffcs_settlement_state {notice_region}"
-        else:
-            binding = f"{notice_region} }} scope:ffcs_settlement_sponsor = {{ {post} }}"
-        if not find_token_sequence(settlement_effect_tokens, script_tokens(binding)):
-            errors.append(f"{notice} must capture its own state region before dispatch or cleanup")
-    for target in (
-        "scope:ffcs_settlement_state",
-        "scope:ffcs_settlement_project",
-    ):
-        required = (
-            "remove_list_variable = { "
-            "name = ffcs_active_settlement_states_v1 "
-            f"target = {target} }}"
-        )
-        if not find_token_sequence(settlement_effect_tokens, script_tokens(required)):
-            errors.append(f"settlement cleanup must unregister project state: {target}")
 
-    if "local_var:ffcs_monthly_progress_points" in settlement_effects:
-        errors.append("monthly progress must use a directly supported change-variable value block")
-
+def validate_speed(root: Path, errors: list[str]) -> None:
     settlement_values = (
         root / "common" / "script_values" / "ffcs_settlement_values.txt"
     ).read_text(encoding="utf-8-sig")
     settlement_value_tokens = script_tokens(settlement_values)
-    speed_rule = "ffcs_settlement_speed"
-    speed_settings = [f"{speed_rule}_{tier}" for tier in ("half", "standard", "double", "triple")]
     rule_path = root / "common" / "game_rules" / "ffcs_settlement_speed.txt"
-    options = " ".join(f"{setting} = {{}}" for setting in speed_settings)
-    expected_rule = f"{speed_rule} = {{ default = {speed_rule}_standard {options} }}"
+    options = " ".join(f"{setting} = {{}}" for setting in SPEED_SETTINGS)
+    expected_rule = f"{SPEED_RULE} = {{ default = {SPEED_RULE}_standard {options} }}"
     if script_tokens(rule_path.read_text(encoding="utf-8-sig")) != script_tokens(expected_rule):
         errors.append("settlement speed must offer four settings and default to standard")
     for required in (
@@ -1194,74 +1349,8 @@ def main() -> int:
     if any("malaria" in token.lower() for token in settlement_value_tokens):
         errors.append("settlement progress must not depend on malaria traits or prevention technology")
 
-    region_lock_write = script_tokens(
-        "state_region = { set_variable = { name = ffcs_settlement_sponsor_v1"
-    )
-    if find_token_sequence(diplomatic_action_tokens, region_lock_write) or find_token_sequence(
-        on_action_tokens, region_lock_write
-    ):
-        errors.append("runtime paths must not write the obsolete global region lock")
-    diagnostic_text = "\n".join((diplomatic_action, settlement_effects, on_actions))
-    for marker in (
-        "PROJECT_CREATED",
-        "PROJECT_REJECTED",
-        "AI_PROJECT_STARTED",
-        "PROJECT_CARRIER_REBOUND",
-        "PROJECT_RECOUNTED",
-        "PHASE_APPLIED",
-        "CLAIM_GRANTED",
-        "TARGET_EXHAUSTED",
-        "PROJECT_COMPLETED",
-        "PROJECT_CANCELLED",
-        "INVARIANT_FAILED",
-    ):
-        if f"FFCS|{marker}" not in diagnostic_text:
-            errors.append(f"runtime diagnostic marker missing: FFCS|{marker}")
-    debug_lines = [line for line in diagnostic_text.splitlines() if "debug_log" in line]
-    if any("SCOPE.s" in line for line in debug_lines):
-        errors.append("debug logs must use direct scopes or saved-variable data functions")
-    for match in re.finditer(r'debug_log\s*=\s*"FFCS\|([^|]+)', diagnostic_text):
-        marker = match.group(1)
-        if marker not in ("AI_PROJECT_STARTED", "INVARIANT_FAILED") and "has_global_variable = ffcs_debug_enabled_v1" not in diagnostic_text[max(0, match.start() - 500) : match.start()]:
-            errors.append(f"routine diagnostic marker must be debug-gated: FFCS|{marker}")
-    if diagnostic_text.count("FFCS|AI_PROJECT_STARTED") != 1 or not re.search(
-        r'if\s*=\s*\{\s*limit\s*=\s*\{\s*scope:ffcs_settlement_sponsor\s*=\s*'
-        r'\{\s*is_ai\s*=\s*yes\s*\}\s*\}\s*debug_log\s*=\s*"FFCS\|AI_PROJECT_STARTED',
-        settlement_effects,
-    ):
-        errors.append("AI project startup must have exactly one unconditional diagnostic marker")
-    if diagnostic_text.count("FFCS|INVARIANT_FAILED") != 1:
-        errors.append("project carrier invariant failure must have exactly one diagnostic marker")
-    for marker in ("PROJECT_COMPLETED", "PROJECT_CANCELLED"):
-        if diagnostic_text.count(f"FFCS|{marker}") != 1:
-            errors.append(f"terminal diagnostic must have one shared definition: FFCS|{marker}")
-    for required in (
-        "on_monthly_pulse = { on_actions = { ffcs_monthly_orphan_project_cleanup_v1 } }",
-        "ffcs_monthly_orphan_project_cleanup_v1 = { effect = { every_state = { limit = { has_variable = ffcs_settlement_sponsor_v1 } if = { limit = { exists = var:ffcs_settlement_sponsor_v1 }",
-        "var:ffcs_settlement_sponsor_v1 ?= { save_temporary_scope_as = ffcs_settlement_sponsor } state_region = { ffcs_rebind_settlement_project_v2 = yes }",
-        "else = { ffcs_cancel_settlement_project_v1 = { REASON = SPONSOR_DESTROYED } }",
-        "on_monthly_pulse_country = { on_actions = { ffcs_monthly_country_pulse_v1 } }",
-        "limit = { has_variable = ffcs_active_settlement_count_v1 } save_temporary_scope_as = ffcs_monthly_sponsor",
-        "every_state = { limit = { has_variable = ffcs_settlement_sponsor_v1 var:ffcs_settlement_sponsor_v1 ?= scope:ffcs_monthly_sponsor NOT = { owner = scope:ffcs_monthly_sponsor } }",
-        "set_variable = { name = ffcs_active_settlement_count_v1 value = 0 }",
-        "clear_variable_list = ffcs_active_settlement_states_v1",
-        "change_variable = { name = ffcs_active_settlement_count_v1 add = 1 }",
-        "add_to_variable_list = { name = ffcs_active_settlement_states_v1 target = prev }",
-        "add_journal_entry = { type = je_ffcs_cultural_settlement_overview }",
-        "every_state = { limit = { has_variable = ffcs_settlement_sponsor_v1 var:ffcs_settlement_sponsor_v1 ?= scope:ffcs_monthly_sponsor } ffcs_advance_settlement_project_v1 = yes }",
-        "ffcs_advance_settlement_project_v1 = yes } "
-        "if = { limit = { NOT = { has_variable = ffcs_active_settlement_count_v1 } } clear_variable_list = ffcs_active_settlement_states_v1 } "
-        "else_if = { limit = { var:ffcs_active_settlement_count_v1 < 1 } remove_variable = ffcs_active_settlement_count_v1 "
-        "clear_variable_list = ffcs_active_settlement_states_v1 }",
-        "on_state_owner_change = { on_actions = { ffcs_cancel_project_on_owner_change_v1 ffcs_reconcile_region_on_owner_change_v2 } }",
-        "var:ffcs_settlement_sponsor_v1 ?= owner",
-        "ffcs_cancel_settlement_project_v1 = { REASON = OWNER_CHANGED }",
-        "ffcs_reconcile_region_on_owner_change_v2 = { trigger = { state_region = { any_scope_state = { has_variable = ffcs_settlement_sponsor_v1 has_variable = ffcs_settlement_original_owner_v1 } } }",
-        "state_region = { ffcs_reconcile_exhausted_settlement_projects_v2 = yes }",
-    ):
-        if not find_token_sequence(on_action_tokens, script_tokens(required)):
-            errors.append(f"settlement scheduler or owner-change injection missing: {required}")
 
+def validate_presentation(root: Path, errors: list[str]) -> None:
     journal_entry = (
         root / "common" / "journal_entries" / "ffcs_settlement_journal_entries.txt"
     ).read_text(encoding="utf-8-sig")
@@ -1311,6 +1400,31 @@ def main() -> int:
     if "ffcs_settlement_setback" in messages:
         errors.append("removed settlement setback message must not be defined")
 
+    debug_events = (root / "events" / "ffcs_debug_events.txt").read_text(
+        encoding="utf-8-sig"
+    )
+    for required in (
+        "ffcs_debug.1",
+        "set_global_variable = ffcs_debug_enabled_v1",
+        "ffcs_debug.2",
+        "remove_global_variable = ffcs_debug_enabled_v1",
+        "ffcs_debug.3",
+        "trigger_event = { id = ffcs_debug.3 }",
+        "FFCS|AI_PROBE_STARTED",
+        "FFCS|AI_BLOCKED",
+        "FFCS|AI_CANDIDATE_FOUND",
+        "FFCS|AI_NO_ELIGIBLE_TARGET",
+        "FFCS|AI_PROBE_FINISHED",
+        "ffcs_state_is_eligible_for_settlement",
+        "remove_variable = ffcs_ai_probe_found_v1",
+        "remove_variable = ffcs_ai_probe_sponsor_v1",
+        "remove_variable = ffcs_ai_probe_target_v1",
+    ):
+        if required not in debug_events:
+            errors.append(f"debug event entry point missing: {required}")
+
+
+def validate_native_guards(root: Path, errors: list[str]) -> float:
     native_guard = (
         root / "common" / "laws" / "zzzzz_ffcs_colonial_resettlement_guard.txt"
     ).read_text(encoding="utf-8-sig")
@@ -1359,44 +1473,13 @@ def main() -> int:
             errors.append(f"colonization charter guard missing structure: {required}")
     if len(re.findall(r"(?m)^\s*possible\s*=\s*\{", charter_guard)) != 1:
         errors.append("colonization charter replacement must contain exactly one possible section")
+    return hard_off_value
 
-    text_files = [
-        path
-        for path in root.rglob("*")
-        if path.is_file()
-        and path.suffix.lower() in {".txt", ".gui", ".yml", ".md", ".py", ".json"}
-    ]
-    for path in text_files:
-        data = path.read_bytes()
-        if b"\x00" in data:
-            errors.append(f"{path.relative_to(root)}: contains NUL bytes")
-        for line_number, line in enumerate(
-            data.decode("utf-8-sig").splitlines(), start=1
-        ):
-            if line.rstrip(" \t") != line:
-                errors.append(f"{path.relative_to(root)}:{line_number}: trailing whitespace")
 
-    by_database: dict[str, list[tuple[str, Path]]] = {}
-    for path in common_files:
-        relative = path.relative_to(root / "common")
-        database = relative.parts[0]
-        by_database.setdefault(database, []).extend(
-            (key, path) for key in top_level_keys(path)
-        )
-    for database, entries in sorted(by_database.items()):
-        counts = Counter(key for key, _ in entries)
-        for key, count in sorted(counts.items()):
-            if count > 1:
-                locations = sorted(
-                    str(path.relative_to(root)) for found, path in entries if found == key
-                )
-                errors.append(
-                    f"duplicate top-level key in common/{database}: {key} -> {locations}"
-                )
-
+def validate_localization(root: Path, fix_bom: bool, errors: list[str]) -> int:
     english = root / "localization" / "english" / "ffcs_cultural_settlement_l_english.yml"
     chinese = root / "localization" / "simp_chinese" / "ffcs_cultural_settlement_l_simp_chinese.yml"
-    if args.fix_localization_bom:
+    if fix_bom:
         for path in (english, chinese):
             raw = path.read_bytes()
             if not raw.startswith(b"\xef\xbb\xbf"):
@@ -1412,7 +1495,7 @@ def main() -> int:
             path.read_text(encoding="utf-8-sig"),
             re.MULTILINE,
         ))
-        for notice in notices:
+        for notice in NOTICES:
             key = f"notification_ffcs_settlement_{notice}"
             for field in ("name", "desc"):
                 scopes = re.findall(r"\[SCOPE\.[^\]]+\]", entries.get(f"{key}_{field}", ""))
@@ -1441,8 +1524,8 @@ def main() -> int:
     }
     if obsolete_resistance_keys & (set(en_keys) | set(zh_keys)):
         errors.append("removed resistance localization keys must not remain")
-    speed_keys = {f"rule_{speed_rule}"}
-    for setting in speed_settings:
+    speed_keys = {f"rule_{SPEED_RULE}"}
+    for setting in SPEED_SETTINGS:
         speed_keys.update((f"setting_{setting}", f"setting_{setting}_desc"))
     for language, keys in (("English", en_keys), ("Chinese", zh_keys)):
         for missing in sorted(speed_keys.difference(keys)):
@@ -1450,34 +1533,13 @@ def main() -> int:
         duplicates = sorted(key for key, count in Counter(keys).items() if count > 1)
         if duplicates:
             errors.append(f"{language} duplicate localization keys: {duplicates}")
+    return len(en_keys)
 
-    debug_events = (root / "events" / "ffcs_debug_events.txt").read_text(
-        encoding="utf-8-sig"
+
+def validate_frontier(root, settlement_effects, settlement_effect_tokens, monthly_effects, errors) -> None:
+    trigger_tokens = script_tokens(
+        (root / "common/scripted_triggers/ffcs_settlement_triggers.txt").read_text(encoding="utf-8-sig")
     )
-    for required in (
-        "ffcs_debug.1",
-        "set_global_variable = ffcs_debug_enabled_v1",
-        "ffcs_debug.2",
-        "remove_global_variable = ffcs_debug_enabled_v1",
-        "ffcs_debug.3",
-        "trigger_event = { id = ffcs_debug.3 }",
-        "FFCS|AI_PROBE_STARTED",
-        "FFCS|AI_BLOCKED",
-        "FFCS|AI_CANDIDATE_FOUND",
-        "FFCS|AI_NO_ELIGIBLE_TARGET",
-        "FFCS|AI_PROBE_FINISHED",
-        "ffcs_state_is_eligible_for_settlement",
-        "remove_variable = ffcs_ai_probe_found_v1",
-        "remove_variable = ffcs_ai_probe_sponsor_v1",
-        "remove_variable = ffcs_ai_probe_target_v1",
-    ):
-        if required not in debug_events:
-            errors.append(f"debug event entry point missing: {required}")
-
-    generated_effects = root / "common" / "scripted_effects" / "ffcs_generated_province_phases.txt"
-    generated_triggers = root / "common" / "scripted_triggers" / "ffcs_generated_province_routes.txt"
-    generated_effect_text = generated_effects.read_text(encoding="utf-8-sig")
-    generated_trigger_text = generated_triggers.read_text(encoding="utf-8-sig")
     frontier_effects = root / "common/scripted_effects/ffcs_project_frontier.txt"
     frontier_tokens = script_tokens(frontier_effects.read_text())
     for required in (
@@ -1561,6 +1623,13 @@ def main() -> int:
     ):
         if not find_token_sequence(trigger_tokens, script_tokens(required)):
             errors.append(f"project frontier validity missing: {required}")
+
+
+def validate_generated(root: Path, settlement_effects: str, errors: list[str]) -> None:
+    generated_effects = root / "common" / "scripted_effects" / "ffcs_generated_province_phases.txt"
+    generated_triggers = root / "common" / "scripted_triggers" / "ffcs_generated_province_routes.txt"
+    generated_effect_text = generated_effects.read_text(encoding="utf-8-sig")
+    generated_trigger_text = generated_triggers.read_text(encoding="utf-8-sig")
     if "ffcs_generated_has_frontier_v2" in settlement_effects + generated_trigger_text:
         errors.append("old country-wide frontier must not be used")
     for body, names in (
@@ -1574,92 +1643,122 @@ def main() -> int:
         errors.append("generated seed triggers must receive the target owner explicitly")
 
     manifest_path = root / "tools" / "generated_phase_manifest.json"
-    if manifest_path.exists():
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        if manifest.get("generator_schema") != 8:
-            errors.append("generated manifest schema must be 8")
-        island_candidates = island_seed_candidates(generated_trigger_text)
-        if not island_candidates:
-            errors.append("island landings must check single-province size, owner and unique state bindings")
-        elif len(island_candidates) != manifest.get("island_seed_candidate_count"):
-            errors.append("generated island landing count differs from manifest")
-        if manifest.get("strait_adjacency_edge_count", 0) <= 0:
-            errors.append("generated manifest must include unconditional strait adjacency")
-        if not manifest.get("adjacencies_input_sha256"):
-            errors.append("generated manifest must identify its adjacency input")
-        if manifest.get("selection_mode") != "anchored_nearest_land_layer_1_3_9":
-            errors.append("generated manifest must identify nearest-layer land-first selection")
-        hashes = (
-            (
-                "effect_output_sha256",
-                hashlib.sha256(generated_effect_text.encode()).hexdigest(),
-            ),
-            (
-                "trigger_output_sha256",
-                hashlib.sha256(generated_trigger_text.encode()).hexdigest(),
-            ),
-        )
-        for key, actual in hashes:
-            if manifest.get(key) != actual:
-                errors.append(f"generated output does not match manifest: {key}")
-        transfer_blocks = re.findall(
-            r"set_owner_of_provinces\s*=\s*\{.*?"
-            r"provinces\s*=\s*\{\s*x([0-9A-Fa-f]{6})\s*\}",
-            generated_effect_text,
-            re.DOTALL,
-        )
-        if len(transfer_blocks) != manifest.get("transfer_branch_count"):
-            errors.append("generated transfer branch count does not match manifest")
-        random_candidates = generated_effect_text.count("\n\t\t\t1 = { trigger = {")
-        expected_random_candidates = manifest.get("land_seed_candidate_count", 0)
-        branches = re.findall(
-            r"\$SELECTED\$ = p:x([A-F0-9]{6}) p:x([A-F0-9]{6})\.state\.owner = \$TARGET\$[^\n]*?"
-            r"name = ffcs_settlement_provinces_v2 target = p:x([A-F0-9]{6})[^\n]*?provinces = \{ x([A-F0-9]{6})",
-            generated_effect_text,
-        )
-        if (len({v[0] for v in branches}) != manifest["frontier_candidate_count"]
-                or len(branches) != manifest["frontier_candidate_count"]
-                or any(len(set(ids)) != 1 for ids in branches)):
-            errors.append("frontier selection, ownership gate, history and transfer must agree")
-        anchors = re.findall(r"name = ffcs_settlement_anchor_v4 value = p:x([A-F0-9]{6})[^\n]*?provinces = \{ x([A-F0-9]{6})", generated_effect_text)
-        if len(anchors) != expected_random_candidates + manifest["port_seed_count"] or any(a != b for a, b in anchors):
-            errors.append("each seed must persist the actual transferred province as its anchor")
-        if random_candidates != expected_random_candidates:
-            errors.append("every generated land seed must be randomized")
-        if "ffcs_random_project_v5" in generated_effect_text:
-            errors.append("land draws must not depend on a temporary project variable")
-        seed_guard = (
-            "exists = $PROJECT$ $PROJECT$ = { has_variable = ffcs_transfer_budget_v2 "
-            "var:ffcs_transfer_budget_v2 > 0 } num_provinces > 1"
-        )
-        land_guards = generated_effect_text.count(seed_guard + " }\n\t\tremove_variable = ffcs_random_candidate_v5")
-        port_guards = generated_effect_text.count(seed_guard + " p:x")
-        if land_guards != generated_effect_text.count("random_list = {") or port_guards != manifest["port_seed_count"]:
-            errors.append("each land draw and port seed must require a live project and a positive budget")
-        selector_writes = generated_effect_text.count(
-            "set_variable = { name = ffcs_random_candidate_v5 value = "
-        )
-        selector_branches = generated_effect_text.count(
-            "has_variable = ffcs_random_candidate_v5 var:ffcs_random_candidate_v5 = "
-        )
-        if selector_writes != expected_random_candidates or selector_branches != expected_random_candidates:
-            errors.append("every randomized candidate must use a staged selector branch")
-        if any(
-            any(forbidden in line for forbidden in ("$PROJECT$", "$COUNTRY$", "$TARGET$", "set_owner_of_provinces"))
-            for line in generated_effect_text.splitlines()
-            if "1 = { trigger = {" in line
-        ):
-            errors.append("generated random_list entries must use bound scopes and avoid ownership transfer")
-        if generated_effect_text.count("var:ffcs_random_original_owner_v5 ?= p:x") != expected_random_candidates:
-            errors.append("every randomized candidate must recheck its bound original owner")
-        if re.search(r'provinces\s*=\s*\{\s*"x[0-9A-Fa-f]{6}"', generated_effect_text):
-            errors.append("generated province effects must use unquoted database IDs")
-        state_total = sum(
-            state.get("province_count", 0)
-            for state in manifest.get("states", {}).values()
-        )
-        if state_total != manifest.get("province_count"):
-            errors.append("generated state-region province accounting is incomplete")
+    if not manifest_path.is_file():
+        errors.append("generated phase manifest is missing")
+        return
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("generator_schema") != 8:
+        errors.append("generated manifest schema must be 8")
+    island_candidates = island_seed_candidates(generated_trigger_text)
+    if not island_candidates:
+        errors.append("island landings must check single-province size, owner and unique state bindings")
+    elif len(island_candidates) != manifest.get("island_seed_candidate_count"):
+        errors.append("generated island landing count differs from manifest")
+    if manifest.get("strait_adjacency_edge_count", 0) <= 0:
+        errors.append("generated manifest must include unconditional strait adjacency")
+    if not manifest.get("adjacencies_input_sha256"):
+        errors.append("generated manifest must identify its adjacency input")
+    if manifest.get("selection_mode") != "anchored_nearest_land_layer_1_3_9":
+        errors.append("generated manifest must identify nearest-layer land-first selection")
+    hashes = (
+        (
+            "effect_output_sha256",
+            hashlib.sha256(generated_effect_text.encode()).hexdigest(),
+        ),
+        (
+            "trigger_output_sha256",
+            hashlib.sha256(generated_trigger_text.encode()).hexdigest(),
+        ),
+    )
+    for key, actual in hashes:
+        if manifest.get(key) != actual:
+            errors.append(f"generated output does not match manifest: {key}")
+    transfer_blocks = re.findall(
+        r"set_owner_of_provinces\s*=\s*\{.*?"
+        r"provinces\s*=\s*\{\s*x([0-9A-Fa-f]{6})\s*\}",
+        generated_effect_text,
+        re.DOTALL,
+    )
+    if len(transfer_blocks) != manifest.get("transfer_branch_count"):
+        errors.append("generated transfer branch count does not match manifest")
+    random_candidates = generated_effect_text.count("\n\t\t\t1 = { trigger = {")
+    expected_random_candidates = manifest.get("land_seed_candidate_count", 0)
+    branches = re.findall(
+        r"\$SELECTED\$ = p:x([A-F0-9]{6}) p:x([A-F0-9]{6})\.state\.owner = \$TARGET\$[^\n]*?"
+        r"name = ffcs_settlement_provinces_v2 target = p:x([A-F0-9]{6})[^\n]*?provinces = \{ x([A-F0-9]{6})",
+        generated_effect_text,
+    )
+    if (len({v[0] for v in branches}) != manifest["frontier_candidate_count"]
+            or len(branches) != manifest["frontier_candidate_count"]
+            or any(len(set(ids)) != 1 for ids in branches)):
+        errors.append("frontier selection, ownership gate, history and transfer must agree")
+    anchors = re.findall(r"name = ffcs_settlement_anchor_v4 value = p:x([A-F0-9]{6})[^\n]*?provinces = \{ x([A-F0-9]{6})", generated_effect_text)
+    if len(anchors) != expected_random_candidates + manifest["port_seed_count"] or any(a != b for a, b in anchors):
+        errors.append("each seed must persist the actual transferred province as its anchor")
+    if random_candidates != expected_random_candidates:
+        errors.append("every generated land seed must be randomized")
+    if "ffcs_random_project_v5" in generated_effect_text:
+        errors.append("land draws must not depend on a temporary project variable")
+    seed_guard = (
+        "exists = $PROJECT$ $PROJECT$ = { has_variable = ffcs_transfer_budget_v2 "
+        "var:ffcs_transfer_budget_v2 > 0 } num_provinces > 1"
+    )
+    land_guards = generated_effect_text.count(seed_guard + " }\n\t\tremove_variable = ffcs_random_candidate_v5")
+    port_guards = generated_effect_text.count(seed_guard + " p:x")
+    if land_guards != generated_effect_text.count("random_list = {") or port_guards != manifest["port_seed_count"]:
+        errors.append("each land draw and port seed must require a live project and a positive budget")
+    selector_writes = generated_effect_text.count(
+        "set_variable = { name = ffcs_random_candidate_v5 value = "
+    )
+    selector_branches = generated_effect_text.count(
+        "has_variable = ffcs_random_candidate_v5 var:ffcs_random_candidate_v5 = "
+    )
+    if selector_writes != expected_random_candidates or selector_branches != expected_random_candidates:
+        errors.append("every randomized candidate must use a staged selector branch")
+    if any(
+        any(forbidden in line for forbidden in ("$PROJECT$", "$COUNTRY$", "$TARGET$", "set_owner_of_provinces"))
+        for line in generated_effect_text.splitlines()
+        if "1 = { trigger = {" in line
+    ):
+        errors.append("generated random_list entries must use bound scopes and avoid ownership transfer")
+    if generated_effect_text.count("var:ffcs_random_original_owner_v5 ?= p:x") != expected_random_candidates:
+        errors.append("every randomized candidate must recheck its bound original owner")
+    if re.search(r'provinces\s*=\s*\{\s*"x[0-9A-Fa-f]{6}"', generated_effect_text):
+        errors.append("generated province effects must use unquoted database IDs")
+    state_total = sum(
+        state.get("province_count", 0)
+        for state in manifest.get("states", {}).values()
+    )
+    if state_total != manifest.get("province_count"):
+        errors.append("generated state-region province accounting is incomplete")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--fix-localization-bom", action="store_true")
+    parser.add_argument("--game-root", type=Path)
+    parser.add_argument("--tech-res-root", type=Path)
+    parser.add_argument("--firefall-root", type=Path)
+    parser.add_argument("--firefall-compat-root", type=Path)
+    parser.add_argument("--core-balance-root", type=Path)
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    errors: list[str] = []
+
+    validate_sources(root, errors)
+    settlement_effects = (
+        root / "common" / "scripted_effects" / "ffcs_settlement_effects.txt"
+    ).read_text(encoding="utf-8-sig")
+    settlement_effect_tokens = script_tokens(settlement_effects)
+    validate_entry(root, settlement_effects, settlement_effect_tokens, errors)
+    validate_transfer(settlement_effects, settlement_effect_tokens, errors)
+    monthly_effects = validate_monthly(settlement_effects, errors)
+    validate_frontier(root, settlement_effects, settlement_effect_tokens, monthly_effects, errors)
+    validate_speed(root, errors)
+    validate_presentation(root, errors)
+    hard_off_value = validate_native_guards(root, errors)
+    key_count = validate_localization(root, args.fix_localization_bom, errors)
+    validate_generated(root, settlement_effects, errors)
 
     stack_arguments = (
         args.game_root,
@@ -1694,7 +1793,7 @@ def main() -> int:
         for error in errors:
             print(f"- {error}")
         return 1
-    print(f"Validation passed: {len(en_keys)} localization keys, metadata and script structure OK")
+    print(f"Validation passed: {key_count} localization keys, metadata and script structure OK")
     for line in stack_report:
         print(f"- {line}")
     return 0

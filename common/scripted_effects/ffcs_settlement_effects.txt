@@ -1,4 +1,4 @@
-# Root = country
+# Root = country. Keep one-time diagnostics without scanning for pre-0.5 project data.
 ffcs_initialize_country_schema_v1 = {
 	if = {
 		limit = { NOT = { has_variable = ffcs_settlement_schema_v1 } }
@@ -6,15 +6,6 @@ ffcs_initialize_country_schema_v1 = {
 	}
 	if = {
 		limit = { NOT = { has_variable = ffcs_settlement_schema_v2 } }
-		save_temporary_scope_as = ffcs_schema_v2_sponsor
-		every_state = {
-			limit = {
-				has_variable = ffcs_settlement_sponsor_v1
-				var:ffcs_settlement_sponsor_v1 ?= scope:ffcs_schema_v2_sponsor
-			}
-			# Pre-0.4 saves used this state-region variable as a global lock.
-			state_region = { remove_variable = ffcs_settlement_sponsor_v1 }
-		}
 		set_variable = { name = ffcs_settlement_schema_v2 value = 1 }
 		if = {
 			limit = { has_global_variable = ffcs_debug_enabled_v1 }
@@ -23,14 +14,6 @@ ffcs_initialize_country_schema_v1 = {
 	}
 	if = {
 		limit = { NOT = { has_variable = ffcs_settlement_schema_v3 } }
-		save_temporary_scope_as = ffcs_schema_v3_sponsor
-		every_state = {
-			limit = {
-				has_variable = ffcs_settlement_sponsor_v1
-				var:ffcs_settlement_sponsor_v1 ?= scope:ffcs_schema_v3_sponsor
-			}
-			remove_variable = ffcs_settlement_resistance_v1
-		}
 		set_variable = { name = ffcs_settlement_schema_v3 value = 1 }
 		if = {
 			limit = { has_global_variable = ffcs_debug_enabled_v1 }
@@ -265,13 +248,11 @@ ffcs_clear_project_variables_v1 = {
 		limit = { has_modifier = ffcs_cultural_settlement_project }
 		remove_modifier = ffcs_cultural_settlement_project
 	}
-	state_region = { remove_variable = ffcs_settlement_sponsor_v1 }
 	remove_variable = ffcs_internal_transfer_guard_v1
 	remove_variable = ffcs_settlement_sponsor_v1
 	remove_variable = ffcs_settlement_original_owner_v1
 	remove_variable = ffcs_settlement_progress_v1
 	remove_variable = ffcs_settlement_phase_v1
-	remove_variable = ffcs_settlement_resistance_v1
 	remove_variable = ffcs_settlement_anchor_v4
 	ffcs_clear_frontier_v4 = yes
 	remove_variable = ffcs_settlement_route_v2

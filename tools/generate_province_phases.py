@@ -512,6 +512,7 @@ def main() -> None:
         type=Path,
         default=Path(__file__).resolve().with_name("generated_phase_manifest.json"),
     )
+    parser.add_argument("--check", action="store_true", help="Compare all three outputs without writing")
     args = parser.parse_args()
 
     regions, duplicates = parse_state_regions(args.state_regions)
@@ -532,14 +533,6 @@ def main() -> None:
     validate_adjacency(adjacency)
 
     triggers, effects, counts = render_outputs(regions, pixel, adjacency)
-    for path, text in (
-        (args.triggers_output, triggers),
-        (args.effects_output, effects),
-    ):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("w", encoding="utf-8", newline="\n") as output:
-            output.write(text)
-
     manifest = {
         "generator_schema": 8,
         "selection_mode": "anchored_nearest_land_layer_1_3_9",
@@ -577,10 +570,21 @@ def main() -> None:
             for region in regions
         },
     }
-    with args.manifest.open("w", encoding="utf-8", newline="\n") as output:
-        output.write(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+    for path, text in (
+        (args.triggers_output, triggers),
+        (args.effects_output, effects),
+        (args.manifest, json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"),
+    ):
+        payload = text.encode("utf-8")
+        if args.check:
+            if not path.is_file() or path.read_bytes() != payload:
+                parser.error(f"missing or stale generated file: {path}")
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(payload)
+    action = "Verified" if args.check else "Generated"
     print(
-        f"Generated {len(regions)} state regions, {len(resolved)} provinces, "
+        f"{action} {len(regions)} state regions, {len(resolved)} provinces, "
         f"{manifest['adjacency_edge_count']} edges including {len(strait_edges)} straits"
     )
 

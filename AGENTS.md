@@ -24,9 +24,9 @@ This mod owns only:
 
 It does not semantically alter the rest of those copied law definitions, the colonial institution definition, global colony concurrency defines, state-region data, culture definitions, or native colonization GUI. The validator must keep both law copies token-identical to the final Firefall provider after removing the single FFCS hard-off field. Colonial Affairs levels remain the capacity input for FFCS, while the law-level hard-off makes the engine-native map command invalid before execution.
 
-## Stable save interfaces
+## New campaigns and same-version saves
 
-Do not rename or change the meaning of these without a versioned migration:
+Keep the following names and meanings stable across initialization, monthly ticks, ownership changes and reloads within the same release.
 
 - `ffcs_active_settlement_count_v1`
 - `ffcs_active_settlement_states_v1`
@@ -35,12 +35,11 @@ Do not rename or change the meaning of these without a versioned migration:
 - `ffcs_settlement_original_owner_v1`
 - `ffcs_settlement_progress_v1`
 - `ffcs_settlement_phase_v1`
-- `ffcs_settlement_resistance_v1` (legacy only; removed from projects by the v3 migration)
 - `ffcs_settlement_schema_v1`
 - `ffcs_settlement_schema_v2`
 - `ffcs_settlement_schema_v3`
 - `ffcs_settlement_route_v2`
-- `ffcs_settlement_anchor_v4` (first foothold; older projects adopt the first still-owned recorded province)
+- `ffcs_settlement_anchor_v4` (fixed first foothold)
 - `ffcs_settlement_provinces_v2`
 - `ffcs_settlement_next_province_progress_v3`
 
@@ -52,7 +51,7 @@ Do not rename or change the meaning of these without a versioned migration:
 
 - Apply partial state overrides on top of inherited regions. Accept resolution of an upstream duplicate only when the province stays with an original claimant, the full province inventory and uncontested assignments are preserved, and ports and region keys remain intact. Reject a later reassignment even if the total count stays constant.
 - Compare the manifest’s duplicate resolutions, per-region counts, port IDs, adjacency input and generated hashes against the resolved map. Regenerate effects, triggers and the manifest from the same inputs. When only a manifest changes, verify both generated scripts are still byte-identical.
-- Check every caller after a trigger signature change. In particular `ffcs_project_has_frontier_v4` reads land and strait candidate lists on the project carrier. Test an exhausted land frontier with a valid strait, a missing anchor in a legacy save and competition for the original owner’s last province. Never infer exhaustion from a rounded percentage.
+- Check every caller after a trigger signature change. In particular `ffcs_project_has_frontier_v4` reads land and strait candidate lists on the project carrier. Test an exhausted land frontier with a valid strait, a missing anchor after a carrier change and competition for the original owner’s last province. Never infer exhaustion from a rounded percentage.
 - Keep `FFCS_SETTLEMENT_PROGRESS_DISPLAY` in both languages and evaluate it in the state row. Verify the ordinary and `_third_party_name` / `_third_party_desc` notification keys. Reuse the ordinary text only when both audiences have the required scopes.
 
 ## Required checks
@@ -71,4 +70,4 @@ Before editing, inspect `git status --short --branch` where applicable and prese
 
 Runtime evidence must distinguish file loading, top-level parsing, on-action dispatch, trigger/effect execution and final state after later-loaded content.
 
-Do not commit, reset, clean, rebase or force-push unless explicitly requested.
+Commit approved code changes together with their generated outputs. Push only on request. Never force-push.
