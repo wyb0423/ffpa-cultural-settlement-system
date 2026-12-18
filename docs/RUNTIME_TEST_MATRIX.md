@@ -10,7 +10,7 @@ Static validation proves file structure and final-database assumptions. It does 
 4. `2050 Firefall — Core Balance Adapter`
 5. `FFPA — Cultural Settlement System`
 
-Use a disposable save. Do not benchmark performance while diagnostic logging is enabled.
+Use a disposable campaign started with the current release. Disable diagnostic logging during performance tests.
 
 ## Preflight
 
@@ -43,7 +43,16 @@ The final-stack map check uses the same NumPy and Pillow dependencies as the gen
 
 ### Regression controls after changing the map or generated data
 
-Use Python 3.11 with NumPy and Pillow for the map comparison. When reproducing generation, use `tools/generate_province_phases.py` with `--state-regions`, `--provinces-image` and `--adjacencies` from the same resolved installation. Pass `--default-map` when the effective sea definitions do not sit next to the province image. Direct `--effects-output`, `--triggers-output` and `--manifest` to temporary files for a read-only comparison.
+Use Python 3.11 with NumPy and Pillow. For the current Firefall stack, the compatibility package supplies the resolved state regions. Run from this repository with `COMPAT` set to its root and `GAME` pointing to the game data directory.
+
+```sh
+python3 tools/generate_province_phases.py --check \
+  --state-regions "$COMPAT/map_data/state_regions" \
+  --provinces-image "$GAME/map_data/provinces.png" \
+  --adjacencies "$GAME/map_data/adjacencies.csv"
+```
+
+Pass `--default-map` when the effective sea definitions do not sit next to the province image. This compares both scripts and the manifest byte for byte without writing. For an isolated rebuild, omit `--check` and supply temporary paths for `--effects-output`, `--triggers-output` and `--manifest`. Recheck which files win after any load order change.
 
 | Case | Check |
 |---|---|
@@ -145,7 +154,7 @@ For one valid project, confirm in order:
 2. the first transferred land province touches sponsor territory by a pixel border, while an overseas project is directly adjacent across one sea node and transfers the port province or one eligible island shore first;
 3. the sponsor emits one `PROJECT_RECOUNTED` on the monthly pulse, progress changes in the next save, never exceeds the next province threshold while a transfer is available, and no pulse transfers more than two threshold-based provinces;
 4. crossing 50 emits `PHASE_APPLIED` and `CLAIM_GRANTED` once and gives the sponsor a claim on the state region without a milestone transfer burst;
-5. every later transfer touches the connected project footprint and recalculates `ffcs_settlement_next_province_progress_v3`. In the Core Balance Uliastai opening, seed `x03AA72` has four eligible neighbours. The distant enclave beside `x03BD0A` must remain unavailable. In Konya, start at `x1D4A61` and acquire `x8505DE`. The next transfer must be `x9E386C`, the other neighbour of the foothold. Reload an older project that already owns all three plus `xF7871B` and `x472F2C`. Its next transfer must select `x56087A` or `x93F78F` with relative weights 3 and 9;
+5. every later transfer touches the connected project footprint and recalculates `ffcs_settlement_next_province_progress_v3`. In the Core Balance Uliastai opening, seed `x03AA72` has four eligible neighbours. The distant enclave beside `x03BD0A` must remain unavailable. In Konya, start at `x1D4A61` and acquire `x8505DE`. The next transfer must be `x9E386C`, the other neighbour of the foothold. Reload a same-version project that already owns all three plus `xF7871B` and `x472F2C`. Its next transfer must select `x56087A` or `x93F78F` with relative weights 3 and 9;
 6. with both a land and a strait candidate, only land can transfer. Once land is exhausted, cross the strait and resume land growth. The last province follows the same rule. Complete and release the slot when neither frontier remains;
 7. an overseas project deducts exactly `100000`, creates exactly a level 1 port after the foothold, and gives no refund on cancellation;
 8. sponsor active and target inbound counters return to zero.
@@ -154,7 +163,7 @@ A selectable target state with only one remaining province must instead transfer
 
 ### Hormuz island landing
 
-1. Use a copy of the Ottoman save with Neoimperialism, a port on the Persian Gulf and a free slot. Confirm J74 holds only `x0170A0` in `STATE_LARISTAN` while Iran owns `x350DED`. The strait to `xAAA21C` must not count as a free land route.
+1. Create an Ottoman test case with Neoimperialism, a port on the Persian Gulf and a free slot. Confirm J74 holds only `x0170A0` in `STATE_LARISTAN` while Iran owns `x350DED`. The strait to `xAAA21C` must not count as a free land route.
 2. Preview the action twice. Neither preview should deduct funds. Accept once and verify route 2, one £100,000 charge, immediate transfer of the island and a level 1 port if absent. Iran keeps its mainland, designated port and existing port levels.
 3. Check that the sponsor's project count returns to its previous value and no project modifier or journal row remains. Reload, advance a month and verify no second charge or transfer.
 4. Repeat with the AI eligibility probe and half-yearly pulse. Check that the candidate state survives the switch to sponsor scope. Without a sponsor port or strategic adjacency, neither entry path should qualify.
@@ -182,9 +191,9 @@ Run separate cancellation cases for ongoing multi-province projects.
 - sponsor becomes invalid or hostile to the current target owner;
 - the active land or overseas route is lost.
 
-Losing only strategic-region interest must not cancel an active project. Also load a pre-0.3 active project without `ffcs_settlement_route_v2`; its next monthly check must cancel it, preserve transferred territory and recover both counters. A project from the quoted-province-ID or route-scope test build with phase progress but no sponsor-owned recorded province must clear the phantom frontier, re-evaluate the actual route and retry phase 1 on its next sponsor monthly pulse. An active project without `ffcs_settlement_next_province_progress_v3` must derive a threshold before its next monthly gain without resetting its current progress. A new large project whose monthly gain crosses one threshold must transfer exactly one reachable province and keep the unused progress below its recalculated next threshold. A gain large enough to cross two recalculated thresholds must transfer exactly two reachable provinces, discard excess beyond the second threshold and remain below 100 while another reachable transfer exists. A legacy project already at 100 must continue transferring up to two reachable provinces per pulse until it completes.
+Losing only strategic-region interest must not cancel an active project. An active project without `ffcs_settlement_next_province_progress_v3` must derive a threshold before its next monthly gain without resetting its current progress. A new large project whose monthly gain crosses one threshold must transfer exactly one reachable province and keep the unused progress below its recalculated next threshold. A gain large enough to cross two recalculated thresholds must transfer exactly two reachable provinces, discard excess beyond the second threshold and remain below 100 while another reachable transfer exists.
 
-Load an old multi-centre project. Verify that the first still-owned recorded province becomes the anchor, distant acquisitions keep their owner, and progress, thresholds and counters survive. Save and reload. Cut an intermediate project province and verify the disconnected branch stops contributing candidates. Capture the fixed anchor and verify cancellation even if other project provinces survive.
+In a controlled test, clear the anchor record of a multi-centre project. Verify that the first still-owned recorded province becomes the anchor, distant acquisitions keep their owner, and progress, thresholds and counters survive. Save and reload. Cut an intermediate project province and verify the disconnected branch stops contributing candidates. Capture the fixed anchor and verify cancellation even if other project provinces survive.
 
 Each case must emit one `PROJECT_CANCELLED` with the expected reason. No project marker or versioned state variable may remain.
 
@@ -215,9 +224,8 @@ Each case must emit one `PROJECT_CANCELLED` with the expected reason. No project
 3. Advance one monthly pulse and confirm the actual progress change equals the smaller of the displayed monthly capacity and the distance to the next province threshold.
 4. Cross 50, 75 and 95 progress and confirm the row phase and corresponding notification update once each, including when one pulse jumps directly to 100, with no extra province transfer caused solely by a milestone.
 5. Complete or cancel one project and confirm only its row disappears. End the last project and confirm the Journal Entry invalidates, clears its saved row list and emits `JOURNAL_INVALIDATED` only while debug logging is enabled.
-6. Load an old save with active projects but no `ffcs_active_settlement_states_v1` list. After one monthly pulse, confirm the list and Journal Entry rebuild without resetting project progress.
-7. Load a pre-0.4 save containing the old state-region sponsor lock. The `ffcs_settlement_schema_v2` migration must preserve the project, remove the obsolete lock and allow another sponsor to compete in that region.
-8. Load a save containing `ffcs_settlement_resistance_v1`. The `ffcs_settlement_schema_v3` migration must preserve project progress and remove the legacy resistance variable.
+6. Remove only the `ffcs_active_settlement_states_v1` list from a test campaign with active projects. Confirm the next monthly pulse rebuilds the list and Journal Entry without resetting progress.
+7. With debug logging enabled, initialize twice and reload. Check for a single `SCHEMA_MIGRATED` per version (2 and 3) on the first initialization only, with no change in ownership or project counters.
 
 ## Final-state evidence
 

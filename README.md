@@ -22,10 +22,10 @@ Both laws receive a hard negative colonial-growth-generation sentinel. Victoria 
 - **The journal shows 100 but a project is active.** The label rounds to an integer. Check the saved progress, next transfer threshold, original owner, anchor and reachable frontier before changing anything. A rounded label cannot establish that a transfer ran.
 - **A notification shows a raw key.** Test the initiating country and an observer separately. Each language needs the third-party name and description as well as the ordinary keys. Confirm that the progress display resolves on the state row.
 
-See the [runtime test matrix](docs/RUNTIME_TEST_MATRIX.md) for the controls to run before and after a map change.
+Start a new campaign with this release. The [runtime test matrix](docs/RUNTIME_TEST_MATRIX.md) covers same-version reloads, ownership changes and the resolved map. The [Chinese gameplay guide](docs/CULTURAL_SETTLEMENT_GAMEPLAY_ZH.md) covers routes, requirements and costs.
 
 ## Important limitation
 
-Victoria 3 does not expose the native colony object, colony tension, or its internal province-growth scheduler as general script effects. This mod reproduces the visible workflow with a scripted project and a generated literal province-adjacency database. The resulting territory is unincorporated, but it is not an engine-native colony while the custom project is running. Legacy native colonies already present in an old save are not deleted; they stop receiving growth while their owner uses either FFCS law.
+Victoria 3 does not expose the native colony object, colony tension, or its internal province-growth scheduler as general script effects. This mod reproduces the visible workflow with a scripted project and a generated literal province-adjacency database. The resulting territory is unincorporated, but it is not an engine-native colony while the custom project is running.
 
-The final implementation and compatibility boundaries are documented in `docs/CULTURAL_SETTLEMENT_DESIGN.md` and `docs/PERFORMANCE_AND_AI.md`. Static and in-game verification steps are in `docs/RUNTIME_TEST_MATRIX.md`.
+See [settlement design](docs/CULTURAL_SETTLEMENT_DESIGN.md) and [performance and AI](docs/PERFORMANCE_AND_AI.md) for implementation details.
