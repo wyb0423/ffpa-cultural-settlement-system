@@ -38,7 +38,7 @@ Victoria 3/mod/ffpa-art-src/ffpa-cultural-settlement-system/
 
 | # | 资源名 | 题材 | 画面要点 | 用途 |
 |---|---|---|---|---|
-| 1 | `ffcs_icon_homeland_settlement` | 故土拓殖 | 石质界标、橙白测量杆与定位接收头 | `je_ffcs_cultural_settlement_overview` 日志图标 + 重绘替换 `da_ffcs_establish_cultural_settlement.dds` 外交透镜图标 |
+| 1 | `ffcs_icon_homeland_settlement` | 故土拓殖 | 石质界标、红白测量杆与定位接收头 | `je_ffcs_cultural_settlement_overview` 日志图标 + 重绘替换 `da_ffcs_establish_cultural_settlement.dds` 外交透镜图标 |
 | 2 | `ffcs_icon_settlement_corridor` | 拓殖纵队与补给线 | 补给周转箱与等高线图 | `ffcs_cultural_settlement_project` 州级拓殖计划修正图标 |
 
 ## 3. 交付检查
