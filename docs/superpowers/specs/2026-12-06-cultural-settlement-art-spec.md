@@ -47,3 +47,7 @@ Victoria 3/mod/ffpa-art-src/ffpa-cultural-settlement-system/
 - [ ] 等比缩放后实物结构合理，透明边缘无裁断和色边，圆框不遮挡。
 - [ ] 与九张基准并排核对材质、光向和小尺寸轮廓，确认同组图能分辨。
 - [ ] 故土拓殖母图同时导出 100×100 的 `lens_toolbar_icons/da_ffcs_establish_cultural_settlement.dds`，检查外交透镜。
+
+## 横幅及场景的适用范围
+
+本包仅交付图标。将来新增大图时，沿用风味包《FFPA 自制美术资产需求与制作说明》§2.1 的 2050 横幅与叙事背景规范。按实际窗口单独裁切，保留现代设备与真实比例，核对标题、中央圆框和右侧修正的遮挡。
