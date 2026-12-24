@@ -124,7 +124,7 @@ dispatcher or startup revalidation failed.
 
 ### Control law
 
-Repeat with Colonial Exploitation. Establish Colony must become valid when all ordinary requirements are met. This distinguishes the FFCS law gate from a global colonization failure.
+With Core Balance, confirm that Colonial Exploitation is absent from the law picker and cannot be enacted or imposed. In the full playset check that colonial administration choices a, b, c and e and the company-subject release callback grant Colonial Resettlement. Confirm the native colony command remains blocked under both supported laws after reloading.
 
 ## Gate B — Company colonization charter
 

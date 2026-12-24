@@ -6,7 +6,7 @@ The player starts a project through the **Establish Homeland Settlement** diplom
 
 While projects are active, the **Homeland Settlements** Journal Entry lists every project state with its route, phase, progress bar and monthly capacity. At 50 progress the sponsor gains a claim on the state region; expansion milestones at 50, 75 and 95 also generate notifications. Each monthly gain can pay at most two sequential province thresholds, recalculating after each transfer, so new projects cannot reach 100 while another reachable transfer remains. If competitors exhaust the original target's remaining land, losing projects terminate immediately and their sponsor's last Journal Entry closes.
 
-Both laws receive a hard negative colonial-growth-generation sentinel. Victoria 3 rejects the native **Establish Colony** command when a country produces no colonial growth, before it creates the seed province. Company colonization charters are also unavailable under either law, and native AI colonization-region scoring remains disabled. Colonial Exploitation retains its native behavior.
+Both laws receive a hard negative colonial-growth-generation sentinel. Victoria 3 rejects the native **Establish Colony** command when a country produces no colonial growth, before it creates the seed province. Company colonization charters are also unavailable under either law, and native AI colonization-region scoring remains disabled. Core Balance hides Colonial Exploitation and blocks enactment and imposition. The full playset also assigns Colonial Resettlement when forming a colonial administration or releasing a company subject. FFCS itself only handles the two supported settlement laws.
 
 ## Settlement discoveries
 
