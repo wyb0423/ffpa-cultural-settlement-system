@@ -8,6 +8,12 @@ While projects are active, the **Homeland Settlements** Journal Entry lists ever
 
 Both laws receive a hard negative colonial-growth-generation sentinel. Victoria 3 rejects the native **Establish Colony** command when a country produces no colonial growth, before it creates the seed province. Company colonization charters are also unavailable under either law, and native AI colonization-region scoring remains disabled. Colonial Exploitation retains its native behavior.
 
+## Settlement discoveries
+
+Each project gets one 20% chance at 40 actual progress. Countries draw from 14 general events and 8 events tied to current hazards. Each event can appear once per country. An open choice blocks further ordinary offers, followed by an 18-month cooldown from resolution. The 20 world landmarks are independent. The first project to reach 50 **or successfully finish** claims the region's event, including an immediate one-province settlement. Cancellation never awards an unclaimed landmark.
+
+Use a Core Balance build with the environmental scripts introduced in `365393a` or a compatible successor. Its environment game rule can be off. The 14 general and 20 landmark events remain available in that case. No changes to the six progress notifications, map generator or progress formula are required.
+
 ## Load order
 
 1. `[1.15] Tech & Res`

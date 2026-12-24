@@ -1,0 +1,29 @@
+# Country. GDP is annual. Bound both tiny starts and late-game windfalls.
+ffcs_salvage_v1 = { value = gdp multiply = 0.003 min = 8000 max = 1250000 }
+ffcs_spares_v1 = { value = ffcs_salvage_v1 multiply = 0.25 }
+ffcs_private_salvage_v1 = { value = ffcs_salvage_v1 multiply = 1.25 }
+ffcs_major_salvage_v1 = { value = ffcs_salvage_v1 multiply = 2 }
+ffcs_major_private_v1 = { value = ffcs_private_salvage_v1 multiply = 2 }
+ffcs_lift_cost_v1 = { value = ffcs_salvage_v1 multiply = -0.5 }
+ffcs_lift_reserve_v1 = { value = ffcs_salvage_v1 multiply = 2 }
+
+# State. Base the group on its current sponsor, not the number of remaining provinces.
+ffcs_workshop_v1 = { value = owner.total_population multiply = 0.0012 min = 1000 max = 12000 }
+ffcs_institute_v1 = { value = ffcs_workshop_v1 multiply = 2 }
+
+# State region. Snapshot identities only, never work balances or opening-map data.
+ffcs_hazmat_tier_v1 = {
+	value = 0
+	if = { limit = { ffpa_env_has_nuclear_ruins = yes } value = 1 }
+	else_if = { limit = { ffpa_env_has_nuclear_meltdown = yes } value = 2 }
+	else_if = { limit = { ffpa_env_has_nuclear_fallout = yes } value = 3 }
+	else_if = { limit = { ffpa_env_has_petrochem_toxic_severe = yes } value = 4 }
+	else_if = { limit = { ffpa_env_has_petrochem_toxic = yes } value = 5 }
+}
+
+ffcs_hydro_tier_v1 = {
+	value = 0
+	if = { limit = { ffpa_env_has_hydro_collapse = yes } value = 1 }
+	else_if = { limit = { ffpa_env_has_irrigation_decay = yes } value = 2 }
+	else_if = { limit = { ffpa_env_has_farmland_degradation = yes } value = 3 }
+}

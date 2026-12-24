@@ -243,3 +243,25 @@ Only this post-reload observation counts as final retained-state evidence.
 Restart the game after installing the scripts, then run a 24-month functional observer test followed by a five-year stability test. The first eligible AI start should occur on the next half-yearly country pulse and emit unconditional `AI_PROJECT_STARTED`. Record starts, legal targets, completions, cancellations, native colonies and stuck projects. Then repeat the same save and speed with FFCS disabled for a tick-time baseline. The performance run must have `ffcs_debug_enabled_v1` removed.
 
 Release thresholds are defined in `PERFORMANCE_AND_AI.md`.
+
+## Discovery events
+
+Run these from the mod root. The last command uses the sibling Core Balance checkout by default, or accepts `--core-balance-root PATH`. Its replay executes script branches, substitutes controlled outcomes for native operations and models a reload by copying state. It cannot prove engine dispatch or serialization.
+
+```sh
+python3 -B tools/generate_discoveries.py --check
+python3 -B tools/generate_discovery_targets.py --check --game-root "$GAME" \
+  --tech-res-root "$TECH_RES" --firefall-root "$FIREFALL" \
+  --firefall-compat-root "$COMPAT" --core-balance-root "$CORE"
+python3 -B tools/check_discoveries.py
+```
+
+Edit the catalog in `generate_discoveries.py` and both discovery localization files together. Omit `--check` to rebuild generated scripts. The separate target generator resolves literal tech and culture names in dependency order, including Firefall's replacement of vanilla cultures. New targets from optional later mods get licensing or salvage money instead. Leave the province generator untouched.
+
+For runtime acceptance, keep separate evidence for file loading and parse errors, the diplomatic action or country pulse, the event and option effects, and the resulting state after the next pulse. Compare a fresh error log against the same playset without this change.
+
+1. Start fresh campaigns with the environment rule on and off. Cross 40 with 8–10 projects over ten years at varying speeds. Check real progress, pending offers and the 18 months from selection, including timeout and a reload before selection. Each ordinary event ID appears at most once per nation.
+2. In the Home Counties, compare immediate success on the single province with a rival crossing 50 first. Repeat with early frontier completion, cancellation, same-month arrivals and an ordinary choice still pending. Verify one region reservation and one local mark, no extra claim and no new progress notification type.
+3. Check both tracks in Beijing, a single hazard at Angra, a clean region, and a stage near completion. Verify the remaining fraction, no automatic downgrade and no free station. Advance the environmental pulse with the window open and recheck the original tiers independently.
+4. Rebuild and then lose the recipient's state while the choice is open. Verify recipient, cash fallback, research, crew size and permanent marks in the save. Cancel after settlement of rewards and check persistence. Confirm that unclaimed sites stay available after failed projects.
+5. Compare small, medium and large economies. Observe AI choices at the three resource thresholds, during default and after recovery. Check event art, both languages, automatic effect tooltips, AI budgets and monthly tick time in the full playset.

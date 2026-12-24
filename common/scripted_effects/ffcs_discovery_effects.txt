@@ -1,0 +1,161 @@
+# Project state. The enclosing monthly effect tests the real crossing once.
+ffcs_try_discovery_v1 = {
+	if = {
+		limit = {
+			scope:ffcs_settlement_sponsor = {
+				NOT = { has_variable = ffcs_discovery_pending_v1 }
+				NOT = { has_variable = ffcs_discovery_cooldown_v1 }
+			}
+		}
+		random = {
+			chance = 20
+			state_region = { save_scope_as = ffcs_discovery_region }
+			scope:ffcs_settlement_sponsor = { ffcs_draw_discovery_v1 = yes }
+			clear_saved_scope = ffcs_discovery_region
+		}
+	}
+}
+
+# Country. Reserve at dispatch so the next project in this pulse cannot race the UI.
+ffcs_offer_discovery_v1 = {
+	set_variable = ffcs_discovery_pending_v1
+	set_variable = ffcs_seen_discovery_$ID$_v1
+	trigger_event = { id = ffcs_discovery.$ID$ }
+}
+
+# Country. Also runs for AI and the free default option on timeout.
+ffcs_finish_discovery_v1 = {
+	set_variable = { name = ffcs_discovery_cooldown_v1 months = 18 }
+	remove_variable = ffcs_discovery_pending_v1
+}
+
+# State region. Both the 50 milestone and successful completion use this path.
+ffcs_try_landmark_v1 = {
+	if = {
+		limit = {
+			NOT = { has_variable = ffcs_landmark_claimed_v1 }
+			exists = scope:ffcs_settlement_sponsor
+		}
+		ffcs_match_landmark_v1 = yes
+	}
+}
+
+ffcs_offer_landmark_v1 = {
+	set_variable = ffcs_landmark_claimed_v1
+	save_scope_as = ffcs_discovery_region
+	scope:ffcs_settlement_sponsor = { trigger_event = { id = ffcs_discovery.$ID$ } }
+	clear_saved_scope = ffcs_discovery_region
+}
+
+# All rewards enter on the receiving country. Never use the old project carrier.
+# A study with no supported research target is distinct from a private auction.
+ffcs_license_study_v1 = {
+	add_treasury = { value = $FALLBACK$ multiply = 0.5 }
+	add_investment_pool = { value = $FALLBACK$ multiply = 0.5 }
+}
+
+# Use literal progress amounts for the vanilla effect. An archive is worth two studies.
+ffcs_study_v1 = {
+	if = {
+		limit = { NOT = { exists = technology_being_researched } }
+		ffcs_license_study_v1 = { FALLBACK = $FALLBACK$ }
+	}
+	else_if = {
+		limit = { country_innovation >= 175 }
+		ffcs_apply_study_v1 = { POINTS = $HIGH$ FALLBACK = $FALLBACK$ }
+	}
+	else_if = {
+		limit = { country_innovation >= 75 }
+		ffcs_apply_study_v1 = { POINTS = $MID$ FALLBACK = $FALLBACK$ }
+	}
+	else = { ffcs_apply_study_v1 = { POINTS = $LOW$ FALLBACK = $FALLBACK$ } }
+}
+
+ffcs_recruit_v1 = {
+	if = {
+		limit = { ffcs_holds_discovery_site_v1 = yes any_primary_culture = { always = yes } }
+		random_primary_culture = { save_temporary_scope_as = ffcs_crew_culture }
+		scope:ffcs_discovery_region = {
+			every_scope_state = {
+				limit = { owner = root }
+				ffcs_create_crew_v1 = { JOB = $JOB$ SIZE = $SIZE$ FALLBACK = $FALLBACK$ }
+			}
+		}
+	}
+	else = { add_treasury = $FALLBACK$ }
+}
+
+ffcs_local_bonus_v1 = {
+	if = {
+		limit = { ffcs_holds_discovery_site_v1 = yes }
+		# Spare material has value even if the new holding has no relevant industry yet.
+		add_treasury = ffcs_spares_v1
+		scope:ffcs_discovery_region = {
+			every_scope_state = {
+				limit = { owner = root }
+				add_modifier = { name = $BONUS$ months = 12 }
+			}
+		}
+	}
+	else = { add_treasury = ffcs_salvage_v1 }
+}
+
+# One lasting mark on the winner's local state only. The region flag is separate.
+ffcs_mark_landmark_v1 = {
+	scope:ffcs_discovery_region = {
+		every_scope_state = {
+			limit = { owner = root }
+			add_modifier = { name = $MARK$ }
+		}
+	}
+}
+
+# Country event. The snapshot belongs to this window, not to the sponsor.
+ffcs_record_damage_v1 = {
+	scope:ffcs_discovery_region = {
+		save_scope_value_as = { name = ffcs_found_hazmat value = ffcs_hazmat_tier_v1 }
+		save_scope_value_as = { name = ffcs_found_hydro value = ffcs_hydro_tier_v1 }
+	}
+}
+
+# Region. Only Core Balance writes shared work and caps it below the next stage.
+ffcs_prepare_hazmat_v1 = {
+	if = {
+		limit = {
+			scope:ffcs_found_hazmat > 0
+			ffcs_hazmat_tier_v1 = scope:ffcs_found_hazmat
+			any_scope_state = { owner = root }
+		}
+		custom_tooltip = ffcs_prepare_hazmat_$MONTHS$_tt
+		hidden_effect = { ffpa_env_prepare_hazmat = { MONTHS = $MONTHS$ } }
+	}
+}
+
+ffcs_prepare_hydro_v1 = {
+	if = {
+		limit = {
+			scope:ffcs_found_hydro > 0
+			ffcs_hydro_tier_v1 = scope:ffcs_found_hydro
+			any_scope_state = { owner = root }
+		}
+		custom_tooltip = ffcs_prepare_hydro_$MONTHS$_tt
+		hidden_effect = { ffpa_env_prepare_hydro = { MONTHS = $MONTHS$ } }
+	}
+}
+
+# Region. A changed track loses its own share; do not move it to the other track.
+ffcs_prepare_landmark_v1 = {
+	if = {
+		limit = { scope:ffcs_found_hazmat > 0 scope:ffcs_found_hydro > 0 }
+		ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
+		ffcs_prepare_hydro_v1 = { MONTHS = 12 }
+	}
+	else_if = {
+		limit = { scope:ffcs_found_hazmat > 0 }
+		ffcs_prepare_hazmat_v1 = { MONTHS = 24 }
+	}
+	else_if = {
+		limit = { scope:ffcs_found_hydro > 0 }
+		ffcs_prepare_hydro_v1 = { MONTHS = 24 }
+	}
+}

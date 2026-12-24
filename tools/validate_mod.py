@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-LOCALIZATION_KEY = re.compile(r"^\s*([A-Za-z0-9_.-]+):(?:\d+)?\s+", re.MULTILINE)
+LOCALIZATION_KEY = re.compile(r"^[ \t]*([A-Za-z0-9_.-]+):(?:\d+)?[ \t]+", re.MULTILINE)
 TOP_LEVEL_KEY = re.compile(r"^\s*([A-Za-z0-9_.:-]+)\s*=\s*\{")
 STATE_REGION_KEY = re.compile(
     r"^\s*(STATE_[A-Za-z0-9_-]+)\s*=\s*\{", re.MULTILINE
@@ -405,6 +405,7 @@ def validate_final_stack(
     validate_colony_limits(stack_roots, hard_off, errors, report)
     validate_ai_override(stack_roots[-1].path, root, errors, report)
     validate_law_overrides(stack_roots, root, errors, report)
+    validate_discovery_stack(stack_roots, root, errors, report)
     return errors, report
 
 
@@ -1604,6 +1605,84 @@ def validate_localization(root: Path, fix_bom: bool, errors: list[str]) -> int:
     return len(en_keys)
 
 
+def validate_discoveries(root: Path, errors: list[str]) -> int:
+    from generate_discoveries import LANDMARKS, outputs
+
+    for name, content in outputs().items():
+        path = root / name
+        if not path.is_file() or path.read_bytes() != content.encode():
+            errors.append(f"missing or stale discovery output: {name}")
+    events = root / "events/ffcs_discoveries.txt"
+    if not events.is_file():
+        return 0
+    event_ids = Counter(key for p in (root / "events").rglob("*.txt") for key in top_level_keys(p))
+    for key, count in event_ids.items():
+        if count != 1:
+            errors.append(f"duplicate event ID: {key}")
+    numbers = [*range(1, 15), *range(21, 29), *range(101, 121)]
+    if set(top_level_keys(events)) != {f"ffcs_discovery.{n}" for n in numbers}:
+        errors.append("discovery catalog must contain 14 regular, 8 environmental and 20 landmark events")
+    regions = {f"STATE_{row[0]}" for row in LANDMARKS.values()}
+    manifest = json.loads((root / "tools/generated_phase_manifest.json").read_text())
+    if len(regions) != 20 or regions.difference(manifest["states"]):
+        errors.append("landmark regions must be distinct keys on the resolved map")
+
+    required = set(re.findall(r"\bffcs_discovery\.\d+\.[tdfabc]\b", events.read_text()))
+    for filename in ("ffcs_discovery_modifiers", "ffcs_landmarks"):
+        required.update(top_level_keys(root / f"common/static_modifiers/{filename}.txt"))
+    required.update(f"ffcs_prepare_{track}_{n}_tt" for track in ("hydro", "hazmat") for n in (12, 24))
+    for language in ("english", "simp_chinese"):
+        folder = root / "localization" / language
+        path = folder / f"ffcs_discoveries_l_{language}.yml"
+        keys, bom = localization_keys(path)
+        header, *lines = path.read_text(encoding="utf-8-sig").splitlines()
+        if not bom or header != f"l_{language}:":
+            errors.append(f"bad discovery localization header or BOM: {path.name}")
+        if set(keys) != required:
+            errors.append(f"discovery localization differences in {language}: {sorted(set(keys) ^ required)}")
+        counts = Counter(key for file in folder.glob("*.yml") for key in localization_keys(file)[0])
+        if any(counts[k] != 1 for k in keys):
+            errors.append(f"duplicate discovery localization in {language}")
+        for line in lines:
+            if not line:
+                continue
+            match = re.fullmatch(r' (\w[\w.]*): "([^"]+)"', line)
+            if not match:
+                errors.append(f"invalid discovery localization: {line}")
+                continue
+            key, body = match.groups()
+            expected = ["[SCOPE.sStateRegion('ffcs_discovery_region').GetName]"] if (
+                key.endswith(".d") and int(key.split(".")[1]) < 100
+            ) else []
+            if re.findall(r"\[[^]]+\]", body) != expected or body.count("#P ") != body.count("#!"):
+                errors.append(f"incorrect discovery region or formatting in {language}: {key}")
+    return len(required)
+
+
+def validate_discovery_stack(stack_roots, root, errors, report):
+    from generate_discovery_targets import TARGETS, render
+    from generate_discoveries import PICTURES
+
+    layers = [layer.path for layer in stack_roots]
+    expected = render(layers)
+    targets = root / TARGETS
+    if not targets.is_file() or targets.read_bytes() != expected.encode():
+        errors.append("discovery technology/culture targets do not match the dependency stack")
+    for name in PICTURES.values():
+        if not (layers[0] / f"gfx/event_pictures/{name}.bk2").is_file():
+            errors.append(f"missing discovery event picture {name}")
+    env_keys = set()
+    for directory in ("scripted_effects", "scripted_triggers"):
+        for path in (layers[-1] / "common" / directory).glob("ffpa_env*.txt"):
+            env_keys.update(top_level_keys(path))
+    uses = {name for path in (root / "common").glob("*/ffcs_discovery*.txt")
+            for name in re.findall(r"\bffpa_env_\w+", strip_script_comments(path.read_text()))}
+    if uses - env_keys or len(uses) != 10:
+        errors.append(f"check the eight Core Balance hazard queries and two preparation effects: {sorted(uses - env_keys)}")
+    report.append(f"discovery inputs: {expected.count('is_researching_technology')} technologies, "
+                  f"{expected.count('create_pop')} cultures, {len(uses)} environment definitions")
+
+
 def validate_frontier(root, settlement_effects, settlement_effect_tokens, monthly_effects, errors) -> None:
     trigger_tokens = script_tokens(
         (root / "common/scripted_triggers/ffcs_settlement_triggers.txt").read_text(encoding="utf-8-sig")
@@ -1845,6 +1924,7 @@ def main() -> int:
     hard_off_value = validate_native_guards(root, errors)
     key_count = validate_localization(root, args.fix_localization_bom, errors)
     validate_generated(root, settlement_effects, errors)
+    key_count += validate_discoveries(root, errors)
 
     stack_arguments = (
         args.game_root,

@@ -1,0 +1,38 @@
+# Country event. Resolve the current local administration again on selection.
+ffcs_holds_discovery_site_v1 = {
+	scope:ffcs_discovery_region = { any_scope_state = { owner = root } }
+}
+
+# Paid alternatives are optional. All countries keep the same minimum headroom.
+ffcs_can_fund_lift_v1 = {
+	in_default = no
+	net_total_income > 0
+	gold_reserves >= ffcs_lift_reserve_v1
+	ffcs_holds_discovery_site_v1 = yes
+}
+
+ffcs_can_assign_staff_v1 = {
+	in_default = no
+	bureaucracy >= 150
+}
+
+ffcs_can_requisition_v1 = {
+	in_default = no
+	authority >= 120
+}
+
+# State region. All eight Core Balance predicates include rule and initialization guards.
+ffcs_site_has_fallout_v1 = {
+	OR = { ffpa_env_has_nuclear_ruins = yes ffpa_env_has_nuclear_fallout = yes }
+}
+ffcs_site_has_leak_v1 = { ffpa_env_has_nuclear_meltdown = yes }
+ffcs_site_has_chemicals_v1 = {
+	OR = { ffpa_env_has_petrochem_toxic_severe = yes ffpa_env_has_petrochem_toxic = yes }
+}
+ffcs_site_has_water_damage_v1 = {
+	OR = {
+		ffpa_env_has_hydro_collapse = yes
+		ffpa_env_has_irrigation_decay = yes
+		ffpa_env_has_farmland_degradation = yes
+	}
+}

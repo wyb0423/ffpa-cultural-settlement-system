@@ -1,0 +1,34 @@
+ffcs_refitting = {
+	icon = gfx/interface/icons/ffcs_icons/ffcs_icon_settlement_corridor.dds
+	state_construction_mult = 0.35
+}
+
+ffcs_machine_pool = {
+	icon = gfx/interface/icons/ffcs_icons/ffcs_icon_settlement_corridor.dds
+	building_group_bg_manufacturing_throughput_add = 0.3
+}
+
+ffcs_field_trials = {
+	icon = gfx/interface/icons/ffcs_icons/ffcs_icon_settlement_corridor.dds
+	building_group_bg_agriculture_throughput_add = 0.35
+}
+
+ffcs_family_passage = {
+	icon = gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds
+	state_migration_pull_mult = 0.5
+}
+
+ffcs_open_manuals = {
+	icon = gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds
+	country_tech_spread_mult = 0.6
+}
+
+ffcs_seconded_staff = {
+	icon = gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds
+	country_bureaucracy_add = -50
+}
+
+ffcs_priority_order = {
+	icon = gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds
+	country_authority_add = -40
+}
