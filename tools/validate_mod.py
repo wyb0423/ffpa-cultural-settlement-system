@@ -207,6 +207,10 @@ def overview_layout_errors(text: str) -> list[str]:
 
 def definition_tokens(path: Path, key: str) -> list[str]:
     tokens = script_tokens(path.read_text(encoding="utf-8-sig"))
+    return extract_definition(tokens, key, path)
+
+
+def extract_definition(tokens: list[str], key: str, path: Path) -> list[str]:
     names = {key, f"REPLACE:{key}"}
     for index in range(len(tokens) - 2):
         if tokens[index] not in names or tokens[index + 1 : index + 3] != ["=", "{"]:
@@ -1605,16 +1609,62 @@ def validate_localization(root: Path, fix_bom: bool, errors: list[str]) -> int:
     return len(en_keys)
 
 
+def validate_discovery_art(root, events, scenes, errors):
+    from discovery_art import PICTURE_DIR, check_dds
+    from generate_discoveries import COMMON, PICTURES
+
+    # Inspect the actual event blocks independently of the generator's rendering.
+    references = Counter()
+    catalog = script_tokens(events.read_text(encoding="utf-8-sig"))
+    for number in sorted(set(COMMON) | set(scenes)):
+        key = f"ffcs_discovery.{number}"
+        try:
+            tokens = extract_definition(catalog, key, events)
+        except ValueError as exc:
+            errors.append(str(exc))
+            continue
+        if number in scenes:
+            kind, asset = "texture", scenes[number].texture
+        else:
+            kind, asset = "video", PICTURES[COMMON[number][0]]
+        expected = ["event_image", "=", "{", kind, "=", f'"{asset}"', "}"]
+        if tokens.count("event_image") != 1 or not find_token_sequence(tokens, expected):
+            errors.append(f"{key}: expected only {kind} {asset}")
+        for i in find_token_sequence(tokens, ["texture", "="]):
+            if i + 2 < len(tokens):
+                references[tokens[i + 2].strip('"')] += 1
+
+    expected_files = {s.texture for s in scenes.values()}
+    files = {p.relative_to(root).as_posix() for p in (root / PICTURE_DIR).rglob("*.dds")}
+    for name in sorted(files | expected_files | set(references)):
+        if name not in expected_files or references[name] != 1:
+            errors.append(f"unexpected discovery texture or reference count {references[name]}: {name}")
+        if name not in files:
+            errors.append(f"missing discovery texture: {name}")
+        else:
+            try:
+                check_dds(root / name)
+            except (OSError, ValueError) as exc:
+                errors.append(str(exc))
+
+
 def validate_discoveries(root: Path, errors: list[str]) -> int:
+    from discovery_art import load_scenes
     from generate_discoveries import LANDMARKS, outputs
 
-    for name, content in outputs().items():
+    try:
+        scenes = load_scenes(root)
+    except (OSError, ValueError) as exc:
+        errors.append(f"invalid discovery art catalog: {exc}")
+        return 0
+    for name, content in outputs(scenes).items():
         path = root / name
         if not path.is_file() or path.read_bytes() != content.encode():
             errors.append(f"missing or stale discovery output: {name}")
     events = root / "events/ffcs_discoveries.txt"
     if not events.is_file():
         return 0
+    validate_discovery_art(root, events, scenes, errors)
     event_ids = Counter(key for p in (root / "events").rglob("*.txt") for key in top_level_keys(p))
     for key, count in event_ids.items():
         if count != 1:

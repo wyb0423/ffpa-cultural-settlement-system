@@ -253,7 +253,7 @@ ffcs_discovery.7 = {
 	title = ffcs_discovery.7.t
 	desc = ffcs_discovery.7.d
 	flavor = ffcs_discovery.7.f
-	event_image = { video = "unspecific_signed_contract" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_repair_yard_delegates_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -341,7 +341,7 @@ ffcs_discovery.9 = {
 	title = ffcs_discovery.9.t
 	desc = ffcs_discovery.9.d
 	flavor = ffcs_discovery.9.f
-	event_image = { video = "unspecific_sick_in_hospital" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_clinic_upper_floor_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -385,7 +385,7 @@ ffcs_discovery.10 = {
 	title = ffcs_discovery.10.t
 	desc = ffcs_discovery.10.d
 	flavor = ffcs_discovery.10.f
-	event_image = { video = "unspecific_trains" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_line_check_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -429,7 +429,7 @@ ffcs_discovery.11 = {
 	title = ffcs_discovery.11.t
 	desc = ffcs_discovery.11.d
 	flavor = ffcs_discovery.11.f
-	event_image = { video = "middleeast_engineer_blueprint" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_microfilm_reader_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -478,7 +478,7 @@ ffcs_discovery.12 = {
 	title = ffcs_discovery.12.t
 	desc = ffcs_discovery.12.d
 	flavor = ffcs_discovery.12.f
-	event_image = { video = "middleeast_engineer_blueprint" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_core_boxes_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -504,7 +504,7 @@ ffcs_discovery.13 = {
 	title = ffcs_discovery.13.t
 	desc = ffcs_discovery.13.d
 	flavor = ffcs_discovery.13.f
-	event_image = { video = "unspecific_iceberg" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_valley_frost_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -602,7 +602,7 @@ ffcs_discovery.21 = {
 	title = ffcs_discovery.21.t
 	desc = ffcs_discovery.21.d
 	flavor = ffcs_discovery.21.f
-	event_image = { video = "unspecific_devastation" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_shelter_air_duct_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -656,7 +656,7 @@ ffcs_discovery.22 = {
 	title = ffcs_discovery.22.t
 	desc = ffcs_discovery.22.d
 	flavor = ffcs_discovery.22.f
-	event_image = { video = "middleeast_engineer_blueprint" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_survey_bicycle_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -710,7 +710,7 @@ ffcs_discovery.23 = {
 	title = ffcs_discovery.23.t
 	desc = ffcs_discovery.23.d
 	flavor = ffcs_discovery.23.f
-	event_image = { video = "unspecific_gears_pistons" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_perimeter_watch_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -764,7 +764,7 @@ ffcs_discovery.24 = {
 	title = ffcs_discovery.24.t
 	desc = ffcs_discovery.24.d
 	flavor = ffcs_discovery.24.f
-	event_image = { video = "middleeast_engineer_blueprint" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_evacuation_cases_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -818,7 +818,7 @@ ffcs_discovery.25 = {
 	title = ffcs_discovery.25.t
 	desc = ffcs_discovery.25.d
 	flavor = ffcs_discovery.25.f
-	event_image = { video = "middleeast_oil_derricks" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_tank_weighbridge_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -872,7 +872,7 @@ ffcs_discovery.26 = {
 	title = ffcs_discovery.26.t
 	desc = ffcs_discovery.26.d
 	flavor = ffcs_discovery.26.f
-	event_image = { video = "unspecific_factory_closed" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_valve_tags_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -926,7 +926,7 @@ ffcs_discovery.27 = {
 	title = ffcs_discovery.27.t
 	desc = ffcs_discovery.27.d
 	flavor = ffcs_discovery.27.f
-	event_image = { video = "middleeast_engineer_blueprint" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_silt_gauge_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -980,7 +980,7 @@ ffcs_discovery.28 = {
 	title = ffcs_discovery.28.t
 	desc = ffcs_discovery.28.d
 	flavor = ffcs_discovery.28.f
-	event_image = { video = "unspecific_gears_pistons" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_field_trial_bags_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1034,7 +1034,7 @@ ffcs_discovery.101 = {
 	title = ffcs_discovery.101.t
 	desc = ffcs_discovery.101.d
 	flavor = ffcs_discovery.101.f
-	event_image = { video = "unspecific_signed_contract" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_dc_map_negative_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1064,7 +1064,7 @@ ffcs_discovery.102 = {
 	title = ffcs_discovery.102.t
 	desc = ffcs_discovery.102.d
 	flavor = ffcs_discovery.102.f
-	event_image = { video = "middleeast_engineer_blueprint" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_california_water_model_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1095,7 +1095,7 @@ ffcs_discovery.103 = {
 	title = ffcs_discovery.103.t
 	desc = ffcs_discovery.103.d
 	flavor = ffcs_discovery.103.f
-	event_image = { video = "middleeast_oil_derricks" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_houston_valve_bench_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1125,7 +1125,7 @@ ffcs_discovery.104 = {
 	title = ffcs_discovery.104.t
 	desc = ffcs_discovery.104.d
 	flavor = ffcs_discovery.104.f
-	event_image = { video = "unspecific_steam_ship" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_thames_pilot_vault_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1155,7 +1155,7 @@ ffcs_discovery.105 = {
 	title = ffcs_discovery.105.t
 	desc = ffcs_discovery.105.d
 	flavor = ffcs_discovery.105.f
-	event_image = { video = "unspecific_gears_pistons" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_paris_baseline_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1185,7 +1185,7 @@ ffcs_discovery.106 = {
 	title = ffcs_discovery.106.t
 	desc = ffcs_discovery.106.d
 	flavor = ffcs_discovery.106.f
-	event_image = { video = "unspecific_trains" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_potsdam_cold_test_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1216,7 +1216,7 @@ ffcs_discovery.107 = {
 	title = ffcs_discovery.107.t
 	desc = ffcs_discovery.107.d
 	flavor = ffcs_discovery.107.f
-	event_image = { video = "middleeast_engineer_blueprint" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_geneva_time_signal_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1246,7 +1246,7 @@ ffcs_discovery.108 = {
 	title = ffcs_discovery.108.t
 	desc = ffcs_discovery.108.d
 	flavor = ffcs_discovery.108.f
-	event_image = { video = "unspecific_iceberg" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_arctic_seed_vault_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1277,7 +1277,7 @@ ffcs_discovery.109 = {
 	title = ffcs_discovery.109.t
 	desc = ffcs_discovery.109.d
 	flavor = ffcs_discovery.109.f
-	event_image = { video = "unspecific_trains" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_moscow_switch_shift_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1308,7 +1308,7 @@ ffcs_discovery.110 = {
 	title = ffcs_discovery.110.t
 	desc = ffcs_discovery.110.d
 	flavor = ffcs_discovery.110.f
-	event_image = { video = "middleeast_engineer_blueprint" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_beijing_benchmark_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1338,7 +1338,7 @@ ffcs_discovery.111 = {
 	title = ffcs_discovery.111.t
 	desc = ffcs_discovery.111.d
 	flavor = ffcs_discovery.111.f
-	event_image = { video = "unspecific_steam_ship" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_suzhou_levee_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1369,7 +1369,7 @@ ffcs_discovery.112 = {
 	title = ffcs_discovery.112.t
 	desc = ffcs_discovery.112.d
 	flavor = ffcs_discovery.112.f
-	event_image = { video = "unspecific_gears_pistons" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_tokyo_winding_shop_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1399,7 +1399,7 @@ ffcs_discovery.113 = {
 	title = ffcs_discovery.113.t
 	desc = ffcs_discovery.113.d
 	flavor = ffcs_discovery.113.f
-	event_image = { video = "middleeast_oil_derricks" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_baghdad_overlays_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1429,7 +1429,7 @@ ffcs_discovery.114 = {
 	title = ffcs_discovery.114.t
 	desc = ffcs_discovery.114.d
 	flavor = ffcs_discovery.114.f
-	event_image = { video = "middleeast_engineer_blueprint" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_punjab_tailwater_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1460,7 +1460,7 @@ ffcs_discovery.115 = {
 	title = ffcs_discovery.115.t
 	desc = ffcs_discovery.115.d
 	flavor = ffcs_discovery.115.f
-	event_image = { video = "unspecific_steam_ship" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_bitter_lake_anchorage_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1490,7 +1490,7 @@ ffcs_discovery.116 = {
 	title = ffcs_discovery.116.t
 	desc = ffcs_discovery.116.d
 	flavor = ffcs_discovery.116.f
-	event_image = { video = "unspecific_gears_pistons" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_gatun_spares_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1521,7 +1521,7 @@ ffcs_discovery.117 = {
 	title = ffcs_discovery.117.t
 	desc = ffcs_discovery.117.d
 	flavor = ffcs_discovery.117.f
-	event_image = { video = "unspecific_steam_ship" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_malacca_pump_store_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1551,7 +1551,7 @@ ffcs_discovery.118 = {
 	title = ffcs_discovery.118.t
 	desc = ffcs_discovery.118.d
 	flavor = ffcs_discovery.118.f
-	event_image = { video = "europenorthamerica_gold_prospectors" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_rand_hoist_room_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1581,7 +1581,7 @@ ffcs_discovery.119 = {
 	title = ffcs_discovery.119.t
 	desc = ffcs_discovery.119.d
 	flavor = ffcs_discovery.119.f
-	event_image = { video = "middleeast_engineer_blueprint" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_angra_road_station_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }
@@ -1611,7 +1611,7 @@ ffcs_discovery.120 = {
 	title = ffcs_discovery.120.t
 	desc = ffcs_discovery.120.d
 	flavor = ffcs_discovery.120.f
-	event_image = { video = "unspecific_steam_ship" }
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_callao_ledgers_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
 	trigger = { exists = scope:ffcs_discovery_region }

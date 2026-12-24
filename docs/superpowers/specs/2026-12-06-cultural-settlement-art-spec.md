@@ -1,29 +1,32 @@
 # FFPA Cultural Settlement System（故土拓殖）自制美术资产规格书
 
-- 日期：2026-12-06
+- 初版 2026-12-06，事件配图更新于 2026-12-24
 - 适用仓库：`ffpa-cultural-settlement-system`
-- 用途：交付给图像生成模型（GPT Image）制作原始 PNG。交付后由本仓库转换为 `.dds`（含 150×150 日志/修正版与 100×100 透镜版）并接入游戏。
+- 用途为制作 PNG 母图、导出游戏贴图和复核事件配图。
 - 图标基准采用 2026-12-21 确认的九张工业写实样片。
 
 ---
 
-## 0. 交付清单速览（共 2 件）
+## 0. 交付清单速览（共 36 张母图）
 
 | 类别 | 数量 | PNG 精确尺寸 | 颜色通道 / 背景 | 游戏内实际尺寸 | 落盘子目录 |
 |---|---|---|---|---|---|
 | B 图标 | 2 | **600×600** | **透明 RGBA**（直通 Alpha） | 150×150（日志/修正）& 100×100（外交透镜） | `icons/` |
+| 普通事件窗 | 34 | **2560×1440** | **不透明 RGB**（8 位 sRGB） | 1700×1200 DXT5，11 级 mip | `scenes/` |
 
 **PNG 落盘根目录**（位于 Mod 仓库之外）：
 ```
 Victoria 3/mod/ffpa-art-src/ffpa-cultural-settlement-system/
-└── icons/
-    ├── ffcs_icon_homeland_settlement.png
-    └── ffcs_icon_settlement_corridor.png
+├── icons/
+│   ├── ffcs_icon_homeland_settlement.png
+│   └── ffcs_icon_settlement_corridor.png
+└── scenes/
+    └── ffcs_scene_<场景名>.png
 ```
 
 ---
 
-## 1. 画风与成品规格
+## 1. 图标画风与成品规格
 
 **2050 工业写实 · 2026-12-21 定稿**
 
@@ -48,6 +51,17 @@ Victoria 3/mod/ffpa-art-src/ffpa-cultural-settlement-system/
 - [ ] 与九张基准并排核对材质、光向和小尺寸轮廓，确认同组图能分辨。
 - [ ] 故土拓殖母图同时导出 100×100 的 `lens_toolbar_icons/da_ffcs_establish_cultural_settlement.dds`，检查外交透镜。
 
-## 横幅及场景的适用范围
+## 4. 发现事件场景
 
-本包仅交付图标。将来新增大图时，沿用风味包《FFPA 自制美术资产需求与制作说明》§2.1 的 2050 横幅与叙事背景规范。按实际窗口单独裁切，保留现代设备与真实比例，核对标题、中央圆框和右侧修正的遮挡。群像按互动安排视线与正侧面，避免成排背影。建筑、设备和人流要符合场所用途。风景和设施可单独成画，人物比例由同一平面的建筑与设备校验。按同节「成图复核」逐个检查事件语境、港池通航、作业分区与交接双方。缩到界面尺寸并叠加预留区后，动作对象和通行路线仍须可辨。同时按该节并排对比机位、动作与主体轮廓，核对场所通道、发展阶段和实际引用，再决定复用或另绘。
+按[配图清单](../plans/2026-12-24-event-art-backlog.md)交付 20 处地标、8 个受灾地区事件和 6 个通用事件。沿用风味包《FFPA 自制美术资产需求与制作说明》§2.1 的 2050 叙事背景规范。采用自然光或现场工作灯，保留当代设备、真实比例和轻微画布肌理。群像按互动安排视线和手势，建筑、设备和人流符合场所用途。检查港池通航、作业分区与交接双方。灾区按 A 版表现局部损伤，水尺刻槽在站台下的旧水痕旁。大苦湖采用第二版。
+
+[取景配置](../../../tools/ffcs_art_crops.json)以事件编号为键。每张普通窗使用独立的横向起点，按 17∶12 裁切。首批 34 张均取 2040×1440，纵向起点为 0。人物、手部和动作对象优先留在裁后左半幅。用实际 DDS 解码图复核正文遮挡和相近场景的差异。只导出 `gfx/event_pictures/ffcs/ffcs_scene_<场景名>_event.dds`。
+
+在模组根目录使用支持 DXT5 编码的 Pillow（本批使用 11.3.0）。更换母图或取景时运行以下命令。仅检查已有成品时，两条命令都可加 `--check`，第一条需要可读的仓外母图。
+
+```sh
+python3 -B tools/ffcs_png_to_dds.py
+python3 -B tools/generate_discoveries.py
+```
+
+转换器默认从同级 `ffpa-art-src/ffpa-cultural-settlement-system/scenes/` 读取 34 张 PNG，可用 `--src` 指定其他母图目录。普通检出只需运行 `python3 -B tools/validate_mod.py` 即可检查编号、成品及引用关系。更新事件后还要按[验证矩阵](../../RUNTIME_TEST_MATRIX.md)检查完整依赖栈。
