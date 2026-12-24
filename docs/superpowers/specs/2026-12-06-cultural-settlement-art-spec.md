@@ -55,13 +55,16 @@ Victoria 3/mod/ffpa-art-src/ffpa-cultural-settlement-system/
 
 按[配图清单](../plans/2026-12-24-event-art-backlog.md)交付 20 处地标、8 个受灾地区事件和 6 个通用事件。沿用风味包《FFPA 自制美术资产需求与制作说明》§2.1 的 2050 叙事背景规范。采用自然光或现场工作灯，保留当代设备、真实比例和轻微画布肌理。群像按互动安排视线和手势，建筑、设备和人流符合场所用途。检查港池通航、作业分区与交接双方。灾区按 A 版表现局部损伤，水尺刻槽在站台下的旧水痕旁。大苦湖采用第二版。
 
-[取景配置](../../../tools/ffcs_art_crops.json)以事件编号为键。每张普通窗使用独立的横向起点，按 17∶12 裁切。首批 34 张均取 2040×1440，纵向起点为 0。人物、手部和动作对象优先留在裁后左半幅。用实际 DDS 解码图复核正文遮挡和相近场景的差异。只导出 `gfx/event_pictures/ffcs/ffcs_scene_<场景名>_event.dds`。
+[取景配置](../../../tools/ffcs_art_crops.json)以事件编号为键。`event` 中的 `x`、`y` 为母图左上角起算的像素坐标，`w`、`h` 为独立的取景宽高。取景范围必须落在母图内，宽高至少为 1700×1200。旧配置省略 `h` 时仍按 17∶12 计算。优先向两侧扩展取景，尽量保留完整高度。正文遮挡主体时微调上下边缘，把人物、手部和动作对象留在左半幅。
 
-在模组根目录使用支持 DXT5 编码的 Pillow（本批使用 11.3.0）。更换母图或取景时运行以下命令。仅检查已有成品时，两条命令都可加 `--check`，第一条需要可读的仓外母图。
+普通事件窗将纹理铺满可变画框。按预览画框取景，再缩放到 1700×1200，提前抵消画框的横向拉伸。单独查看 17∶12 的 DDS 会显得偏窄。用解码图在中英文事件窗中复核比例、遮挡和相近场景的差异。本批双选项和三选项预览分别采用宽高比 1.78 和 1.54，实机高度还受文本长度和换行影响。只导出 `gfx/event_pictures/ffcs/ffcs_scene_<场景名>_event.dds`。
+
+在模组根目录使用支持 DXT5 编码的 Pillow（本批使用 11.3.0）。更换母图或取景时运行以下命令。仅检查已有成品时，第一条也可加 `--check`。调整事件绑定时才需要去掉第二条的 `--check`。
 
 ```sh
 python3 -B tools/ffcs_png_to_dds.py
-python3 -B tools/generate_discoveries.py
+python3 -B tools/generate_discoveries.py --check
+python3 -B -m unittest discover -s tools -p 'test_discovery_art.py'
 ```
 
 转换器默认从同级 `ffpa-art-src/ffpa-cultural-settlement-system/scenes/` 读取 34 张 PNG，可用 `--src` 指定其他母图目录。普通检出只需运行 `python3 -B tools/validate_mod.py` 即可检查编号、成品及引用关系。更新事件后还要按[验证矩阵](../../RUNTIME_TEST_MATRIX.md)检查完整依赖栈。

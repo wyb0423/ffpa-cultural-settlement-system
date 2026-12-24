@@ -25,13 +25,40 @@ class DiscoveryArtTests(unittest.TestCase):
         self.assertIn('ffcs_scene_arctic_seed_vault_event.dds', after)
         self.assertIn('ffcs_scene_valley_frost_event.dds', after)
 
+    def test_crop_compensates_for_preview_frame(self):
+        # Reference frames in the bilingual preview, not fixed game window sizes.
+        for number, scene in load_scenes().items():
+            with self.subTest(discovery=number):
+                x, y, right, bottom = scene.box
+                frame = 1.78 if number == 12 or number >= 101 else 1.54
+                stretch = frame * (bottom - y) / (right - x)
+                self.assertAlmostEqual(stretch, 1, delta=0.0013)
+
+    def test_explicit_height_and_legacy_crop(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            config = Path("tools/ffcs_art_crops.json")
+            (root / config.parent).mkdir()
+            rows = json.loads((ROOT / config).read_text())
+            rows["7"]["event"] = {"x": 260, "y": 0, "w": 2040}
+            rows["9"]["event"] = {"x": 296, "y": 84, "w": 2264, "h": 1272}
+            (root / config).write_text(json.dumps(rows))
+            scenes = load_scenes(root)
+            self.assertEqual(scenes[7].box, (260, 0, 2300, 1440))
+            self.assertEqual(scenes[9].box, (296, 84, 2560, 1356))
+
     def test_bad_crop_and_duplicate(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             config = Path("tools/ffcs_art_crops.json")
             (root / config.parent).mkdir()
             for change in ({"wide": True}, {"scene": "ffcs_scene_valley_frost"},
-                           {"event": {"x": 521, "y": 0, "w": 2040}}):
+                           {"event": {"x": 521, "y": 0, "w": 2040}},
+                           {"event": {"x": 1, "y": 0, "w": 2560, "h": 1440}},
+                           {"event": {"x": 0, "y": 1, "w": 2218, "h": 1440}},
+                           {"event": {"x": 0, "y": 0, "w": 1699, "h": 1200}},
+                           {"event": {"x": 0, "y": 0, "w": 2040, "h": 1199}},
+                           {"event": {"x": 0, "y": 0, "w": 2040, "h": 1300.5}}):
                 with self.subTest(change=change):
                     rows = json.loads((ROOT / config).read_text())
                     rows["7"].update(change)

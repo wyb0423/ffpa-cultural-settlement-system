@@ -48,12 +48,14 @@ def load_scenes(root=ROOT) -> dict[int, Scene]:
         if not isinstance(name, str) or not re.fullmatch(r"ffcs_scene_[a-z0-9_]+", name) or name in names:
             raise ValueError(f"discovery {key}: invalid or reused scene {name!r}")
         names.add(name)
-        if (not isinstance(crop, dict) or set(crop) != {"x", "y", "w"}
+        if (not isinstance(crop, dict) or set(crop) not in ({"x", "y", "w"}, {"x", "y", "w", "h"})
                 or any(type(value) is not int for value in crop.values())):
-            raise ValueError(f"{name}: expected integer x, y, w")
+            raise ValueError(f"{name}: expected integer x, y, w and optional h")
         x, y, w = crop["x"], crop["y"], crop["w"]
-        h = round(w * EVENT[1] / EVENT[0])
-        if not (EVENT[0] <= w <= 2040 and 0 <= x <= MASTER[0] - w and 0 <= y <= MASTER[1] - h):
+        # A wider source crop offsets the window stretching the 17:12 texture to fill.
+        h = crop.get("h", round(w * EVENT[1] / EVENT[0]))
+        if not (w >= EVENT[0] and h >= EVENT[1]
+                and 0 <= x <= MASTER[0] - w and 0 <= y <= MASTER[1] - h):
             raise ValueError(f"{name}: invalid event crop {crop}")
         scenes[int(key)] = Scene(name, (x, y, x + w, y + h))
     return scenes
