@@ -280,6 +280,101 @@ def generated_route_edges(
     return edges
 
 
+def generated_body(text: str, name: str) -> str:
+    """Generated top-level definitions have an unindented closing brace."""
+    header = f"\n{name} = {{\n"
+    if text.count(header) != 1:
+        raise ValueError(f"expected one generated dispatcher: {name}")
+    start = text.index(header) + len(header)
+    end = text.find("\n}\n", start)
+    if end < 0:
+        raise ValueError(f"unclosed generated dispatcher: {name}")
+    return text[start:end]
+
+
+def state_branches(body: str, label: str, guard: str = ""):
+    """Read whole state blocks so unrelated or repeated branches cannot satisfy a draw."""
+    trigger = label == "eligibility"
+    end = "\n\t\t}" if trigger else "\n\t}"
+    limit = (r"\t\t\tstate_region = s:(STATE_\w+)" if trigger else
+             r"\t\tlimit = \{ state_region = s:(STATE_\w+)" + re.escape(guard) + r" \}")
+    if not body.endswith(end):
+        raise ValueError(f"unclosed {label} state branch")
+    seen = set()
+    for i, branch in enumerate(body.removesuffix(end).split(end + "\n")):
+        lines = branch.splitlines()
+        keyword = "\t\tAND = {" if trigger else ("\telse_if = {" if i else "\tif = {")
+        region = re.fullmatch(limit, lines[1]) if len(lines) >= 3 else None
+        if not region or region[1] in seen or lines[0] != keyword:
+            raise ValueError(f"invalid {label} state branch {i + 1}")
+        seen.add(region[1])
+        yield region[1], lines[2:]
+
+
+def transfer_regions(effects: str) -> dict[str, str]:
+    """Each selected province must own exactly one guarded transfer in its state."""
+    body = generated_body(effects, "ffcs_generated_transfer_selected_v4")
+    transfers = {}
+    for region, lines in state_branches(body, "transfer"):
+        for j, line in enumerate(lines):
+            row = re.fullmatch(
+                r"\t\t(if|else_if) = \{ limit = \{ \$SELECTED\$ = p:x([A-F0-9]{6}) "
+                r"p:x\2\.state\.owner = \$TARGET\$ \} ffcs_tx = \{ X = x\2 "
+                r"COUNTRY = \$COUNTRY\$ PROJECT = \$PROJECT\$ \} \}", line)
+            if not row or row[1] != ("else_if" if j else "if") or row[2] in transfers:
+                raise ValueError(f"invalid or duplicate transfer in {region}: {line}")
+            transfers[row[2]] = region
+    return transfers
+
+
+def check_land_draws(triggers: str, effects: str, manifest: dict, handoff: str, guard: str) -> None:
+    """Join the eligibility, random and transfer dispatchers by province and state."""
+    eligible = {}
+    trigger = generated_body(triggers, "ffcs_generated_has_land_seed_v2")
+    if not trigger.startswith("\tOR = {\n") or not trigger.endswith("\n\t}"):
+        raise ValueError("land seed eligibility requires a disjunction of states")
+    trigger = trigger.removeprefix("\tOR = {\n").removesuffix("\n\t}")
+    for region, lines in state_branches(trigger, "eligibility"):
+        if len(lines) < 3 or lines[0] != "\t\t\tOR = {" or lines[-1] != "\t\t\t}":
+            raise ValueError(f"invalid land seed eligibility state {region}")
+        for line in lines[1:-1]:
+            row = re.fullmatch(
+                r"\t\t\t\tAND = \{ p:x([A-F0-9]{6})\.state\.owner = \$TARGET\$ "
+                r"OR = \{ ((?:p:x[A-F0-9]{6}\.state\.owner = \$COUNTRY\$ )+)\} \}", line)
+            if not row or row[1] in eligible:
+                raise ValueError(f"invalid or duplicate land seed eligibility in {region}: {line}")
+            eligible[row[1]] = (region, PROVINCE_ID.findall(row[2]))
+
+    transfers = transfer_regions(effects)
+    if (len(transfers) != manifest.get("transfer_candidate_count")
+            or len(eligible) != manifest.get("land_seed_candidate_count")):
+        raise ValueError("land seed or transfer coverage differs from manifest")
+    draw = generated_body(effects, "ffcs_generated_take_land_seed_v2")
+    if not draw.endswith("\n" + handoff) or effects.count(handoff) != 1:
+        raise ValueError("land seed draw must hand off once to transfer_selected_v4 and persist its anchor")
+    for region, lines in state_branches(draw.removesuffix("\n" + handoff), "draw", " " + guard):
+        if (region not in manifest.get("states", {}) or len(lines) < 8
+                or lines[:4] != ["\t\tremove_variable = ffcs_rc",
+                                 "\t\tset_variable = { name = ffcs_rs value = $COUNTRY$ }",
+                                 "\t\tset_variable = { name = ffcs_ro value = $TARGET$ }",
+                                 "\t\trandom_list = {"]
+                or lines[-3:] != ["\t\t}", "\t\tremove_variable = ffcs_rs", "\t\tremove_variable = ffcs_ro"]):
+            raise ValueError(f"invalid land seed draw state {region}")
+        for line in lines[4:-3]:
+            row = re.fullmatch(
+                r"\t\t\t1 = \{ trigger = \{ var:ffcs_ro \?= p:x([A-F0-9]{6})\.state\.owner "
+                r"OR = \{ ((?:var:ffcs_rs \?= p:x[A-F0-9]{6}\.state\.owner )+)\} \} "
+                r"set_variable = \{ name = ffcs_rc value = p:x\1 \} \}", line)
+            if not row:
+                raise ValueError(f"land seed condition must write its own province to ffcs_rc in {region}: {line}")
+            if eligible.pop(row[1], None) != (region, PROVINCE_ID.findall(row[2])):
+                raise ValueError(f"land seed {region} x{row[1]} does not match its eligibility and neighbours")
+            if transfers.get(row[1]) != region:
+                raise ValueError(f"land seed {region} x{row[1]} must transfer in the same state")
+    if eligible:
+        raise ValueError(f"missing land seed draw for x{next(iter(eligible))}")
+
+
 def island_seed_candidates(text: str) -> set[tuple[str, str]] | None:
     """Require a live target owner and an exact selected-state match for every shore."""
     block = re.search(
@@ -568,6 +663,14 @@ def validate_frontier_graph(root, regions, pixel, coast, manifest, strait_edges,
     expected_land = {(a, b) for a, b in land if membership[a] == membership[b]}
     expected_sea = {(u, v) for a, b in strait_edges for u, v in ((a, b), (b, a))
                     if membership[u] == membership[v] and (u, v) not in land}
+    # Border-only seeds need a transfer even without a neighbour inside their state.
+    expected_transfers = {p: membership[p] for edges in (land, expected_sea) for p, _ in edges}
+    try:
+        transfers = transfer_regions(generated_effect_text)
+        if transfers != expected_transfers:
+            errors.append("transfer province/state assignments differ from the final land and strait map")
+    except ValueError as exc:
+        errors.append(str(exc))
     actual = {"land": set(), "strait": set()}
     region_name = None
     for line in generated_effect_text.splitlines():
@@ -1923,7 +2026,8 @@ def validate_generated(root: Path, settlement_effects: str, errors: list[str]) -
             "\tstate_region = { set_owner_of_provinces = { country = $COUNTRY$ provinces = { $X$ } } }",
         ),
     ):
-        if f"\n{helper} = {{\n{expected_body}\n}}\n" not in generated_effect_text:
+        if (generated_effect_text.count(f"\n{helper} = {{\n") != 1
+                or f"\n{helper} = {{\n{expected_body}\n}}\n" not in generated_effect_text):
             errors.append(f"missing or altered generated transfer helper: {helper}")
     if "root.owner" in generated_trigger_text:
         errors.append("generated seed triggers must receive the target owner explicitly")
@@ -1969,20 +2073,6 @@ def validate_generated(root: Path, settlement_effects: str, errors: list[str]) -
         errors.append("generated transfer branch count does not match manifest")
     random_candidates = generated_effect_text.count("\n\t\t\t1 = { trigger = {")
     expected_random_candidates = manifest.get("land_seed_candidate_count", 0)
-    branches = re.findall(
-        r"\$SELECTED\$ = p:x([A-F0-9]{6}) p:x([A-F0-9]{6})\.state\.owner = \$TARGET\$ \} "
-        r"ffcs_tx = \{ X = x([A-F0-9]{6}) COUNTRY = \$COUNTRY\$ PROJECT = \$PROJECT\$ \}",
-        generated_effect_text,
-    )
-    transfer_ids = {v[0] for v in branches}
-    expected_transfers = manifest.get("transfer_candidate_count", 0)
-    if (len(transfer_ids) != expected_transfers
-            or len(branches) != expected_transfers
-            or any(len(set(ids)) != 1 for ids in branches)):
-        errors.append("frontier selection, ownership gate, history and transfer must agree")
-    seed_ids = set(re.findall(r"set_variable = \{ name = ffcs_rc value = p:x([A-F0-9]{6}) \}", generated_effect_text))
-    if not seed_ids <= transfer_ids:
-        errors.append("every randomized land seed must have a matching transfer_selected_v4 branch")
     seed_calls = re.findall(
         r"ffcs_tx_seed = \{ X = x([A-F0-9]{6}) COUNTRY = \$COUNTRY\$ PROJECT = \$PROJECT\$ \}",
         generated_effect_text,
@@ -1999,8 +2089,6 @@ def validate_generated(root: Path, settlement_effects: str, errors: list[str]) -
         "\t\tffcs_generated_transfer_selected_v4 = { SELECTED = scope:ffcs_seed_pick COUNTRY = $COUNTRY$ TARGET = $TARGET$ PROJECT = $PROJECT$ }\n"
         "\t}"
     )
-    if generated_effect_text.count(handoff) != 1:
-        errors.append("land seed draw must hand off once to transfer_selected_v4 and persist its anchor")
     if random_candidates != expected_random_candidates:
         errors.append("every generated land seed must be randomized")
     if "ffcs_random_project_v5" in generated_effect_text:
@@ -2009,6 +2097,10 @@ def validate_generated(root: Path, settlement_effects: str, errors: list[str]) -
         "exists = $PROJECT$ $PROJECT$ = { has_variable = ffcs_transfer_budget_v2 "
         "var:ffcs_transfer_budget_v2 > 0 } num_provinces > 1"
     )
+    try:
+        check_land_draws(generated_trigger_text, generated_effect_text, manifest, handoff, seed_guard)
+    except ValueError as exc:
+        errors.append(str(exc))
     land_guards = generated_effect_text.count(seed_guard + " }\n\t\tremove_variable = ffcs_rc")
     port_guards = generated_effect_text.count(seed_guard + " p:x")
     if land_guards != generated_effect_text.count("random_list = {") or port_guards != manifest["port_seed_count"]:
