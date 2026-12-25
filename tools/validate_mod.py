@@ -323,10 +323,7 @@ def island_dispatch_errors(triggers: str, effects: str, candidates: set[tuple[st
         match = re.fullmatch(
             r"\t\t(if|else_if) = \{ limit = \{ state_region = s:(STATE_\w+) "
             r"p:x([0-9A-F]{6})\.state = \$STATE\$ p:x\3\.state.owner = \$TARGET\$ \} "
-            r"\$PROJECT\$ = \{ set_variable = \{ name = ffcs_settlement_anchor_v4 value = p:x\3 \} "
-            r"add_to_variable_list = \{ name = ffcs_settlement_provinces_v2 target = p:x\3 \} "
-            r"change_variable = \{ name = ffcs_transfer_budget_v2 add = -1 \} \} "
-            r"state_region = \{ set_owner_of_provinces = \{ country = \$COUNTRY\$ provinces = \{ x\3 \} \} \} \}",
+            r"ffcs_tx_seed = \{ X = x\3 COUNTRY = \$COUNTRY\$ PROJECT = \$PROJECT\$ \} \}",
             line,
         )
         if (not match or match[1] != ("else_if" if index else "if")
@@ -536,8 +533,8 @@ def validate_frontier_graph(root, regions, pixel, coast, manifest, strait_edges,
     )
     effect_edges = generated_route_edges(
         generated_effect_text,
-        r"var:ffcs_random_original_owner_v5 \?= p:x([0-9A-Fa-f]{6})\.state\.owner",
-        r"var:ffcs_random_sponsor_v5 \?= p:x([0-9A-Fa-f]{6})\.state\.owner",
+        r"var:ffcs_ro \?= p:x([0-9A-Fa-f]{6})\.state\.owner",
+        r"var:ffcs_rs \?= p:x([0-9A-Fa-f]{6})\.state\.owner",
     )
     membership = {f"{v:06X}": r.name for r in regions for v in r.provinces}
     land = {(f"{a:06X}", f"{b:06X}") for a, ns in pixel.items() for b in ns}
@@ -1911,6 +1908,23 @@ def validate_generated(root: Path, settlement_effects: str, errors: list[str]) -
         for name in names:
             if f"\nffcs_generated_{name} = {{" not in body:
                 errors.append(f"missing generated dispatcher: {name}")
+    for helper, expected_body in (
+        (
+            "ffcs_tx",
+            "\t$PROJECT$ = { add_to_variable_list = { name = ffcs_settlement_provinces_v2 target = p:$X$ } "
+            "change_variable = { name = ffcs_transfer_budget_v2 add = -1 } }\n"
+            "\tstate_region = { set_owner_of_provinces = { country = $COUNTRY$ provinces = { $X$ } } }",
+        ),
+        (
+            "ffcs_tx_seed",
+            "\t$PROJECT$ = { set_variable = { name = ffcs_settlement_anchor_v4 value = p:$X$ } "
+            "add_to_variable_list = { name = ffcs_settlement_provinces_v2 target = p:$X$ } "
+            "change_variable = { name = ffcs_transfer_budget_v2 add = -1 } }\n"
+            "\tstate_region = { set_owner_of_provinces = { country = $COUNTRY$ provinces = { $X$ } } }",
+        ),
+    ):
+        if f"\n{helper} = {{\n{expected_body}\n}}\n" not in generated_effect_text:
+            errors.append(f"missing or altered generated transfer helper: {helper}")
     if "root.owner" in generated_trigger_text:
         errors.append("generated seed triggers must receive the target owner explicitly")
 
@@ -1919,8 +1933,8 @@ def validate_generated(root: Path, settlement_effects: str, errors: list[str]) -
         errors.append("generated phase manifest is missing")
         return
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if manifest.get("generator_schema") != 9:
-        errors.append("generated manifest schema must be 9")
+    if manifest.get("generator_schema") != 10:
+        errors.append("generated manifest schema must be 10")
     island_candidates = island_seed_candidates(generated_trigger_text)
     if not island_candidates:
         errors.append("island landings must check owner and unique state bindings")
@@ -1947,29 +1961,46 @@ def validate_generated(root: Path, settlement_effects: str, errors: list[str]) -
     for key, actual in hashes:
         if manifest.get(key) != actual:
             errors.append(f"generated output does not match manifest: {key}")
-    transfer_blocks = re.findall(
-        r"set_owner_of_provinces\s*=\s*\{.*?"
-        r"provinces\s*=\s*\{\s*x([0-9A-Fa-f]{6})\s*\}",
+    transfer_calls = re.findall(
+        r"ffcs_tx(?:_seed)? = \{ X = x([0-9A-Fa-f]{6}) COUNTRY = \$COUNTRY\$ PROJECT = \$PROJECT\$ \}",
         generated_effect_text,
-        re.DOTALL,
     )
-    if len(transfer_blocks) != manifest.get("transfer_branch_count"):
+    if len(transfer_calls) != manifest.get("transfer_branch_count"):
         errors.append("generated transfer branch count does not match manifest")
     random_candidates = generated_effect_text.count("\n\t\t\t1 = { trigger = {")
     expected_random_candidates = manifest.get("land_seed_candidate_count", 0)
     branches = re.findall(
-        r"\$SELECTED\$ = p:x([A-F0-9]{6}) p:x([A-F0-9]{6})\.state\.owner = \$TARGET\$[^\n]*?"
-        r"name = ffcs_settlement_provinces_v2 target = p:x([A-F0-9]{6})[^\n]*?provinces = \{ x([A-F0-9]{6})",
+        r"\$SELECTED\$ = p:x([A-F0-9]{6}) p:x([A-F0-9]{6})\.state\.owner = \$TARGET\$ \} "
+        r"ffcs_tx = \{ X = x([A-F0-9]{6}) COUNTRY = \$COUNTRY\$ PROJECT = \$PROJECT\$ \}",
         generated_effect_text,
     )
-    if (len({v[0] for v in branches}) != manifest["frontier_candidate_count"]
-            or len(branches) != manifest["frontier_candidate_count"]
+    transfer_ids = {v[0] for v in branches}
+    expected_transfers = manifest.get("transfer_candidate_count", 0)
+    if (len(transfer_ids) != expected_transfers
+            or len(branches) != expected_transfers
             or any(len(set(ids)) != 1 for ids in branches)):
         errors.append("frontier selection, ownership gate, history and transfer must agree")
-    anchors = re.findall(r"name = ffcs_settlement_anchor_v4 value = p:x([A-F0-9]{6})[^\n]*?provinces = \{ x([A-F0-9]{6})", generated_effect_text)
-    expected_seeds = expected_random_candidates + manifest["port_seed_count"] + manifest.get("island_seed_candidate_count", 0)
-    if len(anchors) != expected_seeds or any(a != b for a, b in anchors):
-        errors.append("each seed must persist the actual transferred province as its anchor")
+    seed_ids = set(re.findall(r"set_variable = \{ name = ffcs_rc value = p:x([A-F0-9]{6}) \}", generated_effect_text))
+    if not seed_ids <= transfer_ids:
+        errors.append("every randomized land seed must have a matching transfer_selected_v4 branch")
+    seed_calls = re.findall(
+        r"ffcs_tx_seed = \{ X = x([A-F0-9]{6}) COUNTRY = \$COUNTRY\$ PROJECT = \$PROJECT\$ \}",
+        generated_effect_text,
+    )
+    expected_direct_seeds = manifest["port_seed_count"] + manifest.get("island_seed_candidate_count", 0)
+    if len(seed_calls) != expected_direct_seeds:
+        errors.append("every port and island seed must persist the transferred province as its anchor")
+    handoff = (
+        "\tif = {\n"
+        "\t\tlimit = { has_variable = ffcs_rc }\n"
+        "\t\tvar:ffcs_rc = { save_temporary_scope_as = ffcs_seed_pick }\n"
+        "\t\tremove_variable = ffcs_rc\n"
+        "\t\t$PROJECT$ = { set_variable = { name = ffcs_settlement_anchor_v4 value = scope:ffcs_seed_pick } }\n"
+        "\t\tffcs_generated_transfer_selected_v4 = { SELECTED = scope:ffcs_seed_pick COUNTRY = $COUNTRY$ TARGET = $TARGET$ PROJECT = $PROJECT$ }\n"
+        "\t}"
+    )
+    if generated_effect_text.count(handoff) != 1:
+        errors.append("land seed draw must hand off once to transfer_selected_v4 and persist its anchor")
     if random_candidates != expected_random_candidates:
         errors.append("every generated land seed must be randomized")
     if "ffcs_random_project_v5" in generated_effect_text:
@@ -1978,25 +2009,19 @@ def validate_generated(root: Path, settlement_effects: str, errors: list[str]) -
         "exists = $PROJECT$ $PROJECT$ = { has_variable = ffcs_transfer_budget_v2 "
         "var:ffcs_transfer_budget_v2 > 0 } num_provinces > 1"
     )
-    land_guards = generated_effect_text.count(seed_guard + " }\n\t\tremove_variable = ffcs_random_candidate_v5")
+    land_guards = generated_effect_text.count(seed_guard + " }\n\t\tremove_variable = ffcs_rc")
     port_guards = generated_effect_text.count(seed_guard + " p:x")
     if land_guards != generated_effect_text.count("random_list = {") or port_guards != manifest["port_seed_count"]:
         errors.append("each land draw and port seed must require a live project and a positive budget")
-    selector_writes = generated_effect_text.count(
-        "set_variable = { name = ffcs_random_candidate_v5 value = "
-    )
-    selector_branches = generated_effect_text.count(
-        "has_variable = ffcs_random_candidate_v5 var:ffcs_random_candidate_v5 = "
-    )
-    if selector_writes != expected_random_candidates or selector_branches != expected_random_candidates:
-        errors.append("every randomized candidate must use a staged selector branch")
+    if len(re.findall(r"set_variable = \{ name = ffcs_rc value = p:x[A-F0-9]{6} \}", generated_effect_text)) != expected_random_candidates:
+        errors.append("every randomized candidate must write its province scope to ffcs_rc")
     if any(
-        any(forbidden in line for forbidden in ("$PROJECT$", "$COUNTRY$", "$TARGET$", "set_owner_of_provinces"))
+        any(forbidden in line for forbidden in ("$PROJECT$", "$COUNTRY$", "$TARGET$", "set_owner_of_provinces", "ffcs_tx"))
         for line in generated_effect_text.splitlines()
         if "1 = { trigger = {" in line
     ):
         errors.append("generated random_list entries must use bound scopes and avoid ownership transfer")
-    if generated_effect_text.count("var:ffcs_random_original_owner_v5 ?= p:x") != expected_random_candidates:
+    if generated_effect_text.count("var:ffcs_ro ?= p:x") != expected_random_candidates:
         errors.append("every randomized candidate must recheck its bound original owner")
     if re.search(r'provinces\s*=\s*\{\s*"x[0-9A-Fa-f]{6}"', generated_effect_text):
         errors.append("generated province effects must use unquoted database IDs")

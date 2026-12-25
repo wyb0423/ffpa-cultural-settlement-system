@@ -18,15 +18,15 @@ AI safety rules:
 - no start while bankrupt/defaulting or at war;
 - exact homeland and access checks before proposal;
 - one state is chosen randomly from the complete eligible set;
-- native colonization stance is disabled for this law so the AI does not split attention between systems;
-- native Establish Colony is invalid because the law produces no colonial growth;
-- company colonization charters are unavailable to owners using this law.
+- native colonization stance is disabled for both laws so the AI does not split attention between systems;
+- native Establish Colony is invalid because both laws produce no colonial growth;
+- company colonization charters are unavailable to owners using either law.
 
 ## Risks requiring runtime evidence
 
 - the half-yearly global eligible-state selection cost may be higher than static inspection suggests;
 - transferring province chunks can invalidate or recreate state scopes differently from static inspection;
-- province scopes stored in a variable list require explicit save/reload evidence on 1.13;
+- province scopes stored in a variable list require explicit save/reload evidence on 1.15;
 - saved sponsor and state-region scopes may not survive the final whole-state ownership merge as expected;
 - later-loaded AI mods can restore native colonization scores;
 - later-loaded law or institution mods can overcome/remove the colonial-growth hard-off;

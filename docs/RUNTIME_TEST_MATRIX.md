@@ -17,13 +17,13 @@ Use a disposable campaign started with the current release. Disable diagnostic l
 Run local validation:
 
 ```powershell
-py -3.11 tools\validate_mod.py
+python3 tools/validate_mod.py
 ```
 
 Run final-stack validation by supplying installation paths as arguments. Paths are development inputs and must not be written into portable Mod data:
 
 ```powershell
-py -3.11 tools\validate_mod.py `
+python3 tools/validate_mod.py `
   --game-root '<Victoria 3 game data root>' `
   --tech-res-root '<Tech & Res root>' `
   --firefall-root '<Firefall root>' `
@@ -85,7 +85,7 @@ event ffcs_debug.2
 
 `ffcs_debug_enabled_v1` is a test-only global switch, not a supported save interface. Enabled logging emits only for countries and states already carrying FFCS work. Search `game.log` and its rotated files for `FFCS|`.
 
-The generic `effect ...` console command is not available in Victoria 3 1.13;
+The generic `effect ...` console command is not available in Victoria 3 1.15;
 the event command is the supported test entry point for this Mod.
 
 Expected lifecycle markers:

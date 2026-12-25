@@ -40,7 +40,7 @@ class IslandShoreTests(unittest.TestCase):
         dispatch = effects.split("ffcs_generated_take_island_seed_v2 = {")[1]
         self.assertLess(dispatch.index("p:x000002.state"), dispatch.index("p:x000001.state"))
         # Reject an independent second draw, an unbound state, or a different transfer.
-        for old, new in (("else_if", "if"), ("$STATE$", "root"), ("provinces = { x000002", "provinces = { x000004")):
+        for old, new in (("else_if", "if"), ("$STATE$", "root"), ("X = x000002", "X = x000004")):
             broken = effects.replace(dispatch, dispatch.replace(old, new, 1))
             self.assertTrue(island_dispatch_errors(triggers, broken, candidates))
 

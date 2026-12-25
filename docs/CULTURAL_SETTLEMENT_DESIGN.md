@@ -2,13 +2,13 @@
 
 ## Goal
 
-When a country uses `law_colonial_resettlement` or `law_frontier_colonization`, allow settlement only in state regions that are homelands of at least one of that country's primary cultures. The restriction is a hard trigger shared by players and AI, not a growth penalty or AI preference.
+When a country uses `law_colonial_resettlement` or `law_frontier_colonization`, allow settlement only in state regions that are homelands of at least one of that country's primary cultures (unless Neoimperialism lifts that restriction). The restriction is a hard trigger shared by players and AI, not a growth penalty or AI preference.
 
 ## Why a separate system
 
 The native colonization map interaction exposes neither a scriptable state-target trigger nor an AI target-state score. A colony growth-speed penalty is evaluated only after the engine has created the seed province. Region stances are also too coarse because one strategic region can contain both valid and invalid states.
 
-Victoria 3 1.13 diplomatic actions do expose:
+Victoria 3 1.15 diplomatic actions do expose:
 
 - a required state picker (`state_selection = second_required`);
 - a per-state hard trigger (`second_state_trigger`);
@@ -17,7 +17,7 @@ Victoria 3 1.13 diplomatic actions do expose:
 
 The custom diplomatic action is the player entry point. AI entry is dispatched from a half-yearly country pulse because runtime tests showed that the generic diplomatic-action AI scheduler did not reliably submit otherwise legal state targets. Both paths call one shared startup effect, which revalidates the same state trigger before persistent mutation.
 
-Victoria 3 1.13.11 exposes a stronger engine command gate: `ESTABLISH_COLONY_NO_COLONIAL_GROWTH` invalidates **Establish Colony** when the acting country produces no colonial growth. Colonial Resettlement and Frontier Colonization therefore receive `state_colony_growth_creation_factor = -100`, a hard-off sentinel larger than every positive creation-factor source in the supported final database. This makes the command invalid before execution and prevents seed-province creation. The Colonial Affairs institution remains active so its investment level and bureaucracy cost continue to drive FFCS capacity and speed.
+Victoria 3 1.15.3 exposes a stronger engine command gate: `ESTABLISH_COLONY_NO_COLONIAL_GROWTH` invalidates **Establish Colony** when the acting country produces no colonial growth. Colonial Resettlement and Frontier Colonization therefore receive `state_colony_growth_creation_factor = -100`, a hard-off sentinel larger than every positive creation-factor source in the supported final database. This makes the command invalid before execution and prevents seed-province creation. The Colonial Affairs institution remains active so its investment level and bureaucracy cost continue to drive FFCS capacity and speed.
 
 Company colonization charters are a separate engine-native seed-colony entry point. Because the charter's `possible` section is a singleton that cannot be appended safely, the final `colonization_charter` definition is replaced with an otherwise identical copy containing the shared law gate, so neither players nor AI can grant one while the owner uses Colonial Resettlement or Frontier Colonization. The native AI strategic-region stance is also disabled for both laws to avoid wasted evaluation. Only the two supported laws qualify for settlement projects.
 
@@ -30,7 +30,7 @@ A project may start only when all of the following are true:
 - actor uses `law_colonial_resettlement` or `law_frontier_colonization`;
 - actor is recognized or unrecognized, but not decentralized;
 - target is decentralized;
-- selected state is a primary-culture homeland of the actor;
+- selected state is a primary-culture homeland of the actor (or Neoimperialism is active);
 - actor has an actual province border with the target, or direct strategic adjacency across one sea node to a target-controlled port province or a target-held island shore disconnected by land from every designated port;
 - selected state has no active `ffcs` project;
 - actor has no other active project in the selected state region; projects sponsored by other countries are allowed;
@@ -68,7 +68,7 @@ Divide this subtotal by the sponsor's active project count, apply a floor of 0.2
 
 Acceptance initializes progress at 25 and immediately transfers one seed province, so every successful action produces a visible foothold. Later province transfers use dynamically spaced progress thresholds and each monthly pulse can transfer at most two provinces. The first transfer spends its threshold, any remaining monthly progress may spend the recalculated second threshold, and excess beyond that second transfer is discarded. New projects therefore cannot build a hidden transfer backlog or reach 100 while another reachable transfer remains. The 50, 75 and 95 thresholds remain presentation milestones only; crossing 50 grants the sponsor a state-region claim once. Territory disconnected by both pixel borders and unconditional map straits remains with the original owner.
 
-The institution is read through proven 1–5 trigger tiers because Victoria 3 1.13 exposes an investment-level comparison trigger but no proven numeric getter. The same explicit tiers set the concurrent-project limits to 2/4/6/8/10. Lowering institution investment does not cancel projects already in progress, but it prevents starting another project until the active count falls below the new cap.
+The institution is read through proven 1–5 trigger tiers because Victoria 3 1.15 exposes an investment-level comparison trigger but no proven numeric getter. The same explicit tiers set the concurrent-project limits to 2/4/6/8/10. Lowering institution investment does not cancel projects already in progress, but it prevents starting another project until the active count falls below the new cap.
 
 ## Province progress
 

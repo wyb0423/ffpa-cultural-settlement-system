@@ -1,5 +1,5 @@
 {
-  "generator_schema": 9,
+  "generator_schema": 10,
   "default_map_sha256": "a3470019f516b6c0942fa3c910dd036b8a0e5fd50f458746670de7346f80d669",
   "portless_island_count": 240,
   "island_shore_count": 671,
@@ -13,12 +13,13 @@
   "land_seed_candidate_count": 40507,
   "island_seed_candidate_count": 671,
   "frontier_candidate_count": 40653,
+  "transfer_candidate_count": 40656,
   "port_seed_count": 372,
-  "transfer_branch_count": 82203,
+  "transfer_branch_count": 41699,
   "disconnected_state_region_count": 44,
   "duplicate_province_resolutions": {},
   "trigger_output_sha256": "bd6255b3e4cb4c0788e268ac2de2647497ae976bac6f17aefff25f3589dbacbe",
-  "effect_output_sha256": "489f29bd5d4c38cadd477f03475e9beb080507a7f9e54430778a34de8fa42ec9",
+  "effect_output_sha256": "7afc09b88b0f0c9d532396564cc603bd6d18963b803c52804350e26bd4578010",
   "states": {
     "STATE_ABRUZZO": {
       "province_count": 5,
