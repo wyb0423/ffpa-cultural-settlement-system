@@ -716,6 +716,53 @@ def validate_ai_override(core_root, root, errors, report) -> None:
                 )
 
 
+EXPLOITATION = "law_colonial_exploitation"
+GRANT = "firefall_grant_colonial_exploitation"
+GUARD_FILE = "common/laws/zzzzz_ffcs_colonial_exploitation_guard.txt"
+REDIRECT_FILE = "common/scripted_effects/zzzzz_ffcs_colonial_law_effects.txt"
+GATES = {
+    **{key: ["{", "always", "=", "no", "}"] for key in
+       ("is_visible", "can_enact", "can_impose", "ai_will_do")},
+    **{key: ["{", "value", "=", "0", "}"] for key in
+       ("ai_enact_weight_modifier", "ai_impose_chance")},
+}
+
+
+def assignments(tokens):
+    """Yield immediate assignments, preserving order, duplicate keys and nested values."""
+    i = 0
+    while i < len(tokens):
+        if tokens[i] == "{":
+            raise ValueError(f"unexpected anonymous block at {tokens[i:i+5]}")
+        if tokens[i+1:i+2] not in (["="], ["?="]):
+            i += 1
+            continue
+        start = i
+        i += 3
+        depth = int(tokens[start + 2] == "{")
+        while depth:
+            if i >= len(tokens):
+                raise ValueError(f"unclosed block for {tokens[start]}")
+            depth += (tokens[i] == "{") - (tokens[i] == "}")
+            i += 1
+        yield tokens[start], tokens[start + 1], tokens[start + 2:i]
+
+
+def guard_errors(tokens, baseline=None):
+    if tokens[:3] != ["REPLACE:" + EXPLOITATION, "=", "{"] or tokens[-1:] != ["}"]:
+        return ["missing Colonial Exploitation replacement"]
+    entries = list(assignments(tokens[3:-1]))
+    gates = [(key, value if op == "=" else None) for key, op, value in entries if key in GATES]
+    errors = []
+    if len(gates) != len(GATES) or dict(gates) != GATES:
+        errors.append("Colonial Exploitation must close visibility, enactment, AI and imposition")
+    if baseline is not None:
+        preserved = [row for row in assignments(baseline[3:-1]) if row[0] not in GATES]
+        if [row for row in entries if row[0] not in GATES] != preserved:
+            errors.append("Colonial Exploitation changed upstream fields outside the six gates")
+    return errors
+
+
 def validate_law_overrides(stack_roots, root, errors, report) -> None:
     roots = {layer.label: layer.path for layer in stack_roots}
     target_laws = (
@@ -751,6 +798,14 @@ def validate_law_overrides(stack_roots, root, errors, report) -> None:
                 f"{law} provider: {label}:"
                 f"{path.relative_to(roots[label])}"
             )
+
+    source = final_definition_provider(stack_roots, "laws", EXPLOITATION)
+    if source is None or source[0] != "firefall":
+        errors.append(f"expected Firefall to supply Colonial Exploitation before FFCS, got {source}")
+    else:
+        baseline = definition_tokens(source[1], EXPLOITATION)
+        errors.extend(guard_errors(definition_tokens(root / GUARD_FILE, EXPLOITATION), baseline))
+        report.append("Colonial Exploitation: checked six gates and preserved Firefall fields")
 
     charter_provider = final_definition_provider(
         stack_roots, "company_charter_types", "colonization_charter"
@@ -1516,6 +1571,11 @@ def validate_native_guards(root: Path, errors: list[str]) -> float:
     for law in ("law_colonial_resettlement", "law_frontier_colonization"):
         if f"REPLACE:{law}" not in native_guard:
             errors.append(f"native colonial-growth replacement missing for {law}")
+
+    errors.extend(guard_errors(script_tokens((root / GUARD_FILE).read_text(encoding="utf-8-sig"))))
+    redirect = script_tokens((root / REDIRECT_FILE).read_text(encoding="utf-8-sig"))
+    if redirect != script_tokens(f"REPLACE:{GRANT} = {{ activate_law = law_type:law_colonial_resettlement }}"):
+        errors.append("FFCS must redirect the shared colonial grant to Colonial Resettlement")
 
     charter_guard = (
         root

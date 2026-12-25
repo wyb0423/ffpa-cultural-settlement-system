@@ -19,6 +19,7 @@ This mod owns only:
 - the `ffcs_*` settlement speed game rule, diplomatic action, triggers, values, effects, modifiers, events, notifications and save variables;
 - generated `ffcs_*` province-route triggers and state-region phase effects;
 - the final `REPLACE` copies of Firefall's `law_colonial_resettlement` and `law_frontier_colonization`, changed only to place the native colonial-growth-generation hard-off inside each existing `modifier` block;
+- the six visibility, enactment, AI and imposition gates in `REPLACE:law_colonial_exploitation` and the sole policy override of the compatibility pack’s `firefall_grant_colonial_exploitation` country effect. Keep the law ID and all non-gate fields. Leave the four callers in the existing same-path providers.
 - the final `REPLACE:colonization_charter` copy needed to add both law guards to its singleton `possible` section;
 - the final `INJECT:ai_strategy_default` copy needed to disable native AI colonization for both laws.
 
@@ -66,6 +67,7 @@ Before editing, inspect `git status --short --branch` where applicable and prese
 - generated data determinism and complete province assignment;
 - exact final Firefall token parity for both replaced laws after removing the FFCS hard-off field;
 - the final upstream `ai_strategy_default` strategic-region score table;
+- for changes to colonial laws or grants, run `python3 tools/check_colonial_law_stack.py --game-root GAME --load-order LOAD` against a full playset and check all 12 supported combinations. The script simulates switches in memory.
 - `git diff --check` where the directory is in a Git worktree.
 
 Runtime evidence must distinguish file loading, top-level parsing, on-action dispatch, trigger/effect execution and final state after later-loaded content.

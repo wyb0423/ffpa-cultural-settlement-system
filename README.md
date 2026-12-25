@@ -6,7 +6,15 @@ The player starts a project through the **Establish Homeland Settlement** diplom
 
 While projects are active, the **Homeland Settlements** Journal Entry lists every project state with its route, phase, progress bar and monthly capacity. At 50 progress the sponsor gains a claim on the state region; expansion milestones at 50, 75 and 95 also generate notifications. Each monthly gain can pay at most two sequential province thresholds, recalculating after each transfer, so new projects cannot reach 100 while another reachable transfer remains. If competitors exhaust the original target's remaining land, losing projects terminate immediately and their sponsor's last Journal Entry closes.
 
-Both laws receive a hard negative colonial-growth-generation sentinel. Victoria 3 rejects the native **Establish Colony** command when a country produces no colonial growth, before it creates the seed province. Company colonization charters are also unavailable under either law, and native AI colonization-region scoring remains disabled. Core Balance hides Colonial Exploitation and blocks enactment and imposition. The full playset also assigns Colonial Resettlement when forming a colonial administration or releasing a company subject. FFCS itself only handles the two supported settlement laws.
+Both laws receive a hard negative colonial-growth-generation sentinel. Victoria 3 rejects the native **Establish Colony** command when a country produces no colonial growth, before it creates the seed province. Company colonization charters are also unavailable under either law, and native AI colonization-region scoring remains disabled. Core Balance assigns the opening laws to 229 recognized countries. FFCS controls the availability of Colonial Exploitation during play.
+
+## Colonial Exploitation
+
+FFCS [hides the law](common/laws/zzzzz_ffcs_colonial_exploitation_guard.txt) and blocks enactment, AI selection and diplomatic imposition. Its ID, institution, technology, exclusions and modifiers remain available to existing scripts. The [country effect](common/scripted_effects/zzzzz_ffcs_colonial_law_effects.txt) changes four grants to Colonial Resettlement. These are options a, b and e in `colonial_administration_events.1` and the company-subject release callback. Option c always grants Colonial Resettlement.
+
+Use the 1.1.x Firefall compatibility pack and update Core Balance, Flavor Pack and the Setting Adapter together when installed. Remove the retired Core Balance file `common/laws/zzzz_ffpa_colonial_exploitation.txt` if upgrading by copying files. Starting without FFCS restores the Firefall law rules and the default grants even if Flavor Pack or the Setting Adapter is present. Neither optional pack is required for this policy.
+
+Run `python3 tools/check_colonial_law_stack.py --game-root GAME --load-order LOAD` from this repository. Supply a full `content_load.json` with all four local mods active. The check resolves the effective files in memory for eight combinations with Core Balance and four more without Core Balance or FFCS. It leaves the launcher and saves unchanged. See the [runtime checks](docs/RUNTIME_TEST_MATRIX.md#colonial-exploitation) for the remaining in-game steps.
 
 ## Settlement discoveries
 
@@ -18,7 +26,7 @@ Use a Core Balance build with the environmental scripts introduced in `365393a` 
 
 1. `[1.15] Tech & Res`
 2. `2050: The Fire Falls`
-3. `2050 Firefall — Victoria 3 1.15 Compatibility`
+3. `2050 Firefall — Victoria 3 1.15 Compatibility` 1.1.x
 4. `2050 Firefall — Core Balance Adapter`
 5. `FFPA — Cultural Settlement System`
 

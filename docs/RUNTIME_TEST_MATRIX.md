@@ -122,9 +122,20 @@ dispatcher or startup revalidation failed.
 5. Confirm that no seed province, native colony marker or company colony was created.
 6. Repeat steps 1–5 under Frontier Colonization.
 
-### Control law
+### Colonial Exploitation
 
-With Core Balance, confirm that Colonial Exploitation is absent from the law picker and cannot be enacted or imposed. In the full playset check that colonial administration choices a, b, c and e and the company-subject release callback grant Colonial Resettlement. Confirm the native colony command remains blocked under both supported laws after reloading.
+Use a fresh process and a new campaign for each configuration. Keep the compatibility pack at 1.1.x. Cross each row with Flavor Pack and the Setting Adapter independently enabled and disabled. FFCS requires Core Balance.
+
+| Core Balance | FFCS | Law availability | Event .1 a, b, e and company release | Event .1 c |
+| --- | --- | --- | --- | --- |
+| On | On | Hidden, no enactment or imposition | Colonial Resettlement | Colonial Resettlement |
+| On | Off | Firefall rules | Colonial Exploitation | Colonial Resettlement |
+| Off | Off | Firefall rules | Colonial Exploitation | Colonial Resettlement |
+
+1. Check the law picker, AI selection and diplomatic imposition using a country otherwise eligible under Firefall. With Core Balance confirm the 212 Frontier Colonization and 17 Colonial Resettlement starts.
+2. Inspect the new colonial administration after each choice. For company release record **both** countries before and after. The original command runs directly in `effect`, outside `scope:target`. Verify the recipient in the game and check for later law changes.
+3. Reload the same campaign with the same mods, advance a pulse and recheck. With FFCS, confirm native colony creation remains unavailable under both supported laws. Inspect logs for missing effects, scope errors and duplicate event IDs.
+4. Record these observations separately from the offline results of `tools/check_colonial_law_stack.py`.
 
 ## Gate B — Company colonization charter
 

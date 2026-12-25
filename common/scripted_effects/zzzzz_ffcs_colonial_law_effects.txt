@@ -1,0 +1,4 @@
+﻿# Country scope. Redirect the four vanilla grants only while FFCS is active.
+REPLACE:firefall_grant_colonial_exploitation = {
+	activate_law = law_type:law_colonial_resettlement
+}
