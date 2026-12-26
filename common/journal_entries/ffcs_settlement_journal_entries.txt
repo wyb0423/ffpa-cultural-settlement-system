@@ -1,4 +1,5 @@
 je_ffcs_cultural_settlement_overview = {
+	activation_description = { always = yes }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	group = je_group_foreign_affairs
 
