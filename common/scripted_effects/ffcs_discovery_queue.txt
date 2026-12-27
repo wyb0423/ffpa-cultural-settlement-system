@@ -148,7 +148,7 @@ ffcs_store_slot_v2 = {
 	set_variable = { name = ffcs_slot_$SLOT$_region_v2 value = scope:ffcs_settlement_state_region }
 	set_variable = { name = ffcs_slot_$SLOT$_project_v2 value = local_var:ffcs_project }
 	set_variable = { name = ffcs_slot_$SLOT$_rank_v2 value = local_var:ffcs_rank }
-	set_variable = { name = ffcs_slot_$SLOT$_until_v2 value = { value = ffcs_calendar_v2 add = 24 } }
+	set_variable = { name = ffcs_slot_$SLOT$_until_v2 value = { value = ffcs_calendar_v2 add = 48 } }
 	set_variable = ffcs_queue_v2
 }
 
@@ -186,6 +186,19 @@ ffcs_prune_archive_v2 = {
 	ffcs_prune_slot_v2 = { SLOT = 7 }
 	ffcs_prune_slot_v2 = { SLOT = 8 }
 	ffcs_prune_slot_v2 = { SLOT = 9 }
+}
+
+# After pruning, check only completed slots with a story available to this
+# country today. Stop at two. No draw, reordering or consumption in this pass.
+ffcs_count_ready_slot_v3 = {
+	if = {
+		limit = { local_var:ffcs_ready_slots < 2 has_variable = ffcs_slot_$SLOT$_region_v2 }
+		var:ffcs_slot_$SLOT$_region_v2 = { save_scope_as = ffcs_discovery_region }
+		if = {
+			limit = { ffcs_has_story_v2 = yes }
+			change_local_variable = { name = ffcs_ready_slots add = 1 }
+		}
+	}
 }
 
 # Smaller ranks win. The first environmental story can break ties only within a month.
@@ -272,7 +285,8 @@ ffcs_next_report_v2 = {
 			else = {
 				random = { chance = 40 ffcs_draw_discovery_v1 = yes }
 				if = {
-					limit = { NOT = { has_variable = ffcs_discovery_pending_v1 } NOT = { has_variable = ffcs_discovery_cooldown_v1 } }
+					# The previous 18-month timer can still be active on an early miss.
+					limit = { ffcs_report_unlocked_v3 = yes }
 					ffcs_count_v2 = { KEY = misses }
 					ffcs_count_v2 = { KEY = failed_rolls }
 				}

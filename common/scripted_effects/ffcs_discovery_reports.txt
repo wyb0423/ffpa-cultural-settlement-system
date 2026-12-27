@@ -82,6 +82,14 @@ ffcs_bonus_hydro_v2 = {
 	scope:ffcs_discovery_region = { ffcs_prepare_hydro_v1 = { MONTHS = 12 } }
 }
 
+# Never shorten the current deadline on a failed roll. The companion flag
+# distinguishes new cooldowns from existing saves with only the 18-month timer.
+ffcs_start_report_cooldown_v3 = {
+	set_variable = { name = ffcs_discovery_cooldown_v1 months = 18 }
+	set_variable = { name = ffcs_report_flexible_v3 months = 18 }
+	set_variable = { name = ffcs_report_minimum_v3 months = 12 }
+}
+
 ffcs_choose_report_v2 = {
 	if = {
 		limit = { ffcs_valid_report_v2 = { ID = $ID$ PHASE = 2 } }
@@ -92,7 +100,7 @@ ffcs_choose_report_v2 = {
 		set_variable = ffcs_seen_discovery_$ID$_v1
 		remove_variable = ffcs_interrupted_$ID$_v2
 		set_variable = { name = ffcs_count_misses_v2 value = 0 }
-		set_variable = { name = ffcs_discovery_cooldown_v1 months = 18 }
+		ffcs_start_report_cooldown_v3 = yes
 		ffcs_count_v2 = { KEY = answered }
 		ffcs_log_report_v2 = { STEP = ANSWER_$PICK$ }
 		ffcs_release_report_v2 = yes
@@ -114,7 +122,7 @@ ffcs_tick_reports_v2 = {
 				# Quarantine this ID before releasing the country's exclusive pending lock.
 				ffcs_recover_report_v2 = yes
 				ffcs_count_v2 = { KEY = interrupted }
-				set_variable = { name = ffcs_discovery_cooldown_v1 months = 18 }
+				ffcs_start_report_cooldown_v3 = yes
 				ffcs_release_report_v2 = yes
 			}
 			else = {
@@ -125,14 +133,33 @@ ffcs_tick_reports_v2 = {
 				ffcs_recover_report_v2 = yes
 			}
 		}
-		else = {
+		else_if = {
+			limit = { has_variable = ffcs_queue_v2 ffcs_report_unlocked_v3 = yes }
+			# Decide once per pulse. Dropping a slot on a miss must not end this round.
+			set_local_variable = { name = ffcs_ready_slots value = 0 }
+			if = {
+				limit = { has_variable = ffcs_discovery_cooldown_v1 has_variable = ffcs_report_flexible_v3 }
+				ffcs_count_ready_slot_v3 = { SLOT = 0 }
+				ffcs_count_ready_slot_v3 = { SLOT = 1 }
+				ffcs_count_ready_slot_v3 = { SLOT = 2 }
+				ffcs_count_ready_slot_v3 = { SLOT = 3 }
+				ffcs_count_ready_slot_v3 = { SLOT = 4 }
+				ffcs_count_ready_slot_v3 = { SLOT = 5 }
+				ffcs_count_ready_slot_v3 = { SLOT = 6 }
+				ffcs_count_ready_slot_v3 = { SLOT = 7 }
+				ffcs_count_ready_slot_v3 = { SLOT = 8 }
+				ffcs_count_ready_slot_v3 = { SLOT = 9 }
+			}
 			set_local_variable = { name = ffcs_budget value = 20 }
 			while = {
 				limit = {
 					local_var:ffcs_budget > 0
 					has_variable = ffcs_queue_v2
-					NOT = { has_variable = ffcs_discovery_pending_v1 }
-					NOT = { has_variable = ffcs_discovery_cooldown_v1 }
+					ffcs_report_unlocked_v3 = yes
+					OR = {
+						NOT = { has_variable = ffcs_discovery_cooldown_v1 }
+						local_var:ffcs_ready_slots >= 2
+					}
 				}
 				change_local_variable = { name = ffcs_budget add = -1 }
 				ffcs_next_report_v2 = yes

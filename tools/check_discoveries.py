@@ -38,6 +38,8 @@ WORK = {tier: threshold for tiers in TIERS.values() for tier, threshold in tiers
 CLAIM = "ffcs_landmark_claimed_v1"
 PENDING = "ffcs_discovery_pending_v1"
 COOLDOWN = "ffcs_discovery_cooldown_v1"
+MINIMUM = "ffcs_report_minimum_v3"
+FLEXIBLE = "ffcs_report_flexible_v3"
 
 
 def sponsor(**extra):
@@ -279,8 +281,9 @@ class Game(env.Replay):
         state.pop("ffcs_report_rank_v2", None)
 
     def tick(self):
-        if self.owner.get(COOLDOWN, self.month + 1) <= self.month:
-            del self.owner[COOLDOWN]
+        for timer in (COOLDOWN, MINIMUM, FLEXIBLE):
+            if self.owner.get(timer, self.month + 1) <= self.month:
+                del self.owner[timer]
         self.run(self.owner, ["ffcs_tick_reports_v2", "=", "yes"])
 
     def audit(self):
@@ -678,10 +681,22 @@ def queue_scenarios():
     g.month = 23
     g.tick()
     assert "ffcs_count_expired_v2" not in g.owner
+    # A save from the fixed 18/24 policy retains its two stored deadlines.
+    previous = deepcopy(g)
+    for slot in range(10):
+        key = f"ffcs_slot_{slot}_until_v2"
+        if key in previous.owner:
+            previous.owner[key] -= 24
+    previous.month = 24
+    previous.tick()
+    assert previous.owner["ffcs_count_expired_v2"] == 2 and previous.owner[COOLDOWN] == 36
     g = deepcopy(g)
     g.month = 24
     g.tick()
-    assert g.owner["ffcs_count_expired_v2"] == 2 and g.owner[COOLDOWN] == 36
+    assert "ffcs_count_expired_v2" not in g.owner and g.owner[COOLDOWN] == 36
+    g.month = 30
+    g.tick()
+    assert len(g.offers) == 1 and g.owner["ffcs_count_attempts_v2"] == 4
     g = Game()
     for i in range(11):
         state = env.holding(env.region(), g.owner)
@@ -934,12 +949,22 @@ def pacing_experiment():
         assert round(float(sum(n * mass for n, mass in results)), 2) == expected
         assert attempts < 3 or all(n > 0 for n, _ in results)
 
-    # Same ten completion dates, same project draws. The two controls discard blocked crossings.
-    # Identical shuffled general catalogues and free A in all three arms isolate pacing.
+    # The two instant-draw controls discard blocked crossings. The fixed queue
+    # stores the previous deadlines and has no early eligibility flag.
+    expected_queue = {
+        "spaced": ((5.18, 0), (5.18, 0)),
+        "grouped": ((3.88, 2.80), (5.14, 0.14)),
+        "five": ((1.92, 1.22), (2.48, 0.02)),
+        "ten": ((2.00, 6.14), (3.96, 2.58)),
+    }
     print("50 seeds: schedule policy reports longest_gap blocked expired treasury investment research people")
     for label, dates in (("spaced", list(range(0, 200, 20))),
-                         ("grouped", [0, 0, 0, 0, 0, 36, 36, 36, 36, 36])):
-        for mode in ("legacy", "40-only", "queue"):
+                         ("grouped", [0] * 5 + [36] * 5), ("five", [0] * 5), ("ten", [0] * 10)):
+        modes = ("fixed", "queue")
+        if label in ("spaced", "grouped"):
+            modes = ("legacy", "40-only", *modes)
+        for mode in modes:
+            queued = mode in ("fixed", "queue")
             results = []
             for seed in range(50):
                 g = Game()
@@ -948,17 +973,20 @@ def pacing_experiment():
                 catalog = rng.sample(range(1, 15), 14)
                 received = []
                 lost = 0
-                for month in range(dates[-1] + 25):
+                for month in range(dates[-1] + 49):
                     g.month = month
                     g.draw = catalog[len(received)]
                     for j, date in enumerate(dates):
                         if date != month:
                             continue
                         state = env.holding(env.region(), g.owner, modifiers=[], people=0)
-                        if mode == "queue":
+                        if queued:
                             g.digit = j
                             g.register(state)
                             g.complete(state)
+                            if mode == "fixed":
+                                slot, = (i for i in range(10) if g.owner.get(f"ffcs_slot_{i}_project_v2") == j + 1)
+                                g.owner[f"ffcs_slot_{slot}_until_v2"] = g.value(g.owner, "ffcs_calendar_v2") + 24
                             g.project_rolls[j + 1] = rolls[j]
                         elif g.owner.get(COOLDOWN, 0) > month:
                             lost += 1
@@ -968,18 +996,32 @@ def pacing_experiment():
                             g.tick()
                             received.append(month)
                             g.choose()
-                    if mode == "queue":
+                    if queued:
+                        # All fixtures retain land and have enough unplayed general stories.
+                        now = g.value(g.owner, "ffcs_calendar_v2")
+                        ready = sum(g.owner.get(f"ffcs_slot_{i}_until_v2", 0) > now for i in range(10))
                         g.tick()
+                        assert len(g.offers) <= 1
                         if g.offers:
+                            if received and month - received[-1] < 18:
+                                assert mode == "queue" and ready >= 2 and month - received[-1] >= 12
                             received.append(month)
                             g.choose()
+                            if mode == "fixed":
+                                g.owner.pop(FLEXIBLE)
                 gaps = [b - a for a, b in zip(received, received[1:])]
-                assert all(gap >= 18 for gap in gaps)
+                if mode != "queue" or label == "spaced":
+                    assert all(gap >= 18 for gap in gaps)
+                if queued:
+                    assert g.owner["ffcs_count_attempts_v2"] + g.owner.get("ffcs_count_expired_v2", 0) == len(dates)
                 silent = max(b - a for a, b in zip([0] + received, received + [month]))
                 results.append((len(received), silent, lost, g.owner.get("ffcs_count_expired_v2", 0),
                                 int(g.owner["money"]), int(g.owner["capital"]), g.owner["points"],
                                 int(sum(state["people"] for state in g.owner["states"]))))
-            print(label, mode, *(round(mean(col), 2) for col in zip(*results)))
+            averages = [round(float(mean(col)), 2) for col in zip(*results)]
+            if queued:
+                assert (averages[0], averages[3]) == expected_queue[label][mode == "queue"], (label, mode, averages)
+            print(label, mode, *averages)
 
 
 if __name__ == "__main__":

@@ -264,7 +264,7 @@ python3 -B tools/generate_discoveries.py --check
 python3 -B tools/generate_discovery_targets.py --check --game-root "$GAME" \
   --tech-res-root "$TECH_RES" --firefall-root "$FIREFALL" \
   --firefall-compat-root "$COMPAT" --core-balance-root "$CORE"
-python3 -B -m unittest discover -s tools -p 'test_discovery_recovery.py'
+python3 -B -m unittest discover -s tools -p 'test_discovery_*.py'
 python3 -B tools/check_discoveries.py
 ```
 
@@ -285,13 +285,13 @@ The recovery tests call the monthly project eligibility trigger on competing car
 
 For runtime acceptance, keep separate evidence for file loading and parse errors, the diplomatic action or country pulse, the event and option effects, and the resulting state after the next pulse. Compare a fresh error log against the same playset without this change.
 
-1. Start fresh campaigns with the environment rule on and off. Cross 40 with 8–10 projects over ten years at varying speeds. Check real progress, pending offers and the 18 months from selection, including timeout and a reload before selection. Each ordinary event ID appears at most once per nation.
+1. Start fresh campaigns with the environment rule on and off. Cross 40 with 8–10 projects over ten years at varying speeds. Check actual progress, pending offers and the 12-month minimum after an answer. Verify a full 18 months with fewer than two eligible completed projects. Include timeout and a reload before selection. Each ordinary event ID appears at most once per nation.
 2. In the Home Counties, compare immediate success on the single province with a rival crossing 50 first. Repeat with early frontier completion, cancellation, same-month arrivals and an ordinary choice still pending. Verify one region reservation and one local mark, no extra claim and no new progress notification type.
 3. Check both tracks in Beijing. From zero work, Sinai and Lima should reach 12/546 and 12/552, Panama 12/480 and 12/414. Compare balances immediately before and after selection to isolate natural decay. Clear one track before discovery to test a single award of 24. Western Switzerland and Northern Norway start clean. No award can build a station or exceed the stage threshold minus 0.00001. At the cap, check the next operating or natural tick and its notification.
 4. Save and reload the same campaign before and after the offer. In Panama let war ruins downgrade before selecting. The new stage must start at zero and the waterworks still receive 12. Lose all local land before selection, then repeat with a reconquest. Verify recipient, cash fallback, research, crew size and permanent marks in the save. Cancel after settlement of rewards and check persistence. Confirm that unclaimed sites stay available after failed projects.
 5. Compare small, medium and large economies. Observe AI choices at the three resource thresholds, during default and after recovery. Check event art, both languages, automatic effect tooltips, AI budgets and monthly tick time in the full playset.
 6. Check stories 29–30 for war ruins, 31–32 for war damage, 33–34 for minefields and 35–36 for saline desert. With the environment rule off or initialization incomplete, verify zero preparation and only general ordinary stories. Earlier saves receive no migration or reseeding. Leave every old claimed region closed.
-7. Register ten projects together. Save with two real misses, one blocked offer, ten completed slots, and just before month 24. Reload each case and advance one pulse. Verify FIFO ordering, stable ties, the forced third attempt and one active offer. Complete the last project during cooldown. The project journal closes while the queue continues. Repeat with a lost holding, cancellation, rival exhaustion, a carrier change and two completions in one region. Merge without extending expiry.
+7. Register ten projects together. Save with two real misses, one blocked offer, ten completed slots, and at months 11, 12, 17, 18, 47 and 48. At month 48 remove expired slots before counting. Exclude lost holdings, merged duplicates, live projects and slots without a matching story from the early threshold. With two eligible slots, allow the same round to continue after a miss. Reload each case and advance one pulse. Verify FIFO ordering, stable ties, the forced third attempt and one active offer. Complete the last project during cooldown. The project journal closes while the queue continues. Repeat with a lost holding, cancellation, rival exhaustion, a carrier change and two completions in one region. Merge without extending expiry.
 8. Inspect individual region phases 1 (reserved), 2 (entered), 3 (committing), 4 (settled), 5 (review). Compare reservation, entry, selection and settlement dates with the actual game calendar. January is month zero in the script value. Verify the name follows the same country after formation, and a dead winner uses the fallback. Open two landmarks with a regular report outstanding. Check actual popups, event option previews, native timeout, AI choices, saves before and after entry and the six-month guard. If native timeout plus a month exceeds six months, increase the guard.
 9. On a disposable test copy interrupt delivery and confirm one retry with a new ticket. Delayed replies must fail the original ticket check. Two undelivered requests release a regular lock without consuming the story or resetting misses. A landmark uses A and its reservation snapshot. Interrupt one payment after its start flag and check that the item stays under review. Eliminate a winner before any payment and confirm one full month of absence before succession by the earliest still eligible project. Elimination after a payment never reopens a claim.
 10. Lose Texas before and after selection. Check that local cash conversion and permanent eligibility are mutually exclusive. Check mark removal after owner change and after the next month, then reacquire and verify only the earned mark returns. Confirm the later holder sees a single illustrated report, including an AI first find. Check the live register on both journal surfaces with no projects remaining and in both languages. Validate the settlement result feed separately from the original six progress messages.
@@ -299,15 +299,21 @@ For runtime acceptance, keep separate evidence for file loading and parse errors
 
 ### Offline pacing comparison
 
-Run `python3 -B tools/check_discoveries.py`. The replay interprets the two mods' scripts with native actions stubbed. Deep copies check saved data dependencies only. The controls model the old discard-on-block rule at 20% and 40%. The queue arm uses the production scripts. Fifty deterministic seeds (0–49) each supply ten project rolls and a shuffled general catalogue. Every report is answered immediately with A. Each simulated country has 3 million people, GDP 10 million, innovation 100 and a research target. Projects complete on crossing, every twenty months or in two groups of five at months 0 and 36. Follow through month 24 after the last group. All figures are means per country. The gap includes leading and trailing silence. Blocked and expired count discarded opportunities, not misses.
+Run `python3 -B tools/check_discoveries.py`. The replay interprets the two mods' scripts with native actions stubbed. Deep copies check saved data dependencies only. The controls model the old discard-on-block rule at 20% and 40%. The fixed control uses 24-month deadlines and disables the early draw. The dynamic queue runs the production scripts. Fifty deterministic seeds (0–49) each supply the same project rolls and shuffled general catalogue for each policy. Every report is answered immediately with A. Each simulated country has 3 million people, GDP 10 million, innovation 100 and a research target. Projects complete on crossing, either every twenty months, in groups of five at months 0 and 36, or all together at month 0. Follow every policy through month 48 after the last group. All figures are means per country. The gap includes leading and trailing silence. Blocked and expired count discarded opportunities, not misses.
 
 | Timing | Policy | Reports | Longest gap (months) | Blocked | Expired | Treasury | Investment | Research | People |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Spaced | 20% | 2.18 | 124.80 | 0 | 0 | 18150 | 10500 | 1232 | 2160 |
-| Spaced | 40% | 4.34 | 80.56 | 0 | 0 | 35400 | 22500 | 2420 | 4176 |
-| Spaced | Queue | 5.18 | 59.20 | 0 | 0 | 44850 | 26250 | 2728 | 4824 |
-| Grouped | 20% | 1.44 | 43.20 | 3.32 | 0 | 10950 | 4500 | 924 | 1656 |
-| Grouped | 40% | 1.96 | 36.00 | 5.80 | 0 | 14700 | 6000 | 1276 | 2304 |
-| Grouped | Queue | 3.88 | 19.68 | 0 | 2.80 | 32700 | 20250 | 2156 | 3600 |
+| Spaced | 20% | 2.18 | 135.68 | 0 | 0 | 18150 | 10500 | 1232 | 2160 |
+| Spaced | 40% | 4.34 | 87.92 | 0 | 0 | 35400 | 22500 | 2420 | 4176 |
+| Spaced | Fixed | 5.18 | 67.36 | 0 | 0 | 44850 | 26250 | 2728 | 4824 |
+| Spaced | Dynamic | 5.18 | 67.36 | 0 | 0 | 44850 | 26250 | 2728 | 4824 |
+| Grouped | 20% | 1.44 | 58.80 | 3.32 | 0 | 10950 | 4500 | 924 | 1656 |
+| Grouped | 40% | 1.96 | 48.00 | 5.80 | 0 | 14700 | 6000 | 1276 | 2304 |
+| Grouped | Fixed | 3.88 | 31.20 | 0 | 2.80 | 32700 | 20250 | 2156 | 3600 |
+| Grouped | Dynamic | 5.14 | 27.48 | 0 | 0.14 | 44100 | 26250 | 2728 | 4824 |
+| Five together | Fixed | 1.92 | 31.44 | 0 | 1.22 | 14850 | 14250 | 748 | 1728 |
+| Five together | Dynamic | 2.48 | 29.04 | 0 | 0.02 | 20100 | 17250 | 1144 | 2016 |
+| Ten together | Fixed | 2.00 | 30.00 | 0 | 6.14 | 15300 | 6000 | 1320 | 2304 |
+| Ten together | Dynamic | 3.96 | 12.48 | 0 | 2.58 | 33300 | 20250 | 2288 | 3600 |
 
 These are finite samples, excluding landmarks and the economic effects of temporary modifiers. Separately, exact branch enumeration gives 0.40, 1.42, 2.39 and 4.96 expected reports for 1, 3, 5 and 10 eligible draws with uninterrupted delivery. The long-run checks include the two earlier 340-month tests and a third with ten concurrent state references and repeated reloads.

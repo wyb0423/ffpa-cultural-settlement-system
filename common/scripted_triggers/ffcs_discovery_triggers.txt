@@ -43,6 +43,12 @@ ffcs_site_has_war_scarred_v1 = { ffpa_env_has_war_scarred = yes }
 ffcs_site_has_minefield_uxo_v1 = { ffpa_env_has_minefield_uxo = yes }
 ffcs_site_has_saline_desert_v1 = { ffpa_env_has_saline_desert = yes }
 
+# A pending window or an immediate answer closes the current round.
+ffcs_report_unlocked_v3 = {
+	NOT = { has_variable = ffcs_discovery_pending_v1 }
+	NOT = { has_variable = ffcs_report_minimum_v3 }
+}
+
 ffcs_report_available_v2 = {
 	NOT = { has_variable = ffcs_seen_discovery_$ID$_v1 }
 	NOT = { has_variable = ffcs_interrupted_$ID$_v2 }
