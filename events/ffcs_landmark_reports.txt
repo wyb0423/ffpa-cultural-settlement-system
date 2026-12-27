@@ -10,7 +10,16 @@ ffcs_landmark_report.101 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_dc_map_negative_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 101 }
+		NOT = { has_variable = ffcs_read_101_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_101_v2
+		remove_variable = ffcs_brief_due_101_v2
+		remove_variable = ffcs_brief_retry_101_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -23,7 +32,16 @@ ffcs_landmark_report.102 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_california_water_model_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 102 }
+		NOT = { has_variable = ffcs_read_102_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_102_v2
+		remove_variable = ffcs_brief_due_102_v2
+		remove_variable = ffcs_brief_retry_102_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -36,7 +54,16 @@ ffcs_landmark_report.103 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_houston_valve_bench_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 103 }
+		NOT = { has_variable = ffcs_read_103_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_103_v2
+		remove_variable = ffcs_brief_due_103_v2
+		remove_variable = ffcs_brief_retry_103_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -49,7 +76,16 @@ ffcs_landmark_report.104 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_thames_pilot_vault_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 104 }
+		NOT = { has_variable = ffcs_read_104_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_104_v2
+		remove_variable = ffcs_brief_due_104_v2
+		remove_variable = ffcs_brief_retry_104_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -62,7 +98,16 @@ ffcs_landmark_report.105 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_paris_baseline_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 105 }
+		NOT = { has_variable = ffcs_read_105_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_105_v2
+		remove_variable = ffcs_brief_due_105_v2
+		remove_variable = ffcs_brief_retry_105_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -75,7 +120,16 @@ ffcs_landmark_report.106 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_potsdam_cold_test_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 106 }
+		NOT = { has_variable = ffcs_read_106_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_106_v2
+		remove_variable = ffcs_brief_due_106_v2
+		remove_variable = ffcs_brief_retry_106_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -88,7 +142,16 @@ ffcs_landmark_report.107 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_geneva_time_signal_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 107 }
+		NOT = { has_variable = ffcs_read_107_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_107_v2
+		remove_variable = ffcs_brief_due_107_v2
+		remove_variable = ffcs_brief_retry_107_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -101,7 +164,16 @@ ffcs_landmark_report.108 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_arctic_seed_vault_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 108 }
+		NOT = { has_variable = ffcs_read_108_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_108_v2
+		remove_variable = ffcs_brief_due_108_v2
+		remove_variable = ffcs_brief_retry_108_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -114,7 +186,16 @@ ffcs_landmark_report.109 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_moscow_switch_shift_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 109 }
+		NOT = { has_variable = ffcs_read_109_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_109_v2
+		remove_variable = ffcs_brief_due_109_v2
+		remove_variable = ffcs_brief_retry_109_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -127,7 +208,16 @@ ffcs_landmark_report.110 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_beijing_benchmark_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 110 }
+		NOT = { has_variable = ffcs_read_110_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_110_v2
+		remove_variable = ffcs_brief_due_110_v2
+		remove_variable = ffcs_brief_retry_110_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -140,7 +230,16 @@ ffcs_landmark_report.111 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_suzhou_levee_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 111 }
+		NOT = { has_variable = ffcs_read_111_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_111_v2
+		remove_variable = ffcs_brief_due_111_v2
+		remove_variable = ffcs_brief_retry_111_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -153,7 +252,16 @@ ffcs_landmark_report.112 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_tokyo_winding_shop_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 112 }
+		NOT = { has_variable = ffcs_read_112_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_112_v2
+		remove_variable = ffcs_brief_due_112_v2
+		remove_variable = ffcs_brief_retry_112_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -166,7 +274,16 @@ ffcs_landmark_report.113 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_baghdad_overlays_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 113 }
+		NOT = { has_variable = ffcs_read_113_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_113_v2
+		remove_variable = ffcs_brief_due_113_v2
+		remove_variable = ffcs_brief_retry_113_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -179,7 +296,16 @@ ffcs_landmark_report.114 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_punjab_tailwater_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 114 }
+		NOT = { has_variable = ffcs_read_114_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_114_v2
+		remove_variable = ffcs_brief_due_114_v2
+		remove_variable = ffcs_brief_retry_114_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -192,7 +318,16 @@ ffcs_landmark_report.115 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_bitter_lake_anchorage_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 115 }
+		NOT = { has_variable = ffcs_read_115_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_115_v2
+		remove_variable = ffcs_brief_due_115_v2
+		remove_variable = ffcs_brief_retry_115_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -205,7 +340,16 @@ ffcs_landmark_report.116 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_gatun_spares_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 116 }
+		NOT = { has_variable = ffcs_read_116_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_116_v2
+		remove_variable = ffcs_brief_due_116_v2
+		remove_variable = ffcs_brief_retry_116_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -218,7 +362,16 @@ ffcs_landmark_report.117 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_malacca_pump_store_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 117 }
+		NOT = { has_variable = ffcs_read_117_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_117_v2
+		remove_variable = ffcs_brief_due_117_v2
+		remove_variable = ffcs_brief_retry_117_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -231,7 +384,16 @@ ffcs_landmark_report.118 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_rand_hoist_room_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 118 }
+		NOT = { has_variable = ffcs_read_118_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_118_v2
+		remove_variable = ffcs_brief_due_118_v2
+		remove_variable = ffcs_brief_retry_118_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -244,7 +406,16 @@ ffcs_landmark_report.119 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_angra_road_station_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 119 }
+		NOT = { has_variable = ffcs_read_119_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_119_v2
+		remove_variable = ffcs_brief_due_119_v2
+		remove_variable = ffcs_brief_retry_119_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }
 
@@ -257,6 +428,15 @@ ffcs_landmark_report.120 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_callao_ledgers_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = {
+		exists = scope:ffcs_discovery_region
+		scope:ffcs_discovery_region = { var:ffcs_lm_id_v2 = 120 }
+		NOT = { has_variable = ffcs_read_120_v2 }
+	}
+	immediate = {
+		set_variable = ffcs_read_120_v2
+		remove_variable = ffcs_brief_due_120_v2
+		remove_variable = ffcs_brief_retry_120_v2
+	}
 	option = { name = ffcs_acknowledge_record default_option = yes }
 }

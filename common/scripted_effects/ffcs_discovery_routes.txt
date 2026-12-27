@@ -3,123 +3,123 @@
 ffcs_draw_discovery_v1 = {
 	random_list = {
 		1 = {
-			trigger = { NOT = { has_variable = ffcs_seen_discovery_1_v1 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
+			trigger = { ffcs_report_available_v2 = { ID = 1 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
 			ffcs_offer_discovery_v1 = { ID = 1 }
 		}
 		1 = {
-			trigger = { NOT = { has_variable = ffcs_seen_discovery_2_v1 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
+			trigger = { ffcs_report_available_v2 = { ID = 2 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
 			ffcs_offer_discovery_v1 = { ID = 2 }
 		}
 		1 = {
-			trigger = { NOT = { has_variable = ffcs_seen_discovery_3_v1 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
+			trigger = { ffcs_report_available_v2 = { ID = 3 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
 			ffcs_offer_discovery_v1 = { ID = 3 }
 		}
 		1 = {
-			trigger = { NOT = { has_variable = ffcs_seen_discovery_4_v1 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
+			trigger = { ffcs_report_available_v2 = { ID = 4 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
 			ffcs_offer_discovery_v1 = { ID = 4 }
 		}
 		1 = {
-			trigger = { NOT = { has_variable = ffcs_seen_discovery_5_v1 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
+			trigger = { ffcs_report_available_v2 = { ID = 5 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
 			ffcs_offer_discovery_v1 = { ID = 5 }
 		}
 		1 = {
-			trigger = { NOT = { has_variable = ffcs_seen_discovery_6_v1 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
+			trigger = { ffcs_report_available_v2 = { ID = 6 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
 			ffcs_offer_discovery_v1 = { ID = 6 }
 		}
 		1 = {
-			trigger = { NOT = { has_variable = ffcs_seen_discovery_7_v1 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
+			trigger = { ffcs_report_available_v2 = { ID = 7 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
 			ffcs_offer_discovery_v1 = { ID = 7 }
 		}
 		1 = {
-			trigger = { NOT = { has_variable = ffcs_seen_discovery_8_v1 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
+			trigger = { ffcs_report_available_v2 = { ID = 8 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
 			ffcs_offer_discovery_v1 = { ID = 8 }
 		}
 		1 = {
-			trigger = { NOT = { has_variable = ffcs_seen_discovery_9_v1 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
+			trigger = { ffcs_report_available_v2 = { ID = 9 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
 			ffcs_offer_discovery_v1 = { ID = 9 }
 		}
 		1 = {
-			trigger = { NOT = { has_variable = ffcs_seen_discovery_10_v1 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
+			trigger = { ffcs_report_available_v2 = { ID = 10 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
 			ffcs_offer_discovery_v1 = { ID = 10 }
 		}
 		1 = {
-			trigger = { NOT = { has_variable = ffcs_seen_discovery_11_v1 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
+			trigger = { ffcs_report_available_v2 = { ID = 11 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
 			ffcs_offer_discovery_v1 = { ID = 11 }
 		}
 		1 = {
-			trigger = { NOT = { has_variable = ffcs_seen_discovery_12_v1 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
+			trigger = { ffcs_report_available_v2 = { ID = 12 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
 			ffcs_offer_discovery_v1 = { ID = 12 }
 		}
 		1 = {
-			trigger = { NOT = { has_variable = ffcs_seen_discovery_13_v1 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
+			trigger = { ffcs_report_available_v2 = { ID = 13 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
 			ffcs_offer_discovery_v1 = { ID = 13 }
 		}
 		1 = {
-			trigger = { NOT = { has_variable = ffcs_seen_discovery_14_v1 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
+			trigger = { ffcs_report_available_v2 = { ID = 14 } OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no } }
 			ffcs_offer_discovery_v1 = { ID = 14 }
 		}
 		7 = {
-			trigger = { AND = { NOT = { has_variable = ffcs_seen_discovery_21_v1 } scope:ffcs_discovery_region = { ffcs_site_has_fallout_v1 = yes } } }
+			trigger = { AND = { ffcs_report_available_v2 = { ID = 21 } scope:ffcs_discovery_region = { ffcs_site_has_fallout_v1 = yes } } }
 			ffcs_offer_discovery_v1 = { ID = 21 }
 		}
 		7 = {
-			trigger = { AND = { NOT = { has_variable = ffcs_seen_discovery_22_v1 } scope:ffcs_discovery_region = { ffcs_site_has_fallout_v1 = yes } } }
+			trigger = { AND = { ffcs_report_available_v2 = { ID = 22 } scope:ffcs_discovery_region = { ffcs_site_has_fallout_v1 = yes } } }
 			ffcs_offer_discovery_v1 = { ID = 22 }
 		}
 		7 = {
-			trigger = { AND = { NOT = { has_variable = ffcs_seen_discovery_23_v1 } scope:ffcs_discovery_region = { ffcs_site_has_leak_v1 = yes } } }
+			trigger = { AND = { ffcs_report_available_v2 = { ID = 23 } scope:ffcs_discovery_region = { ffcs_site_has_leak_v1 = yes } } }
 			ffcs_offer_discovery_v1 = { ID = 23 }
 		}
 		7 = {
-			trigger = { AND = { NOT = { has_variable = ffcs_seen_discovery_24_v1 } scope:ffcs_discovery_region = { ffcs_site_has_leak_v1 = yes } } }
+			trigger = { AND = { ffcs_report_available_v2 = { ID = 24 } scope:ffcs_discovery_region = { ffcs_site_has_leak_v1 = yes } } }
 			ffcs_offer_discovery_v1 = { ID = 24 }
 		}
 		7 = {
-			trigger = { AND = { NOT = { has_variable = ffcs_seen_discovery_25_v1 } scope:ffcs_discovery_region = { ffcs_site_has_chemicals_v1 = yes } } }
+			trigger = { AND = { ffcs_report_available_v2 = { ID = 25 } scope:ffcs_discovery_region = { ffcs_site_has_chemicals_v1 = yes } } }
 			ffcs_offer_discovery_v1 = { ID = 25 }
 		}
 		7 = {
-			trigger = { AND = { NOT = { has_variable = ffcs_seen_discovery_26_v1 } scope:ffcs_discovery_region = { ffcs_site_has_chemicals_v1 = yes } } }
+			trigger = { AND = { ffcs_report_available_v2 = { ID = 26 } scope:ffcs_discovery_region = { ffcs_site_has_chemicals_v1 = yes } } }
 			ffcs_offer_discovery_v1 = { ID = 26 }
 		}
 		7 = {
-			trigger = { AND = { NOT = { has_variable = ffcs_seen_discovery_27_v1 } scope:ffcs_discovery_region = { ffcs_site_has_water_damage_v1 = yes } } }
+			trigger = { AND = { ffcs_report_available_v2 = { ID = 27 } scope:ffcs_discovery_region = { ffcs_site_has_water_damage_v1 = yes } } }
 			ffcs_offer_discovery_v1 = { ID = 27 }
 		}
 		7 = {
-			trigger = { AND = { NOT = { has_variable = ffcs_seen_discovery_28_v1 } scope:ffcs_discovery_region = { ffcs_site_has_water_damage_v1 = yes } } }
+			trigger = { AND = { ffcs_report_available_v2 = { ID = 28 } scope:ffcs_discovery_region = { ffcs_site_has_water_damage_v1 = yes } } }
 			ffcs_offer_discovery_v1 = { ID = 28 }
 		}
 		7 = {
-			trigger = { AND = { NOT = { has_variable = ffcs_seen_discovery_29_v1 } scope:ffcs_discovery_region = { ffcs_site_has_war_ruins_v1 = yes } } }
+			trigger = { AND = { ffcs_report_available_v2 = { ID = 29 } scope:ffcs_discovery_region = { ffcs_site_has_war_ruins_v1 = yes } } }
 			ffcs_offer_discovery_v1 = { ID = 29 }
 		}
 		7 = {
-			trigger = { AND = { NOT = { has_variable = ffcs_seen_discovery_30_v1 } scope:ffcs_discovery_region = { ffcs_site_has_war_ruins_v1 = yes } } }
+			trigger = { AND = { ffcs_report_available_v2 = { ID = 30 } scope:ffcs_discovery_region = { ffcs_site_has_war_ruins_v1 = yes } } }
 			ffcs_offer_discovery_v1 = { ID = 30 }
 		}
 		7 = {
-			trigger = { AND = { NOT = { has_variable = ffcs_seen_discovery_31_v1 } scope:ffcs_discovery_region = { ffcs_site_has_war_scarred_v1 = yes } } }
+			trigger = { AND = { ffcs_report_available_v2 = { ID = 31 } scope:ffcs_discovery_region = { ffcs_site_has_war_scarred_v1 = yes } } }
 			ffcs_offer_discovery_v1 = { ID = 31 }
 		}
 		7 = {
-			trigger = { AND = { NOT = { has_variable = ffcs_seen_discovery_32_v1 } scope:ffcs_discovery_region = { ffcs_site_has_war_scarred_v1 = yes } } }
+			trigger = { AND = { ffcs_report_available_v2 = { ID = 32 } scope:ffcs_discovery_region = { ffcs_site_has_war_scarred_v1 = yes } } }
 			ffcs_offer_discovery_v1 = { ID = 32 }
 		}
 		7 = {
-			trigger = { AND = { NOT = { has_variable = ffcs_seen_discovery_33_v1 } scope:ffcs_discovery_region = { ffcs_site_has_minefield_uxo_v1 = yes } } }
+			trigger = { AND = { ffcs_report_available_v2 = { ID = 33 } scope:ffcs_discovery_region = { ffcs_site_has_minefield_uxo_v1 = yes } } }
 			ffcs_offer_discovery_v1 = { ID = 33 }
 		}
 		7 = {
-			trigger = { AND = { NOT = { has_variable = ffcs_seen_discovery_34_v1 } scope:ffcs_discovery_region = { ffcs_site_has_minefield_uxo_v1 = yes } } }
+			trigger = { AND = { ffcs_report_available_v2 = { ID = 34 } scope:ffcs_discovery_region = { ffcs_site_has_minefield_uxo_v1 = yes } } }
 			ffcs_offer_discovery_v1 = { ID = 34 }
 		}
 		7 = {
-			trigger = { AND = { NOT = { has_variable = ffcs_seen_discovery_35_v1 } scope:ffcs_discovery_region = { ffcs_site_has_saline_desert_v1 = yes } } }
+			trigger = { AND = { ffcs_report_available_v2 = { ID = 35 } scope:ffcs_discovery_region = { ffcs_site_has_saline_desert_v1 = yes } } }
 			ffcs_offer_discovery_v1 = { ID = 35 }
 		}
 		7 = {
-			trigger = { AND = { NOT = { has_variable = ffcs_seen_discovery_36_v1 } scope:ffcs_discovery_region = { ffcs_site_has_saline_desert_v1 = yes } } }
+			trigger = { AND = { ffcs_report_available_v2 = { ID = 36 } scope:ffcs_discovery_region = { ffcs_site_has_saline_desert_v1 = yes } } }
 			ffcs_offer_discovery_v1 = { ID = 36 }
 		}
 	}
@@ -422,7 +422,8 @@ ffcs_update_holders_v2 = {
 ffcs_recover_report_v2 = {
 	if = {
 		limit = { var:ffcs_report_id_v2 = 1 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_1_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 1 PICK = 1 REWARD = cash TRACK = general }
 		}
@@ -430,7 +431,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 2 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_2_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 2 PICK = 1 REWARD = private TRACK = general }
 		}
@@ -438,7 +440,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 3 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_3_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 3 PICK = 1 REWARD = cash TRACK = general }
 		}
@@ -446,7 +449,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 4 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_4_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 4 PICK = 1 REWARD = private TRACK = general }
 		}
@@ -454,7 +458,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 5 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_5_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 5 PICK = 1 REWARD = cash TRACK = general }
 		}
@@ -462,7 +467,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 6 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_6_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 6 PICK = 1 REWARD = machinists TRACK = general }
 		}
@@ -470,7 +476,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 7 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_7_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 7 PICK = 1 REWARD = laborers TRACK = general }
 		}
@@ -478,7 +485,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 8 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_8_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 8 PICK = 1 REWARD = engineers TRACK = general }
 		}
@@ -486,7 +494,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 9 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_9_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 9 PICK = 1 REWARD = welcome TRACK = general }
 		}
@@ -494,7 +503,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 10 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_10_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 10 PICK = 1 REWARD = machinists TRACK = general }
 		}
@@ -502,7 +512,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 11 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_11_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 11 PICK = 1 REWARD = study TRACK = general }
 		}
@@ -510,7 +521,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 12 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_12_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 12 PICK = 1 REWARD = study TRACK = general }
 		}
@@ -518,7 +530,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 13 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_13_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 13 PICK = 1 REWARD = study TRACK = general }
 		}
@@ -526,7 +539,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 14 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_14_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 14 PICK = 1 REWARD = spread TRACK = general }
 		}
@@ -534,7 +548,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 21 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_21_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 21 PICK = 1 REWARD = study TRACK = hazmat }
 		}
@@ -542,7 +557,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 22 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_22_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 22 PICK = 1 REWARD = build TRACK = hazmat }
 		}
@@ -550,7 +566,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 23 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_23_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 23 PICK = 1 REWARD = study TRACK = hazmat }
 		}
@@ -558,7 +575,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 24 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_24_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 24 PICK = 1 REWARD = private TRACK = hazmat }
 		}
@@ -566,7 +584,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 25 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_25_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 25 PICK = 1 REWARD = cash TRACK = hazmat }
 		}
@@ -574,7 +593,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 26 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_26_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 26 PICK = 1 REWARD = industry TRACK = hazmat }
 		}
@@ -582,7 +602,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 27 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_27_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 27 PICK = 1 REWARD = study TRACK = hydro }
 		}
@@ -590,7 +611,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 28 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_28_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 28 PICK = 1 REWARD = farm TRACK = hydro }
 		}
@@ -598,7 +620,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 29 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_29_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 29 PICK = 1 REWARD = build TRACK = hazmat }
 		}
@@ -606,7 +629,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 30 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_30_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 30 PICK = 1 REWARD = engineers TRACK = hazmat }
 		}
@@ -614,7 +638,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 31 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_31_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 31 PICK = 1 REWARD = machinists TRACK = hazmat }
 		}
@@ -622,7 +647,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 32 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_32_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 32 PICK = 1 REWARD = spread TRACK = hazmat }
 		}
@@ -630,7 +656,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 33 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_33_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 33 PICK = 1 REWARD = welcome TRACK = hazmat }
 		}
@@ -638,7 +665,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 34 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_34_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 34 PICK = 1 REWARD = private TRACK = hazmat }
 		}
@@ -646,7 +674,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 35 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_35_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 35 PICK = 1 REWARD = farm TRACK = hydro }
 		}
@@ -654,7 +683,8 @@ ffcs_recover_report_v2 = {
 	}
 	else_if = {
 		limit = { var:ffcs_report_id_v2 = 36 }
-		if = {
+		if = { limit = { var:ffcs_report_phase_v2 = 3 } set_variable = ffcs_interrupted_36_v2 }
+		else_if = {
 			limit = { var:ffcs_report_phase_v2 = 2 }
 			ffcs_choose_report_v2 = { ID = 36 PICK = 1 REWARD = engineers TRACK = hydro }
 		}
@@ -742,7 +772,10 @@ ffcs_pay_cordon_v2 = {
 }
 
 ffcs_national_archive_v2 = {
+	set_local_variable = ffcs_check_study
 	ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
+	remove_local_variable = ffcs_check_study
+	ffcs_lm_confirm_study_v2 = yes
 }
 
 ffcs_local_archive_v2 = {
@@ -751,6 +784,10 @@ ffcs_local_archive_v2 = {
 
 ffcs_national_capital_v2 = {
 	add_investment_pool = ffcs_major_private_v1
+	if = {
+		limit = { investment_pool > local_var:ffcs_pool_before }
+		scope:ffcs_discovery_region = { set_variable = { name = ffcs_lm_national_v2 value = 2 } }
+	}
 }
 
 ffcs_local_capital_v2 = {
@@ -759,6 +796,10 @@ ffcs_local_capital_v2 = {
 
 ffcs_national_treasure_v2 = {
 	add_treasury = ffcs_major_salvage_v1
+	if = {
+		limit = { ffcs_lm_cash_received_v2 = yes }
+		scope:ffcs_discovery_region = { set_variable = { name = ffcs_lm_national_v2 value = 2 } }
+	}
 }
 
 ffcs_local_treasure_v2 = {
@@ -770,21 +811,52 @@ ffcs_national_institute_v2 = {
 }
 
 ffcs_local_institute_v2 = {
-	ffcs_recruit_v1 = { JOB = engineers SIZE = ffcs_institute_v1 FALLBACK = ffcs_major_salvage_v1 }
+	if = {
+		limit = { scope:ffcs_discovery_region = { has_variable = ffcs_lm_entitled_v2 } }
+		ffcs_recruit_v1 = { JOB = engineers SIZE = ffcs_institute_v1 FALLBACK = ffcs_major_salvage_v1 }
+	}
+	else = {
+		set_local_variable = { name = ffcs_converted value = 1 }
+		add_treasury = ffcs_major_salvage_v1
+	}
+	ffcs_lm_confirm_local_v2 = { CREW = yes }
 }
 
 ffcs_national_works_v2 = {
 	add_treasury = ffcs_salvage_v1
+	if = {
+		limit = { ffcs_lm_cash_received_v2 = yes }
+		scope:ffcs_discovery_region = { set_variable = { name = ffcs_lm_national_v2 value = 2 } }
+	}
 }
 
 ffcs_local_works_v2 = {
-	ffcs_local_bonus_v1 = { BONUS = ffcs_refitting }
+	if = {
+		limit = { scope:ffcs_discovery_region = { has_variable = ffcs_lm_entitled_v2 } }
+		ffcs_local_bonus_v1 = { BONUS = ffcs_refitting }
+	}
+	else = {
+		set_local_variable = { name = ffcs_converted value = 1 }
+		add_treasury = ffcs_salvage_v1
+	}
+	ffcs_lm_confirm_local_v2 = { CREW = no }
 }
 
 ffcs_national_seed_v2 = {
+	set_local_variable = ffcs_check_study
 	ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
+	remove_local_variable = ffcs_check_study
+	ffcs_lm_confirm_study_v2 = yes
 }
 
 ffcs_local_seed_v2 = {
-	ffcs_local_bonus_v1 = { BONUS = ffcs_field_trials }
+	if = {
+		limit = { scope:ffcs_discovery_region = { has_variable = ffcs_lm_entitled_v2 } }
+		ffcs_local_bonus_v1 = { BONUS = ffcs_field_trials }
+	}
+	else = {
+		set_local_variable = { name = ffcs_converted value = 1 }
+		add_treasury = ffcs_salvage_v1
+	}
+	ffcs_lm_confirm_local_v2 = { CREW = no }
 }

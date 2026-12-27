@@ -257,19 +257,31 @@ Release thresholds are defined in `PERFORMANCE_AND_AI.md`.
 
 ## Discovery events
 
-Run these from the mod root. The last command uses the sibling Core Balance checkout by default, or accepts `--core-balance-root PATH`. Its replay executes script branches, substitutes controlled outcomes for native operations and models a reload by copying state. It cannot prove engine dispatch or serialization.
+Run these from the mod root. Unit tests use the sibling Core Balance checkout. The last command also accepts `--core-balance-root PATH`. Its replay executes script branches, substitutes controlled outcomes for native operations and models a reload by copying state. It cannot prove engine dispatch or serialization.
 
 ```sh
 python3 -B tools/generate_discoveries.py --check
 python3 -B tools/generate_discovery_targets.py --check --game-root "$GAME" \
   --tech-res-root "$TECH_RES" --firefall-root "$FIREFALL" \
   --firefall-compat-root "$COMPAT" --core-balance-root "$CORE"
+python3 -B -m unittest discover -s tools -p 'test_discovery_recovery.py'
 python3 -B tools/check_discoveries.py
 ```
 
 Edit the catalog in `generate_discoveries.py` and both discovery localization files together. Omit `--check` to rebuild generated scripts. The separate target generator resolves literal tech and culture names in dependency order, including Firefall's replacement of vanilla cultures. New targets from optional later mods get licensing or salvage money instead. Leave the province generator untouched.
 
 Pair FFCS 0.7.0 with Core Balance 1.2.x. The replay reads the opening atlas from Core, checks all 20 landmark routes, and compares stage caps with the independent crew-month table in `tools/discovery_environment.py`. It checks all 12 tiers for both landmarks and the 16 ordinary hazard stories. The longer remediation schedule leaves the 12 and 24 crew-month awards unchanged.
+
+The recovery tests call the monthly project eligibility trigger on competing carriers and inject missing effects or interruptions. The replay passes only recipient, region and ticket across a discovery dispatch. It checks briefing triggers and immediate effects separately. Compare the following observations with engine behavior when running the acceptance cases.
+
+| Case | Expected evidence |
+|---|---|
+| Winner eliminated, an earlier rival has changed law or lost its anchor | The dead winner's old window cannot pay. Only an eligible rival can succeed, even before country cleanup. If none qualify, the claim is released and the ticket remains invalid. |
+| Missing payment or partial licensing | The affected part stays at 1 and the region at 5. Revisit after a month and verify that no economic effect repeats. Confirm reserve growth or debt reduction, pool growth, state population, new modifiers and Core's capped regional balances separately. |
+| Research | Check technology completion or a rise across a 2.5 percentage point progress boundary. A smaller unobservable change or a pre-existing local bonus whose refresh cannot be confirmed stays under review. |
+| Ownership or tier changes during recovery | A missing pick cannot start payment or grant a mark. A complete pick retains answer-day exclusions. Recheck current ownership and tier before delivery. |
+| Later holder | Check that only the reader event entry records receipt. A missing entry allows one retry in a later month while still holding land. A second failure leaves the journal and stops automatic requests. |
+| Interrupted ordinary answer | Confirm per-country quarantine before payment and after pending-lock cleanup. Exclude the story from pool checks and draws. Undelivered offers remain eligible. |
 
 For runtime acceptance, keep separate evidence for file loading and parse errors, the diplomatic action or country pulse, the event and option effects, and the resulting state after the next pulse. Compare a fresh error log against the same playset without this change.
 

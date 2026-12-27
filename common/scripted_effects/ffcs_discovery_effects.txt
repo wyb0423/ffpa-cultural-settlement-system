@@ -6,6 +6,24 @@ ffcs_license_study_v1 = {
 	add_investment_pool = { value = $FALLBACK$ multiply = 0.5 }
 }
 
+# Measure only landmark awards. A gain too small to cross a band stays unconfirmed.
+ffcs_grant_study_v2 = {
+	if = {
+		limit = { has_local_variable = ffcs_check_study }
+		ffcs_study_band_v2 = { TECH = $TECH$ }
+		set_local_variable = { name = ffcs_band_before value = local_var:ffcs_band }
+	}
+	add_technology_progress = { technology = $TECH$ progress = $POINTS$ }
+	if = {
+		limit = { has_local_variable = ffcs_check_study }
+		ffcs_study_band_v2 = { TECH = $TECH$ }
+		if = {
+			limit = { OR = { has_technology_researched = $TECH$ local_var:ffcs_band > local_var:ffcs_band_before } }
+			set_local_variable = { name = ffcs_delivery value = 1 }
+		}
+	}
+}
+
 # Use literal progress amounts for the vanilla effect. An archive is worth two studies.
 ffcs_study_v1 = {
 	if = {
@@ -33,7 +51,12 @@ ffcs_recruit_v1 = {
 				check_range_bounds = no
 				order_by = state_population
 				limit = { owner = scope:ffcs_recipient }
+				set_local_variable = { name = ffcs_people_before value = state_population }
 				ffcs_create_crew_v1 = { JOB = $JOB$ SIZE = $SIZE$ FALLBACK = $FALLBACK$ }
+				if = {
+					limit = { state_population > local_var:ffcs_people_before }
+					set_local_variable = { name = ffcs_delivery value = 1 }
+				}
 			}
 		}
 	}
@@ -54,7 +77,16 @@ ffcs_local_bonus_v1 = {
 				check_range_bounds = no
 				order_by = state_population
 				limit = { owner = scope:ffcs_recipient }
+				set_local_variable = { name = ffcs_existing_bonus value = 0 }
+				if = {
+					limit = { has_modifier = $BONUS$ }
+					set_local_variable = { name = ffcs_existing_bonus value = 1 }
+				}
 				add_modifier = { name = $BONUS$ months = 12 }
+				if = {
+					limit = { local_var:ffcs_existing_bonus = 0 has_modifier = $BONUS$ }
+					set_local_variable = { name = ffcs_delivery value = 1 }
+				}
 			}
 		}
 	}

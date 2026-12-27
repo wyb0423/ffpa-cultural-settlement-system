@@ -1849,7 +1849,10 @@ def validate_landmark_records(root, scenes, errors):
         if (not find_token_sequence(body, ["texture", "=", f'"{scenes[n].texture}"'])
                 or not find_token_sequence(body, script_tokens(
                     "option = { name = ffcs_acknowledge_record default_option = yes }"))
-                or body.count("option") != 1 or "immediate" in body or "after" in body):
+                or body.count("option") != 1 or "after" in body
+                or body.count("immediate") != 1 or not find_token_sequence(body, script_tokens(
+                    f"immediate = {{ set_variable = ffcs_read_{n}_v2 "
+                    f"remove_variable = ffcs_brief_due_{n}_v2 remove_variable = ffcs_brief_retry_{n}_v2 }}"))):
             errors.append(f"incorrect picture or unsafe reader event {name}")
         for suffix in "tab":
             if custom.count(f"localization_key = ffcs_discovery.{n}.{suffix} ") != 1:
@@ -1946,13 +1949,14 @@ def validate_discovery_environment(root, core, errors):
 
     queries = {f"ffpa_env_has_{tier}" for tiers in TIERS.values() for tier, _ in tiers}
     effects = {f"ffpa_env_prepare_{track}" for track in TIERS}
+    balances = {f"ffpa_env_{track}_region_{field}" for track in TIERS for field in ("done", "goal")}
     uses = {name for path in (root / "common").glob("*/ffcs_discovery*.txt")
             for name in re.findall(r"\bffpa_env_\w+", strip_script_comments(path.read_text()))}
-    if uses != queries | effects:
-        errors.append(f"unexpected or missing discovery environment references: {sorted(uses ^ (queries | effects))}")
+    if uses != queries | effects | balances:
+        errors.append(f"unexpected or missing discovery environment references: {sorted(uses ^ (queries | effects | balances))}")
 
     providers = {}
-    for folder, required in (("scripted_triggers", queries), ("scripted_effects", effects)):
+    for folder, required in (("scripted_triggers", queries), ("scripted_effects", effects), ("script_values", balances)):
         for path in (core / "common" / folder).glob("ffpa_env*.txt"):
             for key in top_level_keys(path):
                 if key in required:
@@ -1974,6 +1978,10 @@ def validate_discovery_environment(root, core, errors):
             errors.append(str(exc))
         snapshots = root / "common/script_values/ffcs_discovery_values.txt"
         bindings = [(snapshots, f"ffcs_{track}_tier_v1")]
+        for field in ("done", "goal"):
+            key = f"ffpa_env_{track}_region_{field}"
+            if key in providers:
+                bindings.append((providers[key], key))
         if prepare in providers:
             bindings.append((providers[prepare], prepare))
         for path, key in bindings:

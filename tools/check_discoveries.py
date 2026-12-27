@@ -12,7 +12,7 @@ from discovery_environment import TIERS
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--core-balance-root", type=Path, default=ROOT.parent / "2050-firefall-core-balance")
-args = parser.parse_args()
+args = parser.parse_args() if __name__ == "__main__" else parser.parse_args([])
 sys.path.insert(0, str(args.core_balance_root.resolve() / "scripts"))
 
 import environment_replay as env
@@ -23,6 +23,8 @@ for folder, definitions in (("scripted_effects", env.EFFECTS), ("scripted_trigge
     for path in (ROOT / "common" / folder).glob("ffcs_discovery*.txt"):
         definitions.update(mapping(parse(path)))
 EVENTS = mapping(parse(ROOT / "events/ffcs_discoveries.txt"))
+BRIEFINGS = mapping(parse(ROOT / "events/ffcs_landmark_reports.txt"))
+env.TRIGGERS.update(mapping(parse(ROOT / "common/scripted_triggers/ffcs_settlement_triggers.txt")))
 PROJECT = mapping(parse(ROOT / "common/scripted_effects/ffcs_settlement_effects.txt"))
 ART = {key for p in (ROOT / "common/static_modifiers").glob("ffcs*.txt") for key in mapping(parse(p))}
 # First ID of each pair of ordinary discoveries. Independent listing, including each single-tier family.
@@ -41,7 +43,8 @@ COOLDOWN = "ffcs_discovery_cooldown_v1"
 def sponsor(**extra):
     return env.country(is_country_alive=True, gold_reserves=100000, gdp=10000000, country_innovation=100, total_population=3000000,
                        bureaucracy=200, authority=200, has_researchable_technology=True, technology_being_researched="colonization",
-                       modifiers=[], money=0, capital=0, points=0, **extra)
+                       modifiers=[], money=0, capital=0, points=0, scaled_debt=0,
+                       research_progress={}, research_cost=20000, **extra)
 
 
 def options(event):
@@ -68,6 +71,8 @@ class Game(env.Replay):
         self.project_rolls = {}
         self.block = False
         self.blocked = []
+        self.block_briefings = False
+        self.briefing_attempts = []
         self.local.update(ffcs_project=1, ffcs_source=1)
         for tier in tiers:
             self.run(self.site, ["ffpa_env_begin_stage", "=", ["TIER", "=", tier]])
@@ -91,6 +96,10 @@ class Game(env.Replay):
                 return self.value(target, rest) if rest else target
             if expr == "owner.total_population":
                 return s["owner"]["total_population"]
+            if expr == "investment_pool":
+                return s["capital"]
+            if expr == "var:ffcs_settlement_anchor_v4.state.owner":
+                return s["ffcs_settlement_anchor_v4"]["state"]["owner"]
         try:
             return super().value(s, expr)
         except ArithmeticError as exc:
@@ -107,6 +116,10 @@ class Game(env.Replay):
             return s["key"] == rhs
         if key.startswith(("scope:", "var:")) and isinstance(rhs, list):
             return self.check(self.value(s, key), rhs)
+        if key == "is_homeland_of_country_cultures":
+            return s["homeland"] is self.value(s, rhs)
+        if key == "is_diplomatic_play_enemy_of":
+            return s.get("enemy") is self.value(s, rhs)
         if isinstance(rhs, str) and (rhs.startswith("scope:") or (key.startswith("var:") and rhs == "owner")):
             left, right = self.value(s, key), self.value(s, rhs)
             if isinstance(right, dict):
@@ -115,6 +128,17 @@ class Game(env.Replay):
             return True
         if key == "is_researching_technology":
             return s.get("technology_being_researched") == rhs
+        if key == "has_technology_progress":
+            (tech, _, name), (progress, operator, threshold) = entries(rhs)
+            assert (tech, progress) == ("technology", "progress")
+            fraction = Decimal(s["research_progress"].get(name, 0)) / s["research_cost"]
+            return env.OPS[operator](fraction, Decimal(threshold))
+        if key == "has_technology_researched":
+            return rhs in s.get("technologies", set())
+        if key == "has_law_or_variant":
+            return rhs == s["law"]
+        if key == "has_local_variable":
+            return rhs in self.local
         if key == "scope:ffcs_crew_culture":
             return self.scopes[key] == rhs
         if key == "has_variable_list":
@@ -134,6 +158,8 @@ class Game(env.Replay):
                 self.scopes.pop("scope:" + v, None)
             elif key == "remove_variable":
                 s.pop(v, None)
+            elif key == "remove_local_variable":
+                self.local.pop(v, None)
             elif key == "save_scope_value_as":
                 row = mapping(v)
                 self.scopes["scope:" + row["name"]] = self.value(s, row["value"])
@@ -152,19 +178,27 @@ class Game(env.Replay):
                     self.run(s, v)
             elif key == "trigger_event":
                 event = mapping(v)["id"]
-                if event.startswith("ffcs_landmark_report."):
-                    s["notices"].append(event)
-                    continue
-                data = mapping(EVENTS[event])
-                assert self.check(s, data["trigger"]), event
-                saved = self.scopes
-                self.scopes = saved.copy()
-                if self.block:
-                    self.blocked.append((s, event, self.scopes))
-                else:
-                    self.run(s, data.get("immediate", []))
-                    self.offers.append((s, event, self.scopes))
-                self.scopes = saved
+                briefing = event in BRIEFINGS
+                data = mapping((BRIEFINGS if briefing else EVENTS)[event])
+                saved = self.scopes, self.local
+                self.scopes = {k: v for k, v in self.scopes.items() if k in (
+                    "scope:ffcs_recipient", "scope:ffcs_discovery_region", "scope:ffcs_ticket")}
+                self.local = {}
+                try:
+                    if briefing:
+                        self.briefing_attempts.append(event)
+                    assert self.check(s, data["trigger"]), event
+                    blocked = self.block_briefings if briefing else self.block
+                    if blocked:
+                        self.blocked.append((s, event, self.scopes))
+                    else:
+                        self.run(s, data.get("immediate", []))
+                        if briefing:
+                            s["notices"].append(event)
+                        else:
+                            self.offers.append((s, event, self.scopes))
+                finally:
+                    self.scopes, self.local = saved
             elif key == "post_notification" and v == "ffcs_landmark_result":
                 s["notices"].append(v)
             elif key == "random":
@@ -199,13 +233,26 @@ class Game(env.Replay):
             elif key == "create_pop":
                 row = mapping(v)
                 assert row["culture"] == "han" and row["pop_type"] in ("machinists", "engineers", "laborers")
-                s["people"] += self.value(s, row["size"])
+                size = self.value(s, row["size"])
+                s["people"] += size
+                s["state_population"] += size
             elif key == "add_technology_progress":
                 row = mapping(v)
-                assert s["technology_being_researched"] == row["technology"]
+                tech = row["technology"]
+                assert s["technology_being_researched"] == tech
+                # Keep the pacing counter separate from the current technology.
                 s["points"] += int(row["progress"])
+                progress = s["research_progress"]
+                progress[tech] = progress.get(tech, 0) + int(row["progress"])
+                if progress[tech] >= s["research_cost"]:
+                    s.setdefault("technologies", set()).add(tech)
+                    progress.pop(tech)
+                    s.pop("technology_being_researched")
             elif key in ("add_treasury", "add_investment_pool"):
-                s["money" if key == "add_treasury" else "capital"] += self.value(s, v)
+                amount = self.value(s, v)
+                s["money" if key == "add_treasury" else "capital"] += amount
+                if key == "add_treasury":
+                    s["gold_reserves"] += amount
             elif key == "hidden_effect":
                 self.run(s, v)
             elif key not in ("trigger", "chance", "name", "variable", "order_by", "position", "check_range_bounds", "default_option", "ai_chance", "custom_tooltip"):
@@ -246,6 +293,7 @@ class Game(env.Replay):
         raise AssertionError(self.site["key"])
 
     def landmark(self, actor=None):
+        self.local.update(ffcs_project=1, ffcs_source=1)
         self.scopes["scope:ffcs_settlement_sponsor"] = actor or self.owner
         self.run(self.site, ["ffcs_try_landmark_v1", "=", "yes"])
 
@@ -260,9 +308,19 @@ class Game(env.Replay):
 
     def choose(self, choice=0):
         self.owner, event, self.scopes = self.offers.pop(0)
+        self.local = {}
         self.run(self.owner, options(event)[choice])
         self.run(self.owner, mapping(EVENTS[event]).get("after", []))
         self.scopes = {"scope:ffcs_settlement_sponsor": self.owner}
+
+    def runner(self, original_owner, order):
+        rival = sponsor(law="law_type:law_colonial_resettlement", technologies={"colonization"})
+        state = self.hold(rival)
+        state.update(homeland=rival, ffcs_settlement_sponsor_v1=rival, ffcs_settlement_progress_v1=55,
+                     ffcs_settlement_phase_v1=2, ffcs_arrival_v2=order, ffcs_project_number_v2=order + 10,
+                     ffcs_settlement_route_v2=1, ffcs_settlement_original_owner_v1=original_owner,
+                     ffcs_settlement_provinces_v2=[1], ffcs_settlement_anchor_v4={"state": state})
+        return state
 
 
 def hooks():
@@ -532,6 +590,11 @@ def rewards():
             assert sum(d == 0 for _, _, d in mods) == int(n >= 100)
             assert g.owner["money"] + g.owner["capital"] > 0 or g.owner["points"] or g.local_state["people"] or any(d for _, _, d in mods)
             assert (COOLDOWN in g.owner) == (n < 100)
+            if n >= 100:
+                assert g.site["ffcs_lm_phase_v2"] == 4, (event, i, "unverified payment")
+            else:
+                assert f"ffcs_interrupted_{n}_v2" not in g.owner
+                assert f"ffcs_seen_discovery_{n}_v1" in g.owner
             assert g.site["ffpa_env_" + tier + "_v1"] == (24 if n >= 100 else 12 if n >= 21 else 0)
     for size, cash, people, innovation, points in (
             (100000, 8000, 1000, 50, 1100), (5000000, 15000, 6000, 100, 2200),
@@ -754,10 +817,8 @@ def landmark_faults():
     g.landmark()
     original = g.owner
     original["is_country_alive"] = False
-    rivals = [sponsor(), sponsor()]
-    for i, other in enumerate(rivals):
-        g.hold(other).update(ffcs_settlement_sponsor_v1=other, ffcs_settlement_progress_v1=50,
-                             ffcs_arrival_v2=6-i, ffcs_project_number_v2=12+i)
+    target = g.local_state["owner"] = sponsor(is_country_type="decentralized")
+    rivals = [g.runner(target, order)["owner"] for order in (6, 5)]
     g.audit()
     assert g.site["ffcs_lm_winner_v2"] is original
     g.month = 1

@@ -190,14 +190,19 @@ def briefing(number, picture, scenes):
     return ["", key + " = {", "type = country_event", "placement = ROOT",
             f"title = ffcs_discovery.{number}.t", f"desc = {key}.d", "flavor = ffcs_record_status",
             f"event_image = {{ {media_for(number, picture, scenes)} }}", f'icon = "{ICON}"',
-            "duration = 3", "trigger = { exists = scope:ffcs_discovery_region }",
+            "duration = 3", "trigger = {", "exists = scope:ffcs_discovery_region",
+            f"scope:ffcs_discovery_region = {{ var:ffcs_lm_id_v2 = {number} }}",
+            f"NOT = {{ has_variable = ffcs_read_{number}_v2 }}", "}",
+            "immediate = {", f"set_variable = ffcs_read_{number}_v2",
+            f"remove_variable = ffcs_brief_due_{number}_v2",
+            f"remove_variable = ffcs_brief_retry_{number}_v2", "}",
             "option = { name = ffcs_acknowledge_record default_option = yes }", "}"]
 
 
 def candidates():
     tests = {}
     for number in [*COMMON, *ENVIRONMENT]:
-        test = f"NOT = {{ has_variable = ffcs_seen_discovery_{number}_v1 }}"
+        test = f"ffcs_report_available_v2 = {{ ID = {number} }}"
         if number in ENVIRONMENT:
             family = ENVIRONMENT[number][0]
             test = f"AND = {{ {test} scope:ffcs_discovery_region = {{ ffcs_site_has_{family}_v1 = yes }} }}"
@@ -242,7 +247,8 @@ def dispatch():
         a = row[2 if n in ENVIRONMENT else 1]
         match = f"ffcs_site_has_{row[0]}_v1" if n in ENVIRONMENT else "always"
         lines += ["if = {" if n == 1 else "else_if = {", f"limit = {{ var:ffcs_report_id_v2 = {n} }}",
-                  "if = {", "limit = { var:ffcs_report_phase_v2 = 2 }", *payment(n, 0, a), "}",
+                  f"if = {{ limit = {{ var:ffcs_report_phase_v2 = 3 }} set_variable = ffcs_interrupted_{n}_v2 }}",
+                  "else_if = {", "limit = { var:ffcs_report_phase_v2 = 2 }", *payment(n, 0, a), "}",
                   f"else = {{ ffcs_retry_report_v2 = {{ ID = {n} MATCH = {match} }} }}", "}"]
     lines += ["}"]
     for name, rewards in REWARDS.items():
@@ -252,9 +258,25 @@ def dispatch():
         rewards = REWARDS[name]
         split = 0 if name == "institute" else 1
         for part, effects in (("national", rewards[:split]), ("local", rewards[split:])):
-            lines += ["", f"ffcs_{part}_{name}_v2 = {{", *(effects or [
-                f"scope:ffcs_discovery_region = {{ set_variable = {{ name = ffcs_lm_{part}_v2 value = 4 }} }}"
-            ]), "}"]
+            lines += ["", f"ffcs_{part}_{name}_v2 = {{"]
+            if not effects:
+                lines += [f"scope:ffcs_discovery_region = {{ set_variable = {{ name = ffcs_lm_{part}_v2 value = 4 }} }}"]
+            elif part == "local":
+                # Recovery cannot turn a cash conversion back into people or a local bonus.
+                crew_reward = name == "institute"
+                fallback = "ffcs_major_salvage_v1" if crew_reward else "ffcs_salvage_v1"
+                lines += ["if = {", "limit = { scope:ffcs_discovery_region = { has_variable = ffcs_lm_entitled_v2 } }",
+                          *effects, "}", "else = {", "set_local_variable = { name = ffcs_converted value = 1 }",
+                          f"add_treasury = {fallback}", "}",
+                          f"ffcs_lm_confirm_local_v2 = {{ CREW = {'yes' if crew_reward else 'no'} }}"]
+            elif name in ("archive", "seed"):
+                lines += ["set_local_variable = ffcs_check_study", *effects,
+                          "remove_local_variable = ffcs_check_study", "ffcs_lm_confirm_study_v2 = yes"]
+            else:
+                check = "investment_pool > local_var:ffcs_pool_before" if name == "capital" else "ffcs_lm_cash_received_v2 = yes"
+                lines += [*effects, "if = {", f"limit = {{ {check} }}",
+                          "scope:ffcs_discovery_region = { set_variable = { name = ffcs_lm_national_v2 value = 2 } }", "}"]
+            lines += ["}"]
     return lines
 
 

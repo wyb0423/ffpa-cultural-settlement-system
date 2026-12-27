@@ -43,6 +43,11 @@ ffcs_site_has_war_scarred_v1 = { ffpa_env_has_war_scarred = yes }
 ffcs_site_has_minefield_uxo_v1 = { ffpa_env_has_minefield_uxo = yes }
 ffcs_site_has_saline_desert_v1 = { ffpa_env_has_saline_desert = yes }
 
+ffcs_report_available_v2 = {
+	NOT = { has_variable = ffcs_seen_discovery_$ID$_v1 }
+	NOT = { has_variable = ffcs_interrupted_$ID$_v2 }
+}
+
 ffcs_valid_report_v2 = {
 	exists = scope:ffcs_discovery_region
 	exists = scope:ffcs_recipient
@@ -57,6 +62,7 @@ ffcs_valid_report_v2 = {
 }
 
 ffcs_valid_landmark_v2 = {
+	is_country_alive = yes
 	exists = scope:ffcs_discovery_region
 	exists = scope:ffcs_ticket
 	exists = scope:ffcs_recipient
@@ -74,4 +80,12 @@ ffcs_valid_landmark_v2 = {
 ffcs_lm_alive_v2 = {
 	exists = var:ffcs_lm_winner_v2
 	var:ffcs_lm_winner_v2 = { is_country_alive = yes }
+}
+
+# A grant can pay down outstanding debt instead of adding to the reserve.
+ffcs_lm_cash_received_v2 = {
+	OR = {
+		gold_reserves > local_var:ffcs_gold_before
+		scaled_debt < local_var:ffcs_debt_before
+	}
 }

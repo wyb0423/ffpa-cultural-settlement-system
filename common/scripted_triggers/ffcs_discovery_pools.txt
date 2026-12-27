@@ -2,41 +2,41 @@
 
 ffcs_has_hazard_story_v2 = {
 	OR = {
-		AND = { NOT = { has_variable = ffcs_seen_discovery_21_v1 } scope:ffcs_discovery_region = { ffcs_site_has_fallout_v1 = yes } }
-		AND = { NOT = { has_variable = ffcs_seen_discovery_22_v1 } scope:ffcs_discovery_region = { ffcs_site_has_fallout_v1 = yes } }
-		AND = { NOT = { has_variable = ffcs_seen_discovery_23_v1 } scope:ffcs_discovery_region = { ffcs_site_has_leak_v1 = yes } }
-		AND = { NOT = { has_variable = ffcs_seen_discovery_24_v1 } scope:ffcs_discovery_region = { ffcs_site_has_leak_v1 = yes } }
-		AND = { NOT = { has_variable = ffcs_seen_discovery_25_v1 } scope:ffcs_discovery_region = { ffcs_site_has_chemicals_v1 = yes } }
-		AND = { NOT = { has_variable = ffcs_seen_discovery_26_v1 } scope:ffcs_discovery_region = { ffcs_site_has_chemicals_v1 = yes } }
-		AND = { NOT = { has_variable = ffcs_seen_discovery_27_v1 } scope:ffcs_discovery_region = { ffcs_site_has_water_damage_v1 = yes } }
-		AND = { NOT = { has_variable = ffcs_seen_discovery_28_v1 } scope:ffcs_discovery_region = { ffcs_site_has_water_damage_v1 = yes } }
-		AND = { NOT = { has_variable = ffcs_seen_discovery_29_v1 } scope:ffcs_discovery_region = { ffcs_site_has_war_ruins_v1 = yes } }
-		AND = { NOT = { has_variable = ffcs_seen_discovery_30_v1 } scope:ffcs_discovery_region = { ffcs_site_has_war_ruins_v1 = yes } }
-		AND = { NOT = { has_variable = ffcs_seen_discovery_31_v1 } scope:ffcs_discovery_region = { ffcs_site_has_war_scarred_v1 = yes } }
-		AND = { NOT = { has_variable = ffcs_seen_discovery_32_v1 } scope:ffcs_discovery_region = { ffcs_site_has_war_scarred_v1 = yes } }
-		AND = { NOT = { has_variable = ffcs_seen_discovery_33_v1 } scope:ffcs_discovery_region = { ffcs_site_has_minefield_uxo_v1 = yes } }
-		AND = { NOT = { has_variable = ffcs_seen_discovery_34_v1 } scope:ffcs_discovery_region = { ffcs_site_has_minefield_uxo_v1 = yes } }
-		AND = { NOT = { has_variable = ffcs_seen_discovery_35_v1 } scope:ffcs_discovery_region = { ffcs_site_has_saline_desert_v1 = yes } }
-		AND = { NOT = { has_variable = ffcs_seen_discovery_36_v1 } scope:ffcs_discovery_region = { ffcs_site_has_saline_desert_v1 = yes } }
+		AND = { ffcs_report_available_v2 = { ID = 21 } scope:ffcs_discovery_region = { ffcs_site_has_fallout_v1 = yes } }
+		AND = { ffcs_report_available_v2 = { ID = 22 } scope:ffcs_discovery_region = { ffcs_site_has_fallout_v1 = yes } }
+		AND = { ffcs_report_available_v2 = { ID = 23 } scope:ffcs_discovery_region = { ffcs_site_has_leak_v1 = yes } }
+		AND = { ffcs_report_available_v2 = { ID = 24 } scope:ffcs_discovery_region = { ffcs_site_has_leak_v1 = yes } }
+		AND = { ffcs_report_available_v2 = { ID = 25 } scope:ffcs_discovery_region = { ffcs_site_has_chemicals_v1 = yes } }
+		AND = { ffcs_report_available_v2 = { ID = 26 } scope:ffcs_discovery_region = { ffcs_site_has_chemicals_v1 = yes } }
+		AND = { ffcs_report_available_v2 = { ID = 27 } scope:ffcs_discovery_region = { ffcs_site_has_water_damage_v1 = yes } }
+		AND = { ffcs_report_available_v2 = { ID = 28 } scope:ffcs_discovery_region = { ffcs_site_has_water_damage_v1 = yes } }
+		AND = { ffcs_report_available_v2 = { ID = 29 } scope:ffcs_discovery_region = { ffcs_site_has_war_ruins_v1 = yes } }
+		AND = { ffcs_report_available_v2 = { ID = 30 } scope:ffcs_discovery_region = { ffcs_site_has_war_ruins_v1 = yes } }
+		AND = { ffcs_report_available_v2 = { ID = 31 } scope:ffcs_discovery_region = { ffcs_site_has_war_scarred_v1 = yes } }
+		AND = { ffcs_report_available_v2 = { ID = 32 } scope:ffcs_discovery_region = { ffcs_site_has_war_scarred_v1 = yes } }
+		AND = { ffcs_report_available_v2 = { ID = 33 } scope:ffcs_discovery_region = { ffcs_site_has_minefield_uxo_v1 = yes } }
+		AND = { ffcs_report_available_v2 = { ID = 34 } scope:ffcs_discovery_region = { ffcs_site_has_minefield_uxo_v1 = yes } }
+		AND = { ffcs_report_available_v2 = { ID = 35 } scope:ffcs_discovery_region = { ffcs_site_has_saline_desert_v1 = yes } }
+		AND = { ffcs_report_available_v2 = { ID = 36 } scope:ffcs_discovery_region = { ffcs_site_has_saline_desert_v1 = yes } }
 	}
 }
 
 ffcs_has_story_v2 = {
 	OR = {
 		ffcs_has_hazard_story_v2 = yes
-		NOT = { has_variable = ffcs_seen_discovery_1_v1 }
-		NOT = { has_variable = ffcs_seen_discovery_2_v1 }
-		NOT = { has_variable = ffcs_seen_discovery_3_v1 }
-		NOT = { has_variable = ffcs_seen_discovery_4_v1 }
-		NOT = { has_variable = ffcs_seen_discovery_5_v1 }
-		NOT = { has_variable = ffcs_seen_discovery_6_v1 }
-		NOT = { has_variable = ffcs_seen_discovery_7_v1 }
-		NOT = { has_variable = ffcs_seen_discovery_8_v1 }
-		NOT = { has_variable = ffcs_seen_discovery_9_v1 }
-		NOT = { has_variable = ffcs_seen_discovery_10_v1 }
-		NOT = { has_variable = ffcs_seen_discovery_11_v1 }
-		NOT = { has_variable = ffcs_seen_discovery_12_v1 }
-		NOT = { has_variable = ffcs_seen_discovery_13_v1 }
-		NOT = { has_variable = ffcs_seen_discovery_14_v1 }
+		ffcs_report_available_v2 = { ID = 1 }
+		ffcs_report_available_v2 = { ID = 2 }
+		ffcs_report_available_v2 = { ID = 3 }
+		ffcs_report_available_v2 = { ID = 4 }
+		ffcs_report_available_v2 = { ID = 5 }
+		ffcs_report_available_v2 = { ID = 6 }
+		ffcs_report_available_v2 = { ID = 7 }
+		ffcs_report_available_v2 = { ID = 8 }
+		ffcs_report_available_v2 = { ID = 9 }
+		ffcs_report_available_v2 = { ID = 10 }
+		ffcs_report_available_v2 = { ID = 11 }
+		ffcs_report_available_v2 = { ID = 12 }
+		ffcs_report_available_v2 = { ID = 13 }
+		ffcs_report_available_v2 = { ID = 14 }
 	}
 }

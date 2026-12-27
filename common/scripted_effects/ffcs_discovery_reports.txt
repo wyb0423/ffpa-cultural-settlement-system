@@ -53,7 +53,7 @@ ffcs_retry_report_v2 = {
 			NOT = { has_variable = ffcs_report_retry_v2 }
 			ffcs_holds_discovery_site_v1 = yes
 			scope:ffcs_discovery_region = { $MATCH$ = yes }
-			NOT = { has_variable = ffcs_seen_discovery_$ID$_v1 }
+			ffcs_report_available_v2 = { ID = $ID$ }
 		}
 		set_variable = ffcs_report_retry_v2
 		ffcs_count_v2 = { KEY = retried }
@@ -86,9 +86,11 @@ ffcs_choose_report_v2 = {
 	if = {
 		limit = { ffcs_valid_report_v2 = { ID = $ID$ PHASE = 2 } }
 		set_variable = { name = ffcs_report_phase_v2 value = 3 }
+		set_variable = ffcs_interrupted_$ID$_v2
 		ffcs_pay_$REWARD$_v2 = yes
 		ffcs_bonus_$TRACK$_v2 = yes
 		set_variable = ffcs_seen_discovery_$ID$_v1
+		remove_variable = ffcs_interrupted_$ID$_v2
 		set_variable = { name = ffcs_count_misses_v2 value = 0 }
 		set_variable = { name = ffcs_discovery_cooldown_v1 months = 18 }
 		ffcs_count_v2 = { KEY = answered }
@@ -109,7 +111,8 @@ ffcs_tick_reports_v2 = {
 			save_scope_value_as = { name = ffcs_ticket value = var:ffcs_count_sent_v2 }
 			if = {
 				limit = { var:ffcs_report_phase_v2 = 3 }
-				# Payment began but did not close. Never replay an uncertain economic effect.
+				# Quarantine this ID before releasing the country's exclusive pending lock.
+				ffcs_recover_report_v2 = yes
 				ffcs_count_v2 = { KEY = interrupted }
 				set_variable = { name = ffcs_discovery_cooldown_v1 months = 18 }
 				ffcs_release_report_v2 = yes
