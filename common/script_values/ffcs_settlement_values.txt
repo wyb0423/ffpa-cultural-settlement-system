@@ -7,6 +7,46 @@ ffcs_next_province_threshold_v3 = {
 	max = 100
 }
 
+# The optional Hobart Accord records starting regions on the sponsor. The
+# current carrier can change or belong to another country after a partition.
+ffcs_hobart_growth_factor = {
+	value = 1
+	if = {
+		limit = {
+			has_global_variable = ffpa_cp_integrity
+			OR = {
+				global_var:ffpa_cp_phase ?= 1
+				global_var:ffpa_cp_phase ?= 2
+			}
+			var:ffcs_settlement_sponsor_v1 ?= {
+				has_variable = ffpa_cp_membership
+				NOT = { has_variable = ffpa_cp_exited_forever }
+				has_variable_list = ffpa_cp_starting_state_regions
+				NOT = {
+					is_target_in_variable_list = {
+						name = ffpa_cp_starting_state_regions
+						target = prev.state_region
+					}
+				}
+			}
+		}
+		if = {
+			limit = { global_var:ffpa_cp_integrity < 35 }
+			value = 0.65
+		}
+		else_if = {
+			limit = {
+				OR = {
+					global_var:ffpa_cp_phase = 2
+					global_var:ffpa_cp_integrity < 65
+				}
+			}
+			value = 0.40
+		}
+		else = { value = 0.15 }
+	}
+}
+
 # Root = state carrying a settlement project
 ffcs_monthly_settlement_progress_value = {
 	save_temporary_scope_as = ffcs_value_state
@@ -128,6 +168,7 @@ ffcs_monthly_settlement_progress_value = {
 		multiply = 3
 	}
 	divide = 3
+	multiply = ffcs_hobart_growth_factor
 }
 
 # Root = state carrying a settlement project

@@ -8,6 +8,10 @@ While projects are active, the **Homeland Settlements** Journal Entry lists ever
 
 Both laws receive a hard negative colonial-growth-generation sentinel. Victoria 3 rejects the native **Establish Colony** command when a country produces no colonial growth, before it creates the seed province. Company colonization charters are also unavailable under either law, and native AI colonization-region scoring remains disabled. Core Balance assigns the opening laws to 229 recognized countries. FFCS controls the availability of Colonial Exploitation during play.
 
+### Hobart Accord
+
+With the Setting Adapter enabled, the sponsor's opening state regions keep their normal speed. Elsewhere, members gain 15% of the usual monthly progress at integrity 65 or higher, 40% at 35–64 and 65% below 35. Revision talks raise the minimum speed to 40%. This factor applies after the game speed rule and project split, including in the journal. The first foothold and immediate completion of a single-province target are unchanged. Withdrawal, dissolution or any summit resolution restores normal progress without resetting existing projects. Without the adapter the factor is 1.
+
 ## Colonial Exploitation
 
 FFCS [hides the law](common/laws/zzzzz_ffcs_colonial_exploitation_guard.txt) and blocks enactment, AI selection and diplomatic imposition. Its ID, institution, technology, exclusions and modifiers remain available to existing scripts. The [country effect](common/scripted_effects/zzzzz_ffcs_colonial_law_effects.txt) changes four grants to Colonial Resettlement. These are options a, b and e in `colonial_administration_events.1` and the company-subject release callback. Option c always grants Colonial Resettlement.

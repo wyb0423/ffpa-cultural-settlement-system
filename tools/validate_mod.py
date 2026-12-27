@@ -1563,7 +1563,14 @@ def validate_speed(root: Path, errors: list[str]) -> None:
         "if = { limit = { has_game_rule = ffcs_settlement_speed_half } multiply = 0.5 } "
         "else_if = { limit = { has_game_rule = ffcs_settlement_speed_double } multiply = 2 } "
         "else_if = { limit = { has_game_rule = ffcs_settlement_speed_triple } multiply = 3 } "
-        "divide = 3 }",
+        "divide = 3 multiply = ffcs_hobart_growth_factor }",
+        "ffcs_hobart_growth_factor = { value = 1 if = { limit = { has_global_variable = ffpa_cp_integrity",
+        "var:ffcs_settlement_sponsor_v1 ?= { has_variable = ffpa_cp_membership "
+        "NOT = { has_variable = ffpa_cp_exited_forever } has_variable_list = ffpa_cp_starting_state_regions "
+        "NOT = { is_target_in_variable_list = { name = ffpa_cp_starting_state_regions target = prev.state_region } } }",
+        "if = { limit = { global_var:ffpa_cp_integrity < 35 } value = 0.65 } "
+        "else_if = { limit = { OR = { global_var:ffpa_cp_phase = 2 global_var:ffpa_cp_integrity < 65 } } "
+        "value = 0.40 } else = { value = 0.15 }",
         "ffcs_settlement_progress_fraction = {",
         "ffcs_settlement_phase_value = {",
         "ffcs_settlement_route_value = {",
