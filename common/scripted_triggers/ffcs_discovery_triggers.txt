@@ -21,7 +21,7 @@ ffcs_can_requisition_v1 = {
 	authority >= 120
 }
 
-# State region. All eight Core Balance predicates include rule and initialization guards.
+# State region. Ordinary stories match only the original eight tiers. Landmarks use the full snapshots.
 ffcs_site_has_fallout_v1 = {
 	OR = { ffpa_env_has_nuclear_ruins = yes ffpa_env_has_nuclear_fallout = yes }
 }

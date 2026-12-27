@@ -1,7 +1,7 @@
 {
   "name": "FFPA — Cultural Settlement System",
   "id": "com.wyb.ffpa-cultural-settlement-system",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "supported_game_version": "1.15.*",
   "short_description": "A culture-locked Colonial Resettlement replacement with contiguous province growth and port-first overseas settlements.",
   "tags": [
@@ -36,7 +36,7 @@
       "id": "com.wyb.2050-firefall-core-balance",
       "display_name": "2050 Firefall — Core Balance Adapter",
       "resource_type": "mod",
-      "version": "1.*"
+      "version": "1.2.*"
     }
   ],
   "game_custom_data": {

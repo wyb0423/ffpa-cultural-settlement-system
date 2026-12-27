@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 import sys
 
+from discovery_environment import TIERS
+
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--core-balance-root", type=Path, default=ROOT.parent / "2050-firefall-core-balance")
@@ -23,11 +25,13 @@ for folder, definitions in (("scripted_effects", env.EFFECTS), ("scripted_trigge
 EVENTS = mapping(parse(ROOT / "events/ffcs_discoveries.txt"))
 PROJECT = mapping(parse(ROOT / "common/scripted_effects/ffcs_settlement_effects.txt"))
 ART = {key for p in (ROOT / "common/static_modifiers").glob("ffcs*.txt") for key in mapping(parse(p))}
-TIERS = {
-    "nuclear_ruins": (21, 96), "nuclear_fallout": (21, 66), "nuclear_meltdown": (23, 108),
-    "petrochem_toxic_severe": (25, 84), "petrochem_toxic": (25, 60),
-    "hydro_collapse": (27, 84), "irrigation_decay": (27, 60), "farmland_degradation": (27, 36),
+# First ID of each pair of ordinary discoveries. New landmark tiers have no stories yet.
+ORDINARY = {
+    "nuclear_ruins": 21, "nuclear_fallout": 21, "nuclear_meltdown": 23,
+    "petrochem_toxic_severe": 25, "petrochem_toxic": 25,
+    "hydro_collapse": 27, "irrigation_decay": 27, "farmland_degradation": 27,
 }
+WORK = {tier: threshold for tiers in TIERS.values() for tier, threshold in tiers}
 CLAIM = "ffcs_landmark_claimed_v1"
 PENDING = "ffcs_discovery_pending_v1"
 COOLDOWN = "ffcs_discovery_cooldown_v1"
@@ -154,6 +158,15 @@ class Game(env.Replay):
         self.scopes["scope:ffcs_settlement_sponsor"] = actor or self.owner
         self.run(self.site, ["ffcs_try_landmark_v1", "=", "yes"])
 
+    def balances(self):
+        return {tier: self.site[f"ffpa_env_{tier}_v1"] for tier in WORK if f"ffpa_env_{tier}_v1" in self.site}
+
+    def finish_stage(self, track, tier):
+        self.site[f"ffpa_env_{tier}_v1"] = Decimal(WORK[tier]) - Decimal("0.2")
+        self.local_state[f"b:building_ffpa_env_{track}_station"] = env.station(track)
+        self.run(self.site, [f"ffpa_env_tick_{track}", "=", "yes"])
+        assert tier not in self.balances()
+
     def choose(self, choice=0):
         self.owner, event, self.scopes = self.offers.pop(0)
         self.run(self.owner, options(event)[choice])
@@ -182,47 +195,127 @@ def hooks():
         assert game.check(game.site, gate) == ok
 
 
-def environment():
-    for tier, (number, threshold) in TIERS.items():
-        progress = "ffpa_env_" + tier + "_v1"
-        for enabled in (True, False):
-            g = Game(tier, enabled=enabled)
-            g.ordinary(number if enabled else 1)
-            expected = {n: 1 for n in range(1, 15)}
-            if enabled:
-                expected.update({number: 7, number + 1: 7})
-            assert g.weights == expected, (tier, g.weights)
-            g.choose()
-            assert g.site[progress] == (12 if enabled else 0)
-            g.landmark()
-            g.choose()
-            assert g.site[progress] == (min(Decimal(threshold) - Decimal("0.00001"), 36) if enabled else 0)
-        g = Game(tier)
-        g.site[progress] = Decimal(threshold) - Decimal("0.2")
-        g.ordinary(number + 1)
-        g.choose(1)
+def single_hazard(track, snapshot, tier, threshold):
+    number = ORDINARY.get(tier)
+    for mode in ("active", "disabled", "uninitialized"):
+        g = Game(tier, enabled=mode != "disabled")
+        if mode == "uninitialized":
+            g.world.clear()
+        active = mode == "active"
+        for direction in TIERS:
+            expected = snapshot if active and direction == track else 0
+            assert g.value(g.site, f"ffcs_{direction}_tier_v1") == expected, (tier, mode)
+        g.ordinary(number if active and number else 1)
+        weights = {n: 1 for n in range(1, 15)}
+        if active and number:
+            weights.update({number: 7, number + 1: 7})
+        assert g.weights == weights, (tier, mode, g.weights)
+        g.choose()
+        ordinary = 12 if active and number else 0
+        assert g.balances() == {tier: ordinary}
         g.landmark()
         g.choose()
-        assert g.site[progress] == Decimal(threshold) - Decimal("0.00001")
-        assert g.site["traits"] == {"state_trait_ffpa_env_" + tier}
-    g = Game("nuclear_ruins", "hydro_collapse")
+        assert g.balances() == {tier: ordinary + (24 if active else 0)}
+        assert not any(k.startswith("b:") for k in g.local_state) and not g.owner["orders"]
+
+    g = Game(tier)
+    g.site[f"ffpa_env_{tier}_v1"] = Decimal(threshold) - Decimal("0.2")
+    capped = {tier: Decimal(threshold) - Decimal("0.00001")}
+    if number:
+        story = deepcopy(g)
+        story.ordinary(number + 1)
+        story.choose(1)
+        assert story.balances() == capped
+        story.landmark()
+        story.choose()
+        assert story.balances() == capped
+        assert story.site["traits"] == {"state_trait_ffpa_env_" + tier}
     g.landmark()
-    g = deepcopy(g)
+    cleared = deepcopy(g)
+    station = f"b:building_ffpa_env_{track}_station"
+    g.local_state[station] = env.station(track, staff=0)
     g.choose()
-    assert g.site["ffpa_env_nuclear_ruins_v1"] == g.site["ffpa_env_hydro_collapse_v1"] == 12
-    g = Game("nuclear_ruins", "hydro_collapse")
+    assert g.balances() == capped
+    assert g.local_state[station] == env.station(track, staff=0)
+    assert g.site["traits"] == {"state_trait_ffpa_env_" + tier} and not g.owner["notices"]
+    g.run(g.site, [f"ffpa_env_tick_{track}", "=", "yes"])
+    # Nuclear ruins and fallout can cross the line without a station, on the next natural tick.
+    natural = {"nuclear_ruins": {"nuclear_fallout": 0}, "nuclear_fallout": {}}
+    assert g.balances() == natural.get(tier, capped), (tier, g.balances())
+    for _ in range(3):
+        if not cleared.balances():
+            break
+        cleared.finish_stage(track, next(iter(cleared.balances())))
+    cleared.choose()
+    assert not cleared.balances() and not cleared.site["traits"]
+
+
+def environment():
+    for track, tiers in TIERS.items():
+        for snapshot, (tier, threshold) in enumerate(tiers, 1):
+            single_hazard(track, snapshot, tier, threshold)
+
+    for first, second in (("nuclear_ruins", "hydro_collapse"), ("minefield_uxo", "saline_desert"),
+                          ("war_scarred", "irrigation_decay"), ("war_ruins", "hydro_collapse"),
+                          ("nuclear_ruins", "saline_desert")):
+        g = Game(first, second)
+        g.ordinary()
+        expected = {n: 1 for n in range(1, 15)}
+        for tier in (first, second):
+            if tier in ORDINARY:
+                n = ORDINARY[tier]
+                expected.update({n: 7, n + 1: 7})
+        assert g.weights == expected
+        g.choose()
+        g.landmark()
+        g = deepcopy(g)
+        g.choose()
+        assert g.balances() == {first: 12, second: 12}
+
+    for track, changing, successor, other in (
+            ("hazmat", "nuclear_ruins", "nuclear_fallout", "hydro_collapse"),
+            ("hazmat", "war_ruins", "war_scarred", "hydro_collapse"),
+            ("hydro", "saline_desert", "farmland_degradation", "minefield_uxo")):
+        g = Game(changing, other)
+        g.landmark()
+        g.finish_stage(track, changing)
+        g.choose()
+        assert g.balances() == {successor: 0, other: 12} and g.owner["points"] > 0
+
+    g = Game("war_ruins", "hydro_collapse", key="STATE_PANAMA")
     g.landmark()
-    del g.site["ffpa_env_nuclear_ruins_v1"]
-    g.site["ffpa_env_nuclear_fallout_v1"] = 0
+    g.local_state["owner"] = sponsor()
+    recovered = deepcopy(g)
+    recovered.hold(recovered.owner)
+    recovered.choose()
     g.choose()
-    assert g.site["ffpa_env_nuclear_fallout_v1"] == 0 and g.site["ffpa_env_hydro_collapse_v1"] == 12
-    assert g.owner["points"] > 0
-    g = Game("nuclear_ruins")
-    g.world.clear()
-    g.ordinary()
-    assert len(g.weights) == 14
-    g.choose()
-    assert not g.site["ffpa_env_nuclear_ruins_v1"]
+    assert recovered.balances() == {"war_ruins": 12, "hydro_collapse": 12}
+    assert g.balances() == {"war_ruins": 0, "hydro_collapse": 0}
+
+
+def opening_landmarks(claimed):
+    atlas = mapping(env.EFFECTS["ffpa_env_seed_atlas"])
+    clean = {"STATE_NORTHERN_NORWAY", "STATE_WEST_SWITZERLAND"}
+    samples = {
+        "115": ("STATE_SINAI", "nuclear_ruins", "saline_desert"),
+        "116": ("STATE_PANAMA", "war_ruins", "hydro_collapse"),
+        "120": ("STATE_LIMA", "nuclear_ruins", "saline_desert"),
+    }
+    assert clean <= set(claimed.values())
+    for event, region in claimed.items():
+        g = Game(key=region)
+        g.run(g.site, atlas.get("s:" + region, []))
+        before = g.balances()
+        assert len(before) == (0 if region in clean else 2) and not any(before.values())
+        number = event.split(".")[1]
+        if number in samples:
+            state, first, second = samples[number]
+            assert region == state and set(before) == {first, second}
+        g.landmark()
+        assert g.offers[0][1] == event
+        g = deepcopy(g)
+        g.choose()
+        assert g.balances() == {tier: 12 for tier in before}, (event, region, g.balances())
 
 
 def competition_and_pacing():
@@ -255,6 +348,7 @@ def competition_and_pacing():
     assert set(claimed) == {f"ffcs_discovery.{i}" for i in range(101, 121)}
     assert claimed["ffcs_discovery.104"] == "STATE_HOME_COUNTIES"
     assert claimed["ffcs_discovery.116"] == "STATE_PANAMA"
+    opening_landmarks(claimed)
     g = Game()
     g.roll = 20
     g.ordinary()
@@ -310,7 +404,7 @@ def rewards():
         assert mapping(choices[0])["default_option"] == "yes"
         assert all("trigger" not in mapping(option) for option in choices[:2])
         for i, option in enumerate(choices):
-            tier = next((t for t, (k, _) in TIERS.items() if k <= n <= k + 1), "nuclear_ruins")
+            tier = next((t for t, k in ORDINARY.items() if k <= n <= k + 1), "nuclear_ruins")
             g = Game(tier)
             if n < 100:
                 g.ordinary(n)
@@ -392,4 +486,6 @@ if __name__ == "__main__":
     hooks()
     environment()
     competition_and_pacing()
-    print(f"Discovery replay passed: 42 events, {rewards()} options, 8 tiers, 20 landmarks, 2 x 340 months")
+    total = rewards()
+    assert len(EVENTS) - 1 == 42 and total == 104 and len(WORK) == 12 and len(ORDINARY) == 8
+    print(f"Discovery replay passed: 42 events, {total} options, 12 tiers, 20 landmarks, 2 x 340 months")

@@ -932,8 +932,12 @@ def validate_sources(root: Path, errors: list[str]) -> None:
             errors.append("metadata id is not the stable mod id")
         if parsed.get("supported_game_version") != "1.15.*":
             errors.append("supported game version is not 1.15.*")
-        if parsed.get("version") != "0.5.0":
-            errors.append("metadata version must be 0.5.0")
+        if parsed.get("version") != "0.6.0":
+            errors.append("metadata version must be 0.6.0")
+        core = [dep.get("version") for dep in parsed.get("relationships", [])
+                if dep.get("id") == "com.wyb.2050-firefall-core-balance" and dep.get("rel_type") == "dependency"]
+        if core != ["1.2.*"]:
+            errors.append("landmark preparation requires Core Balance 1.2.*")
     except (OSError, json.JSONDecodeError) as exc:
         errors.append(f"metadata parse failed: {exc}")
 
@@ -1876,6 +1880,58 @@ def validate_discoveries(root: Path, errors: list[str]) -> int:
     return len(required)
 
 
+def validate_discovery_environment(root, core, errors):
+    from discovery_environment import TIERS
+
+    try:
+        metadata = json.loads((core / ".metadata/metadata.json").read_text(encoding="utf-8-sig"))
+        if not re.fullmatch(r"1\.2\.\d+", str(metadata.get("version", ""))):
+            errors.append("expected Core Balance 1.2.x for twelve-tier landmark preparation")
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"Core Balance metadata parse failed: {exc}")
+
+    queries = {f"ffpa_env_has_{tier}" for tiers in TIERS.values() for tier, _ in tiers}
+    effects = {f"ffpa_env_prepare_{track}" for track in TIERS}
+    uses = {name for path in (root / "common").glob("*/ffcs_discovery*.txt")
+            for name in re.findall(r"\bffpa_env_\w+", strip_script_comments(path.read_text()))}
+    if uses != queries | effects:
+        errors.append(f"unexpected or missing discovery environment references: {sorted(uses ^ (queries | effects))}")
+
+    providers = {}
+    for folder, required in (("scripted_triggers", queries), ("scripted_effects", effects)):
+        for path in (core / "common" / folder).glob("ffpa_env*.txt"):
+            for key in top_level_keys(path):
+                if key in required:
+                    if key in providers:
+                        errors.append(f"duplicate Core Balance {folder} definition: {key}")
+                    providers[key] = path
+        for key in sorted(required - providers.keys()):
+            errors.append(f"missing Core Balance {folder} definition: {key}")
+
+    for track, tiers in TIERS.items():
+        prepare = f"ffpa_env_prepare_{track}"
+        expected = Counter(f"ffpa_env_has_{tier}" for tier, _ in tiers)
+        wrappers = root / "common/scripted_effects/ffcs_discovery_effects.txt"
+        try:
+            calls = definition_tokens(wrappers, f"ffcs_prepare_{track}_v1")
+            if [t for t in calls if t.startswith("ffpa_env_prepare_")] != [prepare]:
+                errors.append(f"incorrect Core Balance preparation call for {track}")
+        except ValueError as exc:
+            errors.append(str(exc))
+        snapshots = root / "common/script_values/ffcs_discovery_values.txt"
+        bindings = [(snapshots, f"ffcs_{track}_tier_v1")]
+        if prepare in providers:
+            bindings.append((providers[prepare], prepare))
+        for path, key in bindings:
+            try:
+                actual = Counter(t for t in definition_tokens(path, key) if t.startswith("ffpa_env_has_"))
+                if actual != expected:
+                    errors.append(f"incorrect {track} hazards in {key}: {sorted(actual.elements())}")
+            except ValueError as exc:
+                errors.append(str(exc))
+    return len(uses)
+
+
 def validate_discovery_stack(stack_roots, root, errors, report):
     from generate_discovery_targets import TARGETS, render
     from generate_discoveries import PICTURES
@@ -1888,16 +1944,9 @@ def validate_discovery_stack(stack_roots, root, errors, report):
     for name in PICTURES.values():
         if not (layers[0] / f"gfx/event_pictures/{name}.bk2").is_file():
             errors.append(f"missing discovery event picture {name}")
-    env_keys = set()
-    for directory in ("scripted_effects", "scripted_triggers"):
-        for path in (layers[-1] / "common" / directory).glob("ffpa_env*.txt"):
-            env_keys.update(top_level_keys(path))
-    uses = {name for path in (root / "common").glob("*/ffcs_discovery*.txt")
-            for name in re.findall(r"\bffpa_env_\w+", strip_script_comments(path.read_text()))}
-    if uses - env_keys or len(uses) != 10:
-        errors.append(f"check the eight Core Balance hazard queries and two preparation effects: {sorted(uses - env_keys)}")
+    env_count = validate_discovery_environment(root, layers[-1], errors)
     report.append(f"discovery inputs: {expected.count('is_researching_technology')} technologies, "
-                  f"{expected.count('create_pop')} cultures, {len(uses)} environment definitions")
+                  f"{expected.count('create_pop')} cultures, {env_count} environment definitions")
 
 
 def validate_frontier(root, settlement_effects, settlement_effect_tokens, monthly_effects, errors) -> None:

@@ -19,6 +19,9 @@ ffcs_hazmat_tier_v1 = {
 	else_if = { limit = { ffpa_env_has_nuclear_fallout = yes } value = 3 }
 	else_if = { limit = { ffpa_env_has_petrochem_toxic_severe = yes } value = 4 }
 	else_if = { limit = { ffpa_env_has_petrochem_toxic = yes } value = 5 }
+	else_if = { limit = { ffpa_env_has_war_ruins = yes } value = 6 }
+	else_if = { limit = { ffpa_env_has_war_scarred = yes } value = 7 }
+	else_if = { limit = { ffpa_env_has_minefield_uxo = yes } value = 8 }
 }
 
 ffcs_hydro_tier_v1 = {
@@ -26,4 +29,5 @@ ffcs_hydro_tier_v1 = {
 	if = { limit = { ffpa_env_has_hydro_collapse = yes } value = 1 }
 	else_if = { limit = { ffpa_env_has_irrigation_decay = yes } value = 2 }
 	else_if = { limit = { ffpa_env_has_farmland_degradation = yes } value = 3 }
+	else_if = { limit = { ffpa_env_has_saline_desert = yes } value = 4 }
 }
