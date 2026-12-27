@@ -670,5 +670,5 @@ ffcs_create_crew_v1 = {
 	else_if = { limit = { scope:ffcs_crew_culture = cu:yoruba } create_pop = { pop_type = $JOB$ culture = yoruba size = { value = $SIZE$ } } }
 	else_if = { limit = { scope:ffcs_crew_culture = cu:zhuang } create_pop = { pop_type = $JOB$ culture = zhuang size = { value = $SIZE$ } } }
 	else_if = { limit = { scope:ffcs_crew_culture = cu:zulu } create_pop = { pop_type = $JOB$ culture = zulu size = { value = $SIZE$ } } }
-	else = { owner = { add_treasury = $FALLBACK$ } }
+	else = { set_local_variable = { name = ffcs_converted value = 1 } owner = { add_treasury = $FALLBACK$ } }
 }

@@ -76,6 +76,7 @@ ffcs_monthly_orphan_project_cleanup_v1 = {
 				ffcs_cancel_settlement_project_v1 = { REASON = SPONSOR_DESTROYED }
 			}
 		}
+		ffcs_audit_landmarks_v2 = yes
 	}
 }
 
@@ -151,6 +152,7 @@ ffcs_monthly_country_pulse_v1 = {
 				clear_variable_list = ffcs_active_settlement_states_v1
 			}
 		}
+		ffcs_tick_reports_v2 = yes
 	}
 }
 
@@ -159,6 +161,8 @@ on_state_owner_change = {
 	on_actions = {
 		ffcs_cancel_project_on_owner_change_v1
 		ffcs_reconcile_region_on_owner_change_v2
+		delay = { days = 1 }
+		ffcs_landmark_after_transfer_v2
 	}
 }
 
@@ -194,4 +198,10 @@ ffcs_reconcile_region_on_owner_change_v2 = {
 			ffcs_reconcile_exhausted_settlement_projects_v2 = yes
 		}
 	}
+}
+
+# Allow split/merge to settle. The monthly region check also handles a destroyed carrier.
+ffcs_landmark_after_transfer_v2 = {
+	trigger = { state_region = { has_variable = ffcs_lm_phase_v2 } }
+	effect = { state_region = { ffcs_update_holders_v2 = yes } }
 }

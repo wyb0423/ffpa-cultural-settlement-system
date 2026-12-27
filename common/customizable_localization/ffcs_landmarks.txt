@@ -1,0 +1,71 @@
+ffcs_record_phase = {
+	type = state_region
+	random_valid = no
+	text = { trigger = { has_variable = ffcs_lm_phase_v2 var:ffcs_lm_phase_v2 = 1 } localization_key = ffcs_record_reserved }
+	text = { trigger = { has_variable = ffcs_lm_phase_v2 var:ffcs_lm_phase_v2 = 2 } localization_key = ffcs_record_open }
+	text = { trigger = { has_variable = ffcs_lm_phase_v2 var:ffcs_lm_phase_v2 = 3 } localization_key = ffcs_record_processing }
+	text = { trigger = { has_variable = ffcs_lm_phase_v2 var:ffcs_lm_phase_v2 = 4 } localization_key = ffcs_record_settled }
+	text = { trigger = { has_variable = ffcs_lm_phase_v2 var:ffcs_lm_phase_v2 = 5 } localization_key = ffcs_record_review }
+	text = { localization_key = ffcs_record_released }
+}
+
+ffcs_record_mark = {
+	type = state_region
+	random_valid = no
+	text = { trigger = { has_variable = ffcs_lm_mark_v2 var:ffcs_lm_mark_v2 = 1 } localization_key = ffcs_record_active }
+	text = { trigger = { has_variable = ffcs_lm_mark_v2 var:ffcs_lm_mark_v2 = 2 } localization_key = ffcs_record_suspended }
+	text = { trigger = { has_variable = ffcs_lm_mark_v2 var:ffcs_lm_mark_v2 = 3 } localization_key = ffcs_record_ineligible }
+	text = { localization_key = ffcs_record_empty }
+}
+
+ffcs_record_reason = {
+	type = state_region
+	random_valid = no
+	text = { trigger = { has_variable = ffcs_lm_default_v2 var:ffcs_lm_default_v2 = 1 } localization_key = ffcs_record_undelivered }
+	text = { trigger = { has_variable = ffcs_lm_default_v2 var:ffcs_lm_default_v2 = 2 } localization_key = ffcs_record_overdue }
+	text = { localization_key = ffcs_record_empty }
+}
+
+ffcs_record_national = {
+	type = state_region
+	random_valid = no
+	text = { trigger = { has_variable = ffcs_lm_national_v2 var:ffcs_lm_national_v2 = 1 } localization_key = ffcs_record_review }
+	text = { trigger = { has_variable = ffcs_lm_national_v2 var:ffcs_lm_national_v2 = 2 } localization_key = ffcs_record_paid }
+	text = { trigger = { has_variable = ffcs_lm_national_v2 var:ffcs_lm_national_v2 = 3 } localization_key = ffcs_record_licensed }
+	text = { trigger = { has_variable = ffcs_lm_national_v2 var:ffcs_lm_national_v2 = 4 } localization_key = ffcs_record_none }
+	text = { localization_key = ffcs_record_empty }
+}
+
+ffcs_record_local = {
+	type = state_region
+	random_valid = no
+	text = { trigger = { has_variable = ffcs_lm_local_v2 var:ffcs_lm_local_v2 = 1 } localization_key = ffcs_record_review }
+	text = { trigger = { has_variable = ffcs_lm_local_v2 var:ffcs_lm_local_v2 = 2 } localization_key = ffcs_record_paid }
+	text = { trigger = { has_variable = ffcs_lm_local_v2 var:ffcs_lm_local_v2 = 3 } localization_key = ffcs_record_converted }
+	text = { trigger = { has_variable = ffcs_lm_local_v2 var:ffcs_lm_local_v2 = 4 } localization_key = ffcs_record_none }
+	text = { localization_key = ffcs_record_empty }
+}
+
+ffcs_record_hazmat = {
+	type = state_region
+	random_valid = no
+	text = { trigger = { has_variable = ffcs_work_hazmat_v2 var:ffcs_work_hazmat_v2 = 1 } localization_key = ffcs_record_review }
+	text = { trigger = { has_variable = ffcs_work_hazmat_v2 var:ffcs_work_hazmat_v2 = 4 } localization_key = ffcs_record_none }
+	text = { trigger = { has_variable = ffcs_work_hazmat_v2 var:ffcs_work_hazmat_v2 = 5 } localization_key = ffcs_record_lost }
+	text = { trigger = { has_variable = ffcs_work_hazmat_v2 var:ffcs_work_hazmat_v2 = 6 } localization_key = ffcs_record_changed }
+	text = { trigger = { has_variable = ffcs_work_hazmat_v2 var:ffcs_work_hazmat_v2 = 12 } localization_key = ffcs_record_twelve }
+	text = { trigger = { has_variable = ffcs_work_hazmat_v2 var:ffcs_work_hazmat_v2 = 24 } localization_key = ffcs_record_full }
+	text = { localization_key = ffcs_record_empty }
+}
+
+ffcs_record_hydro = {
+	type = state_region
+	random_valid = no
+	text = { trigger = { has_variable = ffcs_work_hydro_v2 var:ffcs_work_hydro_v2 = 1 } localization_key = ffcs_record_review }
+	text = { trigger = { has_variable = ffcs_work_hydro_v2 var:ffcs_work_hydro_v2 = 4 } localization_key = ffcs_record_none }
+	text = { trigger = { has_variable = ffcs_work_hydro_v2 var:ffcs_work_hydro_v2 = 5 } localization_key = ffcs_record_lost }
+	text = { trigger = { has_variable = ffcs_work_hydro_v2 var:ffcs_work_hydro_v2 = 6 } localization_key = ffcs_record_changed }
+	text = { trigger = { has_variable = ffcs_work_hydro_v2 var:ffcs_work_hydro_v2 = 12 } localization_key = ffcs_record_twelve }
+	text = { trigger = { has_variable = ffcs_work_hydro_v2 var:ffcs_work_hydro_v2 = 24 } localization_key = ffcs_record_full }
+	text = { localization_key = ffcs_record_empty }
+}

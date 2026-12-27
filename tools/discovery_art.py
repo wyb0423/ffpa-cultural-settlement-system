@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PICTURE_DIR = Path("gfx/event_pictures/ffcs")
 MASTER = (2560, 1440)
 EVENT = (1700, 1200)
-ILLUSTRATED = {7, 9, 10, 11, 12, 13, *range(21, 29), *range(101, 121)}
+ILLUSTRATED = {7, 9, 10, 11, 12, 13, *range(21, 37), *range(101, 121)}
 
 
 @dataclass(frozen=True)
@@ -38,7 +38,7 @@ def load_scenes(root=ROOT) -> dict[int, Scene]:
     path = root / "tools/ffcs_art_crops.json"
     rows = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
     if not isinstance(rows, dict) or set(rows) != {str(n) for n in ILLUSTRATED}:
-        raise ValueError(f"{path.name}: expected exactly the 6 general, 8 hazard and 20 landmark IDs")
+        raise ValueError(f"{path.name}: expected exactly the 6 general, 16 hazard and 20 landmark IDs")
     scenes = {}
     names = set()
     for key, row in rows.items():

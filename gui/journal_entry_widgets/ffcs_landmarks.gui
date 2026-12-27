@@ -1,0 +1,53 @@
+flowcontainer = {
+	name = "widget_je_ffcs_landmark_records"
+	direction = vertical
+	ignoreinvisible = yes
+	visible = "[Not(IsDataModelEmpty(JournalEntry.GetCountry.MakeScope.GetList('ffcs_landmarks_v2')))]"
+
+	textbox = {
+		size = { 500 30 }
+		text = "je_ffcs_landmark_records"
+		default_format = "#header"
+		align = left|nobaseline
+	}
+
+	fixedgridbox = {
+		datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('ffcs_landmarks_v2')]"
+		addcolumn = 500
+		addrow = 84
+		item = {
+			widget = {
+				datacontext = "[Scope.GetStateRegion]"
+				visible = "[StateRegion.IsValid]"
+				size = { 500 80 }
+				tooltip = "ffcs_history_detail"
+				background = {
+					using = dark_area
+					alpha = 0.55
+				}
+				vbox = {
+					margin = { 10 4 }
+					textbox = {
+						size = { 480 24 }
+						text = "ffcs_history_title"
+						align = left|nobaseline
+						default_format = "#v"
+						elide = right
+					}
+					textbox = {
+						size = { 480 24 }
+						text = "ffcs_history_owner"
+						align = left|nobaseline
+						elide = right
+					}
+					textbox = {
+						size = { 480 24 }
+						text = "ffcs_history_status"
+						align = left|nobaseline
+						elide = right
+					}
+				}
+			}
+		}
+	}
+}

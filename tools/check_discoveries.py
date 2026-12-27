@@ -25,8 +25,9 @@ for folder, definitions in (("scripted_effects", env.EFFECTS), ("scripted_trigge
 EVENTS = mapping(parse(ROOT / "events/ffcs_discoveries.txt"))
 PROJECT = mapping(parse(ROOT / "common/scripted_effects/ffcs_settlement_effects.txt"))
 ART = {key for p in (ROOT / "common/static_modifiers").glob("ffcs*.txt") for key in mapping(parse(p))}
-# First ID of each pair of ordinary discoveries. New landmark tiers have no stories yet.
+# First ID of each pair of ordinary discoveries. Independent listing, including each single-tier family.
 ORDINARY = {
+    "war_ruins": 29, "war_scarred": 31, "minefield_uxo": 33, "saline_desert": 35,
     "nuclear_ruins": 21, "nuclear_fallout": 21, "nuclear_meltdown": 23,
     "petrochem_toxic_severe": 25, "petrochem_toxic": 25,
     "hydro_collapse": 27, "irrigation_decay": 27, "farmland_degradation": 27,
@@ -38,7 +39,7 @@ COOLDOWN = "ffcs_discovery_cooldown_v1"
 
 
 def sponsor(**extra):
-    return env.country(gold_reserves=100000, gdp=10000000, country_innovation=100, total_population=3000000,
+    return env.country(is_country_alive=True, gold_reserves=100000, gdp=10000000, country_innovation=100, total_population=3000000,
                        bureaucracy=200, authority=200, has_researchable_technology=True, technology_being_researched="colonization",
                        modifiers=[], money=0, capital=0, points=0, **extra)
 
@@ -62,7 +63,12 @@ class Game(env.Replay):
         self.month = 0
         self.draw = None
         self.weights = {}
-        self.roll = 0
+        self.roll = self.digit = 0
+        self.rolls = []
+        self.project_rolls = {}
+        self.block = False
+        self.blocked = []
+        self.local.update(ffcs_project=1, ffcs_source=1)
         for tier in tiers:
             self.run(self.site, ["ffpa_env_begin_stage", "=", ["TIER", "=", tier]])
 
@@ -73,52 +79,103 @@ class Game(env.Replay):
 
     def value(self, s, expr):
         if isinstance(expr, str):
+            if expr == "year":
+                return Decimal(2050 + self.month // 12)
+            if expr == "month":
+                return Decimal(self.month % 12)
+            if expr == "this":
+                return s
             if expr.startswith("scope:"):
-                return self.scopes[expr]
+                name, _, rest = expr.partition(".")
+                target = self.scopes[name]
+                return self.value(target, rest) if rest else target
             if expr == "owner.total_population":
                 return s["owner"]["total_population"]
-        return super().value(s, expr)
+        try:
+            return super().value(s, expr)
+        except ArithmeticError as exc:
+            raise AssertionError(expr) from exc
 
     def test(self, s, key, op, rhs):
-        if key == "owner" and rhs == "root":
-            return s["owner"] is self.owner
-        if key == "this":
-            return s["key"] == rhs
+        if key == "always":
+            return rhs == "yes"
+        if key == "exists" and rhs.startswith("var:"):
+            return s.get(rhs[4:]) is not None
         if key == "exists" and rhs.startswith("scope:"):
             return rhs in self.scopes
-        if key.startswith("scope:") and isinstance(rhs, list):
-            return self.check(self.scopes[key], rhs)
+        if key == "this" and rhs.startswith("s:"):
+            return s["key"] == rhs
+        if key.startswith(("scope:", "var:")) and isinstance(rhs, list):
+            return self.check(self.value(s, key), rhs)
+        if isinstance(rhs, str) and (rhs.startswith("scope:") or (key.startswith("var:") and rhs == "owner")):
+            left, right = self.value(s, key), self.value(s, rhs)
+            if isinstance(right, dict):
+                return left is right
         if key == "any_primary_culture":
             return True
         if key == "is_researching_technology":
             return s.get("technology_being_researched") == rhs
         if key == "scope:ffcs_crew_culture":
             return self.scopes[key] == rhs
+        if key == "has_variable_list":
+            return bool(s.get(rhs))
+        if key == "is_target_in_variable_list":
+            data = mapping(rhs)
+            return any(x is self.value(s, data["target"]) for x in s.get(data["name"], []))
         return super().test(s, key, op, rhs)
 
     def run(self, s, body):
         for key, v in self.branch(s, body):
-            if key.startswith("scope:"):
-                self.run(self.scopes[key], v)
-            elif key == "save_scope_as":
+            if key.startswith(("scope:", "var:")):
+                self.run(self.value(s, key), v)
+            elif key in ("save_scope_as", "save_temporary_scope_as"):
                 self.scopes["scope:" + v] = s
             elif key == "clear_saved_scope":
-                del self.scopes["scope:" + v]
+                self.scopes.pop("scope:" + v, None)
+            elif key == "remove_variable":
+                s.pop(v, None)
             elif key == "save_scope_value_as":
                 row = mapping(v)
                 self.scopes["scope:" + row["name"]] = self.value(s, row["value"])
+            elif key == "every_in_list":
+                for item in list(s[mapping(v)["variable"]]):
+                    if self.check(item, mapping(v).get("limit", [])):
+                        self.run(item, v)
+            elif key == "add_to_variable_list":
+                row = mapping(v)
+                s.setdefault(row["name"], []).append(self.value(s, row["target"]))
+            elif key == "while":
+                n = 0
+                while self.check(s, mapping(v)["limit"]):
+                    n += 1
+                    assert n <= 20
+                    self.run(s, v)
             elif key == "trigger_event":
                 event = mapping(v)["id"]
+                if event.startswith("ffcs_landmark_report."):
+                    s["notices"].append(event)
+                    continue
                 data = mapping(EVENTS[event])
-                assert self.check(s, data["trigger"])
-                saved = self.scopes.copy()
-                self.run(s, data.get("immediate", []))
-                self.offers.append((s, event, self.scopes))
+                assert self.check(s, data["trigger"]), event
+                saved = self.scopes
+                self.scopes = saved.copy()
+                if self.block:
+                    self.blocked.append((s, event, self.scopes))
+                else:
+                    self.run(s, data.get("immediate", []))
+                    self.offers.append((s, event, self.scopes))
                 self.scopes = saved
+            elif key == "post_notification" and v == "ffcs_landmark_result":
+                s["notices"].append(v)
             elif key == "random":
-                assert mapping(v)["chance"] == "20"
-                if self.roll < 20:
+                assert mapping(v)["chance"] == "40"
+                roll = self.project_rolls.get(self.local["ffcs_project"], self.roll)
+                if (self.rolls.pop(0) if self.rolls else roll) < 40:
                     self.run(s, v)
+            elif key == "random_list" and "ffcs_offer_discovery_v1" not in str(v):
+                digits = [row for _, _, row in entries(v)]
+                assert len(digits) == 10
+                self.run(s, digits[self.digit])
             elif key == "random_list":
                 choices = {mapping(mapping(row)["ffcs_offer_discovery_v1"])["ID"]: (int(w), row)
                            for w, _, row in entries(v) if self.check(s, mapping(row)["trigger"])}
@@ -134,7 +191,11 @@ class Game(env.Replay):
             elif key == "add_modifier":
                 row = mapping(v)
                 assert row["name"] in ART
+                s["has_modifier"].add(row["name"])
                 s["modifiers"].append((row["name"], self.month, int(row.get("months", 0))))
+            elif key == "remove_modifier":
+                s["has_modifier"].remove(v)
+                s["modifiers"] = [m for m in s["modifiers"] if m[0] != v]
             elif key == "create_pop":
                 row = mapping(v)
                 assert row["culture"] == "han" and row["pop_type"] in ("machinists", "engineers", "laborers")
@@ -147,12 +208,42 @@ class Game(env.Replay):
                 s["money" if key == "add_treasury" else "capital"] += self.value(s, v)
             elif key == "hidden_effect":
                 self.run(s, v)
-            elif key not in ("trigger", "chance", "name", "default_option", "ai_chance", "custom_tooltip"):
+            elif key not in ("trigger", "chance", "name", "variable", "order_by", "position", "check_range_bounds", "default_option", "ai_chance", "custom_tooltip"):
                 super().run(s, [key, "=", v])
 
     def ordinary(self, number=None):
         self.draw = number
-        self.run(self.local_state, ["ffcs_try_discovery_v1", "=", "yes"])
+        self.register(self.local_state)
+        self.tick()
+
+    def register(self, state):
+        state["ffcs_settlement_sponsor_v1"] = self.owner
+        active = self.owner.setdefault("ffcs_active_settlement_states_v1", [])
+        if not any(x is state for x in active):
+            active.append(state)
+        self.scopes["scope:ffcs_settlement_sponsor"] = self.owner
+        self.run(state, ["ffcs_number_project_v2", "=", "yes", "ffcs_try_discovery_v1", "=", "yes"])
+
+    def complete(self, state):
+        self.scopes["scope:ffcs_settlement_state_region"] = state["state_region"]
+        self.run(state, ["ffcs_archive_report_v2", "=", "yes"])
+        self.owner["ffcs_active_settlement_states_v1"] = [
+            x for x in self.owner["ffcs_active_settlement_states_v1"] if x is not state]
+        state.pop("ffcs_report_rank_v2", None)
+
+    def tick(self):
+        if self.owner.get(COOLDOWN, self.month + 1) <= self.month:
+            del self.owner[COOLDOWN]
+        self.run(self.owner, ["ffcs_tick_reports_v2", "=", "yes"])
+
+    def audit(self):
+        if self.site.get("ffcs_lm_grace_v2", self.month + 1) <= self.month:
+            del self.site["ffcs_lm_grace_v2"]
+        for name, _, steps in entries(env.EFFECTS["ffcs_audit_landmarks_v2"]):
+            if name == self.site["key"]:
+                self.run(self.site, steps)
+                return
+        raise AssertionError(self.site["key"])
 
     def landmark(self, actor=None):
         self.scopes["scope:ffcs_settlement_sponsor"] = actor or self.owner
@@ -208,7 +299,11 @@ def single_hazard(track, snapshot, tier, threshold):
         g.ordinary(number if active and number else 1)
         weights = {n: 1 for n in range(1, 15)}
         if active and number:
-            weights.update({number: 7, number + 1: 7})
+            weights = {number: 7, number + 1: 7}
+            repeat = Game(tier)
+            repeat.owner["ffcs_seen_hazard_v2"] = True
+            repeat.ordinary(number)
+            assert repeat.weights == {**{n: 1 for n in range(1, 15)}, **weights}
         assert g.weights == weights, (tier, mode, g.weights)
         g.choose()
         ordinary = 12 if active and number else 0
@@ -237,7 +332,7 @@ def single_hazard(track, snapshot, tier, threshold):
     g.choose()
     assert g.balances() == capped
     assert g.local_state[station] == env.station(track, staff=0)
-    assert g.site["traits"] == {"state_trait_ffpa_env_" + tier} and not g.owner["notices"]
+    assert g.site["traits"] == {"state_trait_ffpa_env_" + tier} and g.owner["notices"] == ["ffcs_landmark_result"]
     g.run(g.site, [f"ffpa_env_tick_{track}", "=", "yes"])
     # Nuclear ruins and fallout can cross the line without a station, on the next natural tick.
     natural = {"nuclear_ruins": {"nuclear_fallout": 0}, "nuclear_fallout": {}}
@@ -259,6 +354,7 @@ def environment():
                           ("war_scarred", "irrigation_decay"), ("war_ruins", "hydro_collapse"),
                           ("nuclear_ruins", "saline_desert")):
         g = Game(first, second)
+        g.owner["ffcs_seen_hazard_v2"] = True
         g.ordinary()
         expected = {n: 1 for n in range(1, 15)}
         for tier in (first, second):
@@ -350,10 +446,10 @@ def competition_and_pacing():
     assert claimed["ffcs_discovery.116"] == "STATE_PANAMA"
     opening_landmarks(claimed)
     g = Game()
-    g.roll = 20
+    g.roll = 40
     g.ordinary()
     assert not g.offers and PENDING not in g.owner
-    g.roll = 19
+    g.roll = 39
     g.ordinary(3)
     g.landmark()
     assert len(g.offers) == 2 and g.owner[PENDING] and CLAIM in g.site
@@ -407,6 +503,8 @@ def rewards():
             tier = next((t for t, k in ORDINARY.items() if k <= n <= k + 1), "nuclear_ruins")
             g = Game(tier)
             if n < 100:
+                if n < 21:
+                    g.owner["ffcs_seen_hazard_v2"] = True
                 g.ordinary(n)
             else:
                 g.run(g.site, ["ffcs_offer_landmark_v1", "=", ["ID", "=", str(n)]])
@@ -480,12 +578,359 @@ def rewards():
     return total
 
 
+def queue_scenarios():
+    # No active projects remain. Pruning, ordinary misses and the guarantee all run in one pulse.
+    g = Game("war_ruins", "hydro_collapse", key="STATE_PANAMA")
+    g.owner[COOLDOWN] = 18
+    for i in range(5):
+        state = g.local_state if i == 0 else env.holding(env.region(), g.owner, modifiers=[], people=0)
+        g.digit = 9 - i
+        g.register(state)
+        g.complete(state)
+        g.tick()
+    assert g.owner["ffcs_count_registered_v2"] == 5 and "ffcs_count_attempts_v2" not in g.owner
+    assert not g.owner["ffcs_active_settlement_states_v1"]
+    g.month = 18
+    fast = deepcopy(g)
+    fast.draw = 29
+    fast.tick()
+    assert set(fast.weights) == {29, 30, 27, 28} and fast.owner["ffcs_report_project_v2"] == 1
+    assert "ffcs_seen_hazard_v2" not in fast.owner
+    fast.choose()
+    assert fast.owner["ffcs_seen_hazard_v2"]
+    fast.landmark()
+    duplicate = fast.offers[0]
+    fast.choose()
+    fast.offers.append(duplicate)
+    fast.choose()
+    assert fast.balances() == {"war_ruins": 24, "hydro_collapse": 12}
+    assert fast.owner["notices"] == ["ffcs_landmark_result"]
+    g.rolls = [40, 99]
+    g.tick()
+    assert len(g.offers) == 1 and g.owner["ffcs_count_guaranteed_v2"] == 1
+    assert g.owner["ffcs_count_misses_v2"] == g.owner["ffcs_count_failed_rolls_v2"] == 2
+    assert g.owner["ffcs_report_project_v2"] == 4
+    g.choose()
+    assert g.owner["ffcs_count_misses_v2"] == 0 and "ffcs_seen_hazard_v2" not in g.owner
+    g.month = 23
+    g.tick()
+    assert "ffcs_count_expired_v2" not in g.owner
+    g = deepcopy(g)
+    g.month = 24
+    g.tick()
+    assert g.owner["ffcs_count_expired_v2"] == 2 and g.owner[COOLDOWN] == 36
+    g = Game()
+    for i in range(11):
+        state = env.holding(env.region(), g.owner)
+        g.register(state)
+        g.complete(state)
+    g.register(state)
+    g.complete(state)
+    assert g.owner["ffcs_count_overflow_v2"] == 2
+    g = Game("war_ruins")
+    g.register(g.local_state)
+    g.complete(g.local_state)
+    g.month = 8
+    g.register(g.local_state)
+    g.complete(g.local_state)
+    assert g.owner["ffcs_count_merged_v2"] == 1
+    g.finish_stage("hazmat", "war_ruins")
+    g.tick()
+    assert set(g.weights) == {31, 32} and g.owner["ffcs_report_project_v2"] == 1
+    g = Game("minefield_uxo", "saline_desert")
+    g.roll = 99
+    g.ordinary()
+    g.ordinary()
+    g = deepcopy(g)
+    g.register(g.local_state)
+    g.complete(g.local_state)
+    g.local_state["owner"] = sponsor()
+    g.tick()
+    assert g.owner["ffcs_count_lost_v2"] == 1 and g.owner["ffcs_count_misses_v2"] == 2
+    g.local_state["owner"] = g.owner
+    g.ordinary(36)
+    assert set(g.weights) == {33, 34, 35, 36}
+    g.choose()
+    assert g.balances() == {"minefield_uxo": 0, "saline_desert": 12}
+    g = Game("war_ruins", "saline_desert")
+    g.ordinary(29)
+    assert set(g.weights) == {29, 30, 35, 36}
+    g.owner["net_total_income"] = -10
+    g.choose(2)
+    assert not g.owner["capital"] and g.owner["money"] == 7500
+    g = Game()
+    g.roll = 99
+    g.ordinary()
+    g.ordinary()
+    g.block = True
+    g.ordinary(3)
+    assert PENDING in g.owner and len(g.blocked) == 1
+    g.month = 1
+    g.tick()
+    assert len(g.blocked) == 2
+    g.month = 2
+    g.tick()
+    assert PENDING not in g.owner and COOLDOWN not in g.owner and g.owner["ffcs_count_misses_v2"] == 2
+    assert "ffcs_seen_discovery_3_v1" not in g.owner and g.owner["ffcs_count_undelivered_v2"] == 1
+    g.block = False
+    g.ordinary(3)
+    g.offers.insert(0, g.blocked[0])
+    g.choose()
+    assert PENDING in g.owner and not g.owner["money"]
+    g.month = 8
+    g.tick()
+    assert g.owner[COOLDOWN] == 26 and g.owner["ffcs_count_timed_out_v2"] == 1
+    g.choose()
+    assert g.owner["ffcs_count_answered_v2"] == 1
+    g = Game()
+    g.register(g.local_state)
+    g.local_state["ffcs_arrival_v2"] = 17
+    g.scopes["scope:ffcs_old_settlement_project"] = g.local_state
+    target = g.hold(g.owner)
+    g.run(target, ["ffcs_copy_discovery_identity_v2", "=", "yes"])
+    for k in ("project_number", "arrival", "report_rank"):
+        assert target[f"ffcs_{k}_v2"] == g.local_state[f"ffcs_{k}_v2"]
+
+
+def landmark_faults():
+    for block_again in (False, True):
+        g = Game("war_ruins", "hydro_collapse", key="STATE_PANAMA")
+        g.block = True
+        g.landmark()
+        g.audit()
+        assert g.site["ffcs_lm_ticket_v2"] == 1 and not g.offers
+        g = deepcopy(g)
+        g.month = 1
+        g.block = block_again
+        g.audit()
+        assert g.site["ffcs_lm_ticket_v2"] == 2
+        g.offers.insert(0, g.blocked[0])
+        g.choose()
+        assert g.owner["money"] == 0
+        g.finish_stage("hazmat", "war_ruins")
+        g.month = 2 if block_again else 7
+        g.audit()
+        assert g.site["ffcs_lm_phase_v2"] == 4 and g.site["ffcs_lm_pick_v2"] == 1
+        assert g.site["ffcs_lm_default_v2"] == (1 if block_again else 2)
+        assert g.balances() == {"war_scarred": 0, "hydro_collapse": 12}
+        assert g.owner["money"] == 37500
+        g.audit()
+        if g.offers:
+            g.choose(1)
+        assert g.owner["money"] == 37500 and not g.local_state["people"]
+    g = Game(key="STATE_TEXAS")
+    g.landmark()
+    g.choose(1)
+    assert g.owner["capital"] == 75000
+    rival = sponsor()
+    g.local_state["owner"] = rival
+    g.audit()
+    assert g.site["ffcs_lm_mark_v2"] == 2 and not g.local_state["modifiers"]
+    assert rival["notices"] == ["ffcs_landmark_report.103"] and rival["capital"] == 0
+    new = g.hold(g.owner)
+    g.audit()
+    g.audit()
+    assert g.site["ffcs_lm_mark_v2"] == 1 and len(new["modifiers"]) == 1
+    assert g.site["ffcs_count_mark_repairs_v2"] == 1 and len(rival["notices"]) == 1
+    assert g.owner["capital"] == 75000 and len(g.owner["ffcs_landmarks_v2"]) == 1
+    g = Game(key="STATE_BEIJING")
+    g.landmark()
+    g.local_state["owner"] = sponsor()
+    g.choose(1)
+    assert g.owner["money"] == 60000 and g.site["ffcs_lm_local_v2"] == 3
+    g.local_state["owner"] = g.owner
+    g.audit()
+    assert g.site["ffcs_lm_mark_v2"] == 3 and not g.local_state["modifiers"]
+    g = Game("war_ruins", key="STATE_PANAMA")
+    g.landmark()
+    g.site.update(ffcs_lm_phase_v2=3, ffcs_lm_pick_v2=1, ffcs_lm_national_v2=1, ffcs_lm_entitled_v2=True)
+    g.audit()
+    assert g.site["ffcs_lm_phase_v2"] == 5 and g.owner["money"] == 7500
+    assert g.site["ffcs_lm_national_v2"] == 1 and g.balances() == {"war_ruins": 24}
+    g.choose(1)
+    g.audit()
+    assert g.owner["money"] == 7500 and g.balances() == {"war_ruins": 24}
+    g = Game(key="STATE_HOME_COUNTIES")
+    g.landmark()
+    original = g.owner
+    original["is_country_alive"] = False
+    rivals = [sponsor(), sponsor()]
+    for i, other in enumerate(rivals):
+        g.hold(other).update(ffcs_settlement_sponsor_v1=other, ffcs_settlement_progress_v1=50,
+                             ffcs_arrival_v2=6-i, ffcs_project_number_v2=12+i)
+    g.audit()
+    assert g.site["ffcs_lm_winner_v2"] is original
+    g.month = 1
+    g.audit()
+    assert g.site["ffcs_lm_winner_v2"] is rivals[1] and g.site["ffcs_lm_source_v2"] == 3
+    g.choose()
+    g.choose()
+    assert original["money"] == 0 and rivals[1]["money"] == 60000
+    g = Game(key="STATE_TEXAS")
+    g.site[CLAIM] = True
+    g.landmark()
+    g.audit()
+    assert not g.offers and "ffcs_lm_phase_v2" not in g.site
+
+
+def simultaneous_reports():
+    # Two landmarks, ten operating carriers, mixed eligible and exhausted queues.
+    g = Game("war_ruins", key="STATE_TEXAS")
+    states = [g.local_state] + [env.holding(env.region(), g.owner, modifiers=[], people=0) for _ in range(9)]
+    for i, state in enumerate(states):
+        g.digit = 9 - i
+        g.register(state)
+    g.landmark()
+    texas = g.site
+    g.site = env.region()
+    g.site["key"] = "s:STATE_PANAMA"
+    g.hold(g.owner)
+    g.landmark()
+    g.tick()
+    assert len(g.offers) == 3 and g.owner["ffcs_report_project_v2"] == 1
+    assert sum("ffcs_report_rank_v2" in state for state in states) == 9
+    g.choose(1)
+    g.choose()
+    g.choose()
+    assert texas["ffcs_lm_pick_v2"] == 2 and g.site["ffcs_lm_pick_v2"] == 1
+    assert g.owner[COOLDOWN] == 18 and len(g.owner["ffcs_landmarks_v2"]) == 2
+    g.owner["ffcs_count_misses_v2"] = 2
+    for n in range(1, 15):
+        g.owner[f"ffcs_seen_discovery_{n}_v1"] = True
+    g.month = 18
+    g.tick()
+    assert not g.offers and g.owner["ffcs_count_exhausted_v2"] == 9
+    assert g.owner["ffcs_count_misses_v2"] == 2 and g.owner["ffcs_count_attempts_v2"] == 1
+
+    # A dispatch to an obsolete tier cannot give work to the successor.
+    g = Game("war_ruins")
+    g.block = True
+    g.ordinary(29)
+    g.finish_stage("hazmat", "war_ruins")
+    g.block = False
+    g.month = 1
+    g.tick()
+    assert not g.offers and PENDING not in g.owner and "ffcs_seen_hazard_v2" not in g.owner
+    assert not g.balances()["war_scarred"]
+
+    # The first match guarantee survives a clean find and a cooldown. No land, no paid cost.
+    g = Game()
+    g.ordinary(1)
+    g.choose()
+    g.site["ffpa_env_war_scarred_v1"] = 0
+    g.month = 18
+    g.ordinary(31)
+    assert set(g.weights) == {31, 32}
+    g.local_state["owner"] = sponsor()
+    g.choose(2)
+    assert g.owner["money"] == 60000 and not g.owner["modifiers"]
+
+    # Ten real state references, refresh the cohort only as the previous one is consumed.
+    g = Game()
+    active = []
+    replies = []
+    for month in range(340):
+        g.month = month
+        active = [s for s in active if "ffcs_report_rank_v2" in s]
+        g.owner["ffcs_active_settlement_states_v1"] = active
+        while len(active) < 10:
+            state = env.holding(env.region(), g.owner, modifiers=[], people=0)
+            g.digit = len(active)
+            g.register(state)
+        g.roll = 90 if month % 4 else 12
+        g.tick()
+        if month % 13 == 0:
+            g = deepcopy(g)
+            active = g.owner["ffcs_active_settlement_states_v1"]
+        assert len(g.offers) <= 1
+        if g.offers:
+            replies.append(month)
+            g.choose()
+    assert len(replies) == 14 and min(b-a for a, b in zip(replies, replies[1:])) >= 18
+    assert g.owner["ffcs_count_guaranteed_v2"] > 0
+
+
+def pacing_experiment():
+    # Enumerate every possible roll path, without sampling the guarantee.
+    from fractions import Fraction
+    from random import Random
+    from statistics import mean
+
+    def paths(attempts, misses=0):
+        if attempts == 0:
+            yield 0, Fraction(1)
+            return
+        p = Fraction(1) if misses == 2 else Fraction(2, 5)
+        for count, mass in paths(attempts - 1):
+            yield count + 1, p * mass
+        if p < 1:
+            for count, mass in paths(attempts - 1, misses + 1):
+                yield count, (1 - p) * mass
+
+    for attempts, expected in ((1, 0.40), (3, 1.42), (5, 2.39), (10, 4.96)):
+        results = list(paths(attempts))
+        assert sum(mass for _, mass in results) == 1
+        assert round(float(sum(n * mass for n, mass in results)), 2) == expected
+        assert attempts < 3 or all(n > 0 for n, _ in results)
+
+    # Same ten completion dates, same project draws. The two controls discard blocked crossings.
+    # Identical shuffled general catalogues and free A in all three arms isolate pacing.
+    print("50 seeds: schedule policy reports longest_gap blocked expired treasury investment research people")
+    for label, dates in (("spaced", list(range(0, 200, 20))),
+                         ("grouped", [0, 0, 0, 0, 0, 36, 36, 36, 36, 36])):
+        for mode in ("legacy", "40-only", "queue"):
+            results = []
+            for seed in range(50):
+                g = Game()
+                rng = Random(seed)
+                rolls = [rng.randrange(100) for _ in dates]
+                catalog = rng.sample(range(1, 15), 14)
+                received = []
+                lost = 0
+                for month in range(dates[-1] + 25):
+                    g.month = month
+                    g.draw = catalog[len(received)]
+                    for j, date in enumerate(dates):
+                        if date != month:
+                            continue
+                        state = env.holding(env.region(), g.owner, modifiers=[], people=0)
+                        if mode == "queue":
+                            g.digit = j
+                            g.register(state)
+                            g.complete(state)
+                            g.project_rolls[j + 1] = rolls[j]
+                        elif g.owner.get(COOLDOWN, 0) > month:
+                            lost += 1
+                        elif rolls[j] < (20 if mode == "legacy" else 40):
+                            g.register(state)
+                            g.complete(state)
+                            g.tick()
+                            received.append(month)
+                            g.choose()
+                    if mode == "queue":
+                        g.tick()
+                        if g.offers:
+                            received.append(month)
+                            g.choose()
+                gaps = [b - a for a, b in zip(received, received[1:])]
+                assert all(gap >= 18 for gap in gaps)
+                silent = max(b - a for a, b in zip([0] + received, received + [month]))
+                results.append((len(received), silent, lost, g.owner.get("ffcs_count_expired_v2", 0),
+                                int(g.owner["money"]), int(g.owner["capital"]), g.owner["points"],
+                                int(sum(state["people"] for state in g.owner["states"]))))
+            print(label, mode, *(round(mean(col), 2) for col in zip(*results)))
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O so assertions are enabled.")
     hooks()
     environment()
     competition_and_pacing()
+    queue_scenarios()
+    landmark_faults()
+    simultaneous_reports()
+    pacing_experiment()
     total = rewards()
-    assert len(EVENTS) - 1 == 42 and total == 104 and len(WORK) == 12 and len(ORDINARY) == 8
-    print(f"Discovery replay passed: 42 events, {total} options, 12 tiers, 20 landmarks, 2 x 340 months")
+    assert len(EVENTS) - 1 == 50 and total == 128 and len(WORK) == 12 and len(ORDINARY) == 12
+    print(f"Discovery replay passed: 50 events, {total} options, 12 tiers, 20 landmarks, 3 x 340 months")

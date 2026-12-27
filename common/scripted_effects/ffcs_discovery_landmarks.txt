@@ -1,0 +1,365 @@
+# Phase 1 reserved, 2 acknowledged, 3 committing, 4 settled, 5 audit required.
+# Source 1 claim, 2 completion, 3 first eligible runner-up.
+ffcs_record_arrival_v2 = {
+	if = {
+		limit = { NOT = { has_variable = ffcs_project_number_v2 } }
+		ffcs_number_project_v2 = yes
+	}
+	if = {
+		limit = { NOT = { has_global_variable = ffcs_arrival_order_v2 } }
+		set_global_variable = { name = ffcs_arrival_order_v2 value = 0 }
+	}
+	change_global_variable = { name = ffcs_arrival_order_v2 add = 1 }
+	set_variable = { name = ffcs_arrival_v2 value = global_var:ffcs_arrival_order_v2 }
+	set_local_variable = { name = ffcs_source value = 1 }
+	set_local_variable = { name = ffcs_project value = var:ffcs_project_number_v2 }
+}
+
+ffcs_try_landmark_v1 = {
+	if = {
+		limit = {
+			NOT = { has_variable = ffcs_landmark_claimed_v1 }
+			exists = scope:ffcs_settlement_sponsor
+			scope:ffcs_settlement_sponsor = { is_country_alive = yes }
+			any_scope_state = { owner = scope:ffcs_settlement_sponsor }
+		}
+		ffcs_match_landmark_v1 = yes
+	}
+	else_if = {
+		limit = { has_variable = ffcs_lm_phase_v2 }
+		ffcs_update_holders_v2 = yes
+	}
+}
+
+ffcs_log_landmark_v2 = {
+	if = {
+		limit = { has_global_variable = ffcs_debug_enabled_v1 }
+		debug_log = "FFCS|LANDMARK_$STEP$|[TimeKeeper.GetCurrentDate.GetString]|[SCOPE.sCountry('ffcs_recipient').GetNameNoFormatting]|[THIS.GetStateRegion.GetNameNoFormatting]|[THIS.GetStateRegion.MakeScope.Var('ffcs_lm_project_v2').GetValue|0]|[THIS.GetStateRegion.MakeScope.Var('ffcs_lm_id_v2').GetValue|0]|[THIS.GetStateRegion.MakeScope.Var('ffcs_lm_ticket_v2').GetValue|0]"
+	}
+}
+
+ffcs_lm_snapshot_v2 = {
+	set_variable = { name = ffcs_lm_hazmat_v2 value = ffcs_hazmat_tier_v1 }
+	set_variable = { name = ffcs_lm_hydro_v2 value = ffcs_hydro_tier_v1 }
+}
+
+ffcs_offer_landmark_v1 = {
+	set_variable = ffcs_landmark_claimed_v1
+	set_variable = { name = ffcs_lm_winner_v2 value = scope:ffcs_settlement_sponsor }
+	set_variable = { name = ffcs_lm_id_v2 value = $ID$ }
+	set_variable = { name = ffcs_lm_source_v2 value = local_var:ffcs_source }
+	set_variable = { name = ffcs_lm_project_v2 value = local_var:ffcs_project }
+	set_variable = { name = ffcs_reserved_v2 value = ffcs_calendar_v2 }
+	set_variable = { name = ffcs_lm_phase_v2 value = 1 }
+	set_variable = { name = ffcs_lm_default_v2 value = 0 }
+	set_variable = { name = ffcs_lm_mark_v2 value = 0 }
+	ffcs_lm_snapshot_v2 = yes
+	if = {
+		limit = { NOT = { has_variable = ffcs_lm_ticket_v2 } }
+		set_variable = { name = ffcs_lm_ticket_v2 value = 0 }
+	}
+	save_scope_as = ffcs_discovery_region
+	scope:ffcs_settlement_sponsor = {
+		save_scope_as = ffcs_recipient
+		ffcs_remember_landmark_v2 = yes
+	}
+	ffcs_send_landmark_v2 = { ID = $ID$ }
+}
+
+ffcs_send_landmark_v2 = {
+	change_variable = { name = ffcs_lm_ticket_v2 add = 1 }
+	set_variable = { name = ffcs_lm_due_v2 value = { value = ffcs_calendar_v2 add = 1 } }
+	# An instant takeover can happen late in a month. Calendar rollover alone is insufficient.
+	set_variable = { name = ffcs_lm_grace_v2 months = 1 }
+	save_scope_value_as = { name = ffcs_ticket value = var:ffcs_lm_ticket_v2 }
+	ffcs_log_landmark_v2 = { STEP = SEND }
+	scope:ffcs_recipient = { trigger_event = { id = ffcs_discovery.$ID$ popup = yes } }
+}
+
+ffcs_enter_landmark_v2 = {
+	if = {
+		limit = { ffcs_valid_landmark_v2 = { ID = $ID$ PHASE = 1 } }
+		scope:ffcs_discovery_region = {
+			set_variable = { name = ffcs_lm_phase_v2 value = 2 }
+			set_variable = { name = ffcs_lm_entered_v2 value = ffcs_calendar_v2 }
+			set_variable = { name = ffcs_lm_due_v2 value = { value = ffcs_calendar_v2 add = 6 } }
+			set_variable = { name = ffcs_lm_grace_v2 months = 6 }
+			ffcs_lm_snapshot_v2 = yes
+			ffcs_log_landmark_v2 = { STEP = ENTER }
+		}
+	}
+}
+
+# Lock the answer and entitlement before the first irreversible effect.
+ffcs_choose_landmark_v2 = {
+	if = {
+		limit = { ffcs_valid_landmark_v2 = { ID = $ID$ PHASE = 2 } }
+		scope:ffcs_discovery_region = {
+			set_variable = { name = ffcs_lm_phase_v2 value = 3 }
+			set_variable = { name = ffcs_lm_pick_v2 value = $PICK$ }
+			set_variable = { name = ffcs_lm_selected_v2 value = ffcs_calendar_v2 }
+			if = {
+				limit = { any_scope_state = { owner = scope:ffcs_recipient } }
+				set_variable = ffcs_lm_entitled_v2
+			}
+			ffcs_log_landmark_v2 = { STEP = PICK_$PICK$ }
+			ffcs_settle_landmark_v2 = { ID = $ID$ REWARD = $REWARD$ }
+		}
+	}
+}
+
+# 1 started (ambiguous on re-entry), 2 applied, 3 converted, 4 inapplicable,
+# 5 lost land, 6 changed tier. Never rerun a started item.
+ffcs_lm_payment_v2 = {
+	if = {
+		limit = { NOT = { has_variable = ffcs_lm_$PART$_v2 } }
+		set_variable = { name = ffcs_lm_$PART$_v2 value = 1 }
+		set_local_variable = { name = ffcs_licensed value = 0 }
+		set_local_variable = { name = ffcs_converted value = 0 }
+		scope:ffcs_recipient = { ffcs_$PART$_$REWARD$_v2 = yes }
+		if = {
+			limit = { OR = { local_var:ffcs_licensed = 1 local_var:ffcs_converted = 1 } }
+			set_variable = { name = ffcs_lm_$PART$_v2 value = 3 }
+		}
+		else_if = {
+			limit = { var:ffcs_lm_$PART$_v2 = 1 }
+			set_variable = { name = ffcs_lm_$PART$_v2 value = 2 }
+		}
+	}
+}
+
+ffcs_lm_work_v2 = {
+	if = {
+		limit = { NOT = { has_variable = ffcs_work_$TRACK$_v2 } }
+		if = {
+			limit = { var:ffcs_lm_$TRACK$_v2 = 0 }
+			set_variable = { name = ffcs_work_$TRACK$_v2 value = 4 }
+		}
+		else_if = {
+			limit = { NOT = { any_scope_state = { owner = scope:ffcs_recipient } } }
+			set_variable = { name = ffcs_work_$TRACK$_v2 value = 5 }
+		}
+		else_if = {
+			limit = { NOT = { ffcs_$TRACK$_tier_v1 = var:ffcs_lm_$TRACK$_v2 } }
+			set_variable = { name = ffcs_work_$TRACK$_v2 value = 6 }
+		}
+		else = {
+			set_variable = { name = ffcs_work_$TRACK$_v2 value = 1 }
+			save_scope_value_as = { name = ffcs_found_$TRACK$ value = var:ffcs_lm_$TRACK$_v2 }
+			if = {
+				limit = { var:ffcs_lm_$OTHER$_v2 > 0 }
+				ffcs_prepare_$TRACK$_v1 = { MONTHS = 12 }
+				set_variable = { name = ffcs_work_$TRACK$_v2 value = 12 }
+			}
+			else = {
+				ffcs_prepare_$TRACK$_v1 = { MONTHS = 24 }
+				set_variable = { name = ffcs_work_$TRACK$_v2 value = 24 }
+			}
+		}
+	}
+}
+
+ffcs_settle_landmark_v2 = {
+	ffcs_lm_payment_v2 = { PART = national REWARD = $REWARD$ }
+	ffcs_lm_payment_v2 = { PART = local REWARD = $REWARD$ }
+	ffcs_lm_work_v2 = { TRACK = hazmat OTHER = hydro }
+	ffcs_lm_work_v2 = { TRACK = hydro OTHER = hazmat }
+	ffcs_reconcile_mark_v2 = { ID = $ID$ }
+	if = {
+		limit = {
+			var:ffcs_lm_national_v2 > 1
+			var:ffcs_lm_local_v2 > 1
+			var:ffcs_work_hazmat_v2 > 1
+			var:ffcs_work_hydro_v2 > 1
+			var:ffcs_lm_mark_v2 > 0
+		}
+		set_variable = { name = ffcs_lm_phase_v2 value = 4 }
+		set_variable = { name = ffcs_settled_v2 value = ffcs_calendar_v2 }
+		ffcs_log_landmark_v2 = { STEP = DONE }
+	}
+	else = {
+		set_variable = { name = ffcs_lm_phase_v2 value = 5 }
+		ffcs_log_landmark_v2 = { STEP = REVIEW }
+	}
+	scope:ffcs_recipient = { post_notification = ffcs_landmark_result }
+}
+
+# A region may split. Keep the mark on exactly one current state of the original winner.
+# 1 active, 2 suspended, 3 no entitlement. No payment code on this path.
+ffcs_reconcile_mark_v2 = {
+	clear_saved_scope = ffcs_mark_host
+	if = {
+		limit = { has_variable = ffcs_lm_entitled_v2 ffcs_lm_alive_v2 = yes }
+		ordered_scope_state = {
+			limit = { owner = scope:ffcs_recipient }
+			position = 0
+			check_range_bounds = no
+			order_by = state_population
+			save_scope_as = ffcs_mark_host
+		}
+	}
+	every_scope_state = {
+		limit = { has_modifier = ffcs_legacy_$ID$ }
+		if = {
+			limit = { OR = { NOT = { exists = scope:ffcs_mark_host } NOT = { this = scope:ffcs_mark_host } } }
+			remove_modifier = ffcs_legacy_$ID$
+		}
+	}
+	if = {
+		limit = { exists = scope:ffcs_mark_host }
+		if = {
+			limit = { scope:ffcs_mark_host = { NOT = { has_modifier = ffcs_legacy_$ID$ } } }
+			scope:ffcs_mark_host = { add_modifier = { name = ffcs_legacy_$ID$ } }
+			if = {
+				limit = { var:ffcs_lm_mark_v2 > 0 }
+				ffcs_count_v2 = { KEY = mark_repairs }
+				ffcs_log_landmark_v2 = { STEP = RESTORE }
+			}
+		}
+		if = {
+			limit = { scope:ffcs_mark_host = { has_modifier = ffcs_legacy_$ID$ } }
+			set_variable = { name = ffcs_lm_mark_v2 value = 1 }
+		}
+		else = { set_variable = { name = ffcs_lm_mark_v2 value = 0 } }
+	}
+	else_if = {
+		limit = { has_variable = ffcs_lm_entitled_v2 }
+		set_variable = { name = ffcs_lm_mark_v2 value = 2 }
+	}
+	else = { set_variable = { name = ffcs_lm_mark_v2 value = 3 } }
+}
+
+# Country. Only one row per region, even if an unpaid reservation changes hands.
+ffcs_remember_landmark_v2 = {
+	if = {
+		limit = {
+			NOT = { is_target_in_variable_list = { name = ffcs_landmarks_v2 target = scope:ffcs_discovery_region } }
+		}
+		add_to_variable_list = { name = ffcs_landmarks_v2 target = scope:ffcs_discovery_region }
+	}
+	if = {
+		limit = { is_ai = no NOT = { has_journal_entry = je_ffcs_landmark_records } }
+		add_journal_entry = { type = je_ffcs_landmark_records }
+	}
+}
+
+ffcs_report_holders_v2 = {
+	every_scope_state = {
+		limit = {
+			owner = {
+				is_ai = no
+				NOT = { has_variable = ffcs_read_$ID$_v2 }
+			}
+		}
+		owner = {
+			ffcs_remember_landmark_v2 = yes
+			set_variable = ffcs_read_$ID$_v2
+			if = {
+				limit = { OR = { NOT = { exists = scope:ffcs_recipient } NOT = { this = scope:ffcs_recipient } } }
+				trigger_event = { id = ffcs_landmark_report.$ID$ }
+			}
+		}
+	}
+}
+
+ffcs_release_landmark_v2 = {
+	# Invalidate both the initial window and any retry. Never erase the serial.
+	change_variable = { name = ffcs_lm_ticket_v2 add = 1 }
+	remove_variable = ffcs_landmark_claimed_v1
+	remove_variable = ffcs_lm_phase_v2
+	remove_variable = ffcs_lm_winner_v2
+	remove_variable = ffcs_lm_due_v2
+	remove_variable = ffcs_lm_entered_v2
+	remove_variable = ffcs_lm_retry_v2
+	remove_variable = ffcs_lm_missing_v2
+	ordered_scope_state = {
+		limit = {
+			has_variable = ffcs_arrival_v2
+			has_variable = ffcs_settlement_sponsor_v1
+			var:ffcs_settlement_sponsor_v1 = owner
+			var:ffcs_settlement_progress_v1 >= 50
+			owner = { is_country_alive = yes }
+		}
+		order_by = { value = var:ffcs_arrival_v2 multiply = -1 }
+		position = 0
+		check_range_bounds = no
+		owner = { save_temporary_scope_as = ffcs_settlement_sponsor }
+		set_local_variable = { name = ffcs_project value = var:ffcs_project_number_v2 }
+		set_local_variable = { name = ffcs_source value = 3 }
+		state_region = { ffcs_offer_landmark_v1 = { ID = $ID$ } }
+	}
+}
+
+ffcs_audit_landmark_v2 = {
+	save_scope_as = ffcs_discovery_region
+	clear_saved_scope = ffcs_recipient
+	if = {
+		limit = { ffcs_lm_alive_v2 = yes }
+		var:ffcs_lm_winner_v2 = { save_scope_as = ffcs_recipient }
+		remove_variable = ffcs_lm_missing_v2
+		save_scope_value_as = { name = ffcs_ticket value = var:ffcs_lm_ticket_v2 }
+		if = {
+			limit = { var:ffcs_lm_phase_v2 < 3 ffcs_calendar_v2 >= var:ffcs_lm_due_v2 NOT = { has_variable = ffcs_lm_grace_v2 } }
+			if = {
+				limit = { var:ffcs_lm_phase_v2 = 1 NOT = { has_variable = ffcs_lm_retry_v2 } }
+				set_variable = { name = ffcs_lm_retry_v2 value = ffcs_calendar_v2 }
+				ffcs_send_landmark_v2 = { ID = $ID$ }
+			}
+			else = {
+				# No receipt uses the original reservation snapshot. Never synthesize an entry date.
+				set_variable = { name = ffcs_lm_default_v2 value = var:ffcs_lm_phase_v2 }
+				set_variable = { name = ffcs_lm_phase_v2 value = 2 }
+				scope:ffcs_recipient = { ffcs_choose_landmark_v2 = { ID = $ID$ PICK = 1 REWARD = $FIRST$ } }
+			}
+		}
+		else_if = {
+			limit = { var:ffcs_lm_phase_v2 = 3 }
+			if = {
+				limit = { has_variable = ffcs_lm_pick_v2 var:ffcs_lm_pick_v2 = 1 }
+				ffcs_settle_landmark_v2 = { ID = $ID$ REWARD = $FIRST$ }
+			}
+			else_if = {
+				limit = { has_variable = ffcs_lm_pick_v2 var:ffcs_lm_pick_v2 = 2 }
+				ffcs_settle_landmark_v2 = { ID = $ID$ REWARD = $SECOND$ }
+			}
+			else = { set_variable = { name = ffcs_lm_phase_v2 value = 5 } }
+		}
+	}
+	else_if = {
+		limit = {
+			var:ffcs_lm_phase_v2 < 3
+			NOT = { has_variable = ffcs_lm_pick_v2 }
+			NOT = { has_variable = ffcs_lm_national_v2 }
+			NOT = { has_variable = ffcs_lm_local_v2 }
+			NOT = { has_variable = ffcs_work_hazmat_v2 }
+			NOT = { has_variable = ffcs_work_hydro_v2 }
+			NOT = { has_variable = ffcs_lm_entitled_v2 }
+		}
+		if = {
+			limit = { NOT = { has_variable = ffcs_lm_missing_v2 } }
+			set_variable = { name = ffcs_lm_missing_v2 value = ffcs_calendar_v2 }
+		}
+		else_if = {
+			limit = { ffcs_calendar_v2 > var:ffcs_lm_missing_v2 }
+			ffcs_release_landmark_v2 = { ID = $ID$ }
+		}
+	}
+	else_if = {
+		limit = { var:ffcs_lm_phase_v2 < 4 }
+		set_variable = { name = ffcs_lm_phase_v2 value = 5 }
+	}
+	if = {
+		limit = { has_variable = ffcs_lm_phase_v2 }
+		ffcs_visit_landmark_v2 = { ID = $ID$ }
+	}
+	clear_saved_scope = ffcs_discovery_region
+	clear_saved_scope = ffcs_recipient
+}
+
+ffcs_visit_landmark_v2 = {
+	if = {
+		limit = { var:ffcs_lm_phase_v2 >= 4 }
+		ffcs_reconcile_mark_v2 = { ID = $ID$ }
+	}
+	ffcs_report_holders_v2 = { ID = $ID$ }
+}

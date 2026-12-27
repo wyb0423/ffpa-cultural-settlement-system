@@ -9,6 +9,12 @@ je_ffcs_cultural_settlement_overview = {
 		container = "custom_widget_container_3"
 	}
 
+	widget = {
+		gui = "gui/journal_entry_widgets/ffcs_landmarks.gui"
+		name = "widget_je_ffcs_landmark_records"
+		container = "custom_widget_container_4"
+	}
+
 	outcome = {
 		flags = { hidden invalid_outcome }
 		conclusion_desc = je_standard_failure_conclusion_desc
@@ -27,4 +33,20 @@ je_ffcs_cultural_settlement_overview = {
 	weight = 200
 	transferable = no
 	should_be_pinned_by_default_uninvolved_or_context = yes
+}
+
+je_ffcs_landmark_records = {
+	activation_description = { always = yes }
+	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
+	group = je_group_foreign_affairs
+
+	widget = {
+		gui = "gui/journal_entry_widgets/ffcs_landmarks.gui"
+		name = "widget_je_ffcs_landmark_records"
+		container = "custom_widget_container_4"
+	}
+
+	weight = 10
+	transferable = no
+	should_be_pinned_by_default_uninvolved_or_context = no
 }

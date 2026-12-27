@@ -932,8 +932,8 @@ def validate_sources(root: Path, errors: list[str]) -> None:
             errors.append("metadata id is not the stable mod id")
         if parsed.get("supported_game_version") != "1.15.*":
             errors.append("supported game version is not 1.15.*")
-        if parsed.get("version") != "0.6.0":
-            errors.append("metadata version must be 0.6.0")
+        if parsed.get("version") != "0.7.0":
+            errors.append("metadata version must be 0.7.0")
         core = [dep.get("version") for dep in parsed.get("relationships", [])
                 if dep.get("id") == "com.wyb.2050-firefall-core-balance" and dep.get("rel_type") == "dependency"]
         if core != ["1.2.*"]:
@@ -1212,7 +1212,7 @@ def validate_pulses(on_action_tokens: list[str], errors: list[str]) -> None:
         "if = { limit = { NOT = { has_variable = ffcs_active_settlement_count_v1 } } clear_variable_list = ffcs_active_settlement_states_v1 } "
         "else_if = { limit = { var:ffcs_active_settlement_count_v1 < 1 } remove_variable = ffcs_active_settlement_count_v1 "
         "clear_variable_list = ffcs_active_settlement_states_v1 }",
-        "on_state_owner_change = { on_actions = { ffcs_cancel_project_on_owner_change_v1 ffcs_reconcile_region_on_owner_change_v2 } }",
+        "on_state_owner_change = { on_actions = { ffcs_cancel_project_on_owner_change_v1 ffcs_reconcile_region_on_owner_change_v2 delay = { days = 1 } ffcs_landmark_after_transfer_v2 } }",
         "var:ffcs_settlement_sponsor_v1 ?= owner",
         "ffcs_cancel_settlement_project_v1 = { REASON = OWNER_CHANGED }",
         "ffcs_reconcile_region_on_owner_change_v2 = { trigger = { state_region = { any_scope_state = { has_variable = ffcs_settlement_sponsor_v1 has_variable = ffcs_settlement_original_owner_v1 } } }",
@@ -1819,6 +1819,60 @@ def validate_discovery_art(root, events, scenes, errors):
                 errors.append(str(exc))
 
 
+def validate_landmark_records(root, scenes, errors):
+    """Validate both text surfaces and ensure reader events never dispatch a reward."""
+    reports = root / "events/ffcs_landmark_reports.txt"
+    journal = (root / "common/journal_entries/ffcs_settlement_journal_entries.txt").read_text()
+    widget = (root / "gui/journal_entry_widgets/ffcs_landmarks.gui").read_text()
+    custom = (root / "common/customizable_localization/ffcs_landmarks.txt").read_text()
+    custom += (root / "common/customizable_localization/ffcs_record_catalog.txt").read_text()
+    if journal.count('name = "widget_je_ffcs_landmark_records"') != 2 or not all(
+            t in widget for t in ("Scope.GetStateRegion", "ffcs_history_detail", "GetList('ffcs_landmarks_v2')")):
+        errors.append("missing landmark history view or entry point")
+    if set(top_level_keys(reports)) != {f"ffcs_landmark_report.{n}" for n in range(101, 121)}:
+        errors.append("expected 20 read-only landmark reports")
+    scripts = script_tokens(reports.read_text())
+    required = {"je_ffcs_landmark_records", "je_ffcs_landmark_records_reason", "je_ffcs_landmark_records_status",
+                "ffcs_acknowledge_record", "ffcs_record_status", "ffcs_record_gone",
+                "ffcs_history_owner", "ffcs_history_title", "ffcs_history_status", "ffcs_history_detail",
+                "ffcs_history_winner", "ffcs_report_winner", "ffcs_report_detail"}
+    required.update(f"notification_ffcs_landmark_result_{k}" for k in ("name", "desc", "tooltip"))
+    required.update(re.findall(r"localization_key = (ffcs_record_\w+)", custom))
+    for n in range(101, 121):
+        name = f"ffcs_landmark_report.{n}"
+        required.add(name + ".d")
+        try:
+            body = extract_definition(scripts, name, reports)
+        except ValueError as exc:
+            errors.append(str(exc))
+            continue
+        if (not find_token_sequence(body, ["texture", "=", f'"{scenes[n].texture}"'])
+                or not find_token_sequence(body, script_tokens(
+                    "option = { name = ffcs_acknowledge_record default_option = yes }"))
+                or body.count("option") != 1 or "immediate" in body or "after" in body):
+            errors.append(f"incorrect picture or unsafe reader event {name}")
+        for suffix in "tab":
+            if custom.count(f"localization_key = ffcs_discovery.{n}.{suffix} ") != 1:
+                errors.append(f"landmark history missing title or choice {n}.{suffix}")
+    previous = None
+    for lang in ("english", "simp_chinese"):
+        folder = root / "localization" / lang
+        path = folder / f"ffcs_landmarks_l_{lang}.yml"
+        keys, bom = localization_keys(path)
+        content = path.read_text(encoding="utf-8-sig")
+        if (not bom or not content.startswith(f"l_{lang}:\n") or not required <= set(keys)
+                or any(not re.fullmatch(r' [\w.]+: "[^"]+"', line) for line in content.splitlines()[1:])):
+            errors.append(f"{path.name}: invalid landmark text or missing {sorted(required - set(keys))}")
+        all_keys = Counter(k for f in folder.glob("*.yml") for k in localization_keys(f)[0])
+        refs = set(re.findall(r"\$(ffcs_\w+)\$", content))
+        if any(all_keys[k] != 1 for k in set(keys) | refs):
+            errors.append(f"{lang}: duplicate or unresolved landmark keys")
+        if previous is not None and previous != set(keys):
+            errors.append("different English and Chinese landmark keys")
+        previous = set(keys)
+    return len(previous)
+
+
 def validate_discoveries(root: Path, errors: list[str]) -> int:
     from discovery_art import load_scenes
     from generate_discoveries import LANDMARKS, outputs
@@ -1840,9 +1894,9 @@ def validate_discoveries(root: Path, errors: list[str]) -> int:
     for key, count in event_ids.items():
         if count != 1:
             errors.append(f"duplicate event ID: {key}")
-    numbers = [*range(1, 15), *range(21, 29), *range(101, 121)]
+    numbers = [*range(1, 15), *range(21, 37), *range(101, 121)]
     if set(top_level_keys(events)) != {f"ffcs_discovery.{n}" for n in numbers}:
-        errors.append("discovery catalog must contain 14 regular, 8 environmental and 20 landmark events")
+        errors.append("discovery catalog must contain 14 regular, 16 environmental and 20 landmark events")
     regions = {f"STATE_{row[0]}" for row in LANDMARKS.values()}
     manifest = json.loads((root / "tools/generated_phase_manifest.json").read_text())
     if len(regions) != 20 or regions.difference(manifest["states"]):
@@ -1873,11 +1927,11 @@ def validate_discoveries(root: Path, errors: list[str]) -> int:
                 continue
             key, body = match.groups()
             expected = ["[SCOPE.sStateRegion('ffcs_discovery_region').GetName]"] if (
-                key.endswith(".d") and int(key.split(".")[1]) < 100
+                key.endswith(".d")
             ) else []
             if re.findall(r"\[[^]]+\]", body) != expected or body.count("#P ") != body.count("#!"):
                 errors.append(f"incorrect discovery region or formatting in {language}: {key}")
-    return len(required)
+    return len(required) + validate_landmark_records(root, scenes, errors)
 
 
 def validate_discovery_environment(root, core, errors):

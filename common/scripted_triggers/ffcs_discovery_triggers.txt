@@ -1,6 +1,6 @@
 # Country event. Resolve the current local administration again on selection.
 ffcs_holds_discovery_site_v1 = {
-	scope:ffcs_discovery_region = { any_scope_state = { owner = root } }
+	scope:ffcs_discovery_region = { any_scope_state = { owner = scope:ffcs_recipient } }
 }
 
 # Paid alternatives are optional. All countries keep the same minimum headroom.
@@ -14,14 +14,16 @@ ffcs_can_fund_lift_v1 = {
 ffcs_can_assign_staff_v1 = {
 	in_default = no
 	bureaucracy >= 150
+	ffcs_holds_discovery_site_v1 = yes
 }
 
 ffcs_can_requisition_v1 = {
 	in_default = no
 	authority >= 120
+	ffcs_holds_discovery_site_v1 = yes
 }
 
-# State region. Ordinary stories match only the original eight tiers. Landmarks use the full snapshots.
+# State region. Eight families cover twelve live tiers.
 ffcs_site_has_fallout_v1 = {
 	OR = { ffpa_env_has_nuclear_ruins = yes ffpa_env_has_nuclear_fallout = yes }
 }
@@ -35,4 +37,41 @@ ffcs_site_has_water_damage_v1 = {
 		ffpa_env_has_irrigation_decay = yes
 		ffpa_env_has_farmland_degradation = yes
 	}
+}
+ffcs_site_has_war_ruins_v1 = { ffpa_env_has_war_ruins = yes }
+ffcs_site_has_war_scarred_v1 = { ffpa_env_has_war_scarred = yes }
+ffcs_site_has_minefield_uxo_v1 = { ffpa_env_has_minefield_uxo = yes }
+ffcs_site_has_saline_desert_v1 = { ffpa_env_has_saline_desert = yes }
+
+ffcs_valid_report_v2 = {
+	exists = scope:ffcs_discovery_region
+	exists = scope:ffcs_recipient
+	exists = scope:ffcs_ticket
+	this = scope:ffcs_recipient
+	has_variable = ffcs_discovery_pending_v1
+	has_variable = ffcs_report_phase_v2
+	var:ffcs_report_phase_v2 = $PHASE$
+	var:ffcs_report_id_v2 = $ID$
+	var:ffcs_report_region_v2 = scope:ffcs_discovery_region
+	var:ffcs_count_sent_v2 = scope:ffcs_ticket
+}
+
+ffcs_valid_landmark_v2 = {
+	exists = scope:ffcs_discovery_region
+	exists = scope:ffcs_ticket
+	exists = scope:ffcs_recipient
+	this = scope:ffcs_recipient
+	scope:ffcs_discovery_region = {
+		has_variable = ffcs_landmark_claimed_v1
+		has_variable = ffcs_lm_phase_v2
+		var:ffcs_lm_phase_v2 = $PHASE$
+		var:ffcs_lm_id_v2 = $ID$
+		var:ffcs_lm_ticket_v2 = scope:ffcs_ticket
+		var:ffcs_lm_winner_v2 = scope:ffcs_recipient
+	}
+}
+
+ffcs_lm_alive_v2 = {
+	exists = var:ffcs_lm_winner_v2
+	var:ffcs_lm_winner_v2 = { is_country_alive = yes }
 }

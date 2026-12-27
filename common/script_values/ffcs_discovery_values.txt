@@ -31,3 +31,12 @@ ffcs_hydro_tier_v1 = {
 	else_if = { limit = { ffpa_env_has_farmland_degradation = yes } value = 3 }
 	else_if = { limit = { ffpa_env_has_saline_desert = yes } value = 4 }
 }
+
+# January is month zero. Saved dates are month ordinals, independent of pulse order.
+ffcs_calendar_v2 = { value = year multiply = 12 add = month }
+ffcs_discovery_year_v2 = { value = var:ffcs_reserved_v2 divide = 12 floor = yes }
+ffcs_discovery_month_v2 = { value = var:ffcs_reserved_v2 modulo = 12 add = 1 }
+ffcs_living_discoverer_v2 = {
+	value = 0
+	if = { limit = { ffcs_lm_alive_v2 = yes } value = 1 }
+}

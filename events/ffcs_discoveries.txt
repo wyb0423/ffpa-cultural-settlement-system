@@ -10,19 +10,20 @@ ffcs_discovery.1 = {
 	event_image = { video = "unspecific_factory_closed" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = { ffcs_valid_report_v2 = { ID = 1 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 1 } }
 
 	option = {
 		name = ffcs_discovery.1.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		add_treasury = ffcs_salvage_v1
+		ffcs_choose_report_v2 = { ID = 1 PICK = 1 REWARD = cash TRACK = general }
 	}
 
 	option = {
 		name = ffcs_discovery.1.b
 		ai_chance = { base = 5 }
-		add_investment_pool = ffcs_private_salvage_v1
+		ffcs_choose_report_v2 = { ID = 1 PICK = 2 REWARD = private TRACK = general }
 	}
 
 	option = {
@@ -34,15 +35,12 @@ ffcs_discovery.1 = {
 		}
 		if = {
 			limit = { ffcs_can_fund_lift_v1 = yes }
-			add_treasury = ffcs_lift_cost_v1
-			add_investment_pool = ffcs_major_private_v1
-			ffcs_local_bonus_v1 = { BONUS = ffcs_refitting }
+			ffcs_choose_report_v2 = { ID = 1 PICK = 3 REWARD = lift TRACK = general }
 		}
 		else = {
-			add_treasury = ffcs_salvage_v1
+			ffcs_choose_report_v2 = { ID = 1 PICK = 1 REWARD = cash TRACK = general }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.2 = {
@@ -54,19 +52,20 @@ ffcs_discovery.2 = {
 	event_image = { video = "unspecific_gears_pistons" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = { ffcs_valid_report_v2 = { ID = 2 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 2 } }
 
 	option = {
 		name = ffcs_discovery.2.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		add_investment_pool = ffcs_private_salvage_v1
+		ffcs_choose_report_v2 = { ID = 2 PICK = 1 REWARD = private TRACK = general }
 	}
 
 	option = {
 		name = ffcs_discovery.2.b
 		ai_chance = { base = 5 }
-		ffcs_local_bonus_v1 = { BONUS = ffcs_refitting }
+		ffcs_choose_report_v2 = { ID = 2 PICK = 2 REWARD = build TRACK = general }
 	}
 
 	option = {
@@ -78,15 +77,12 @@ ffcs_discovery.2 = {
 		}
 		if = {
 			limit = { ffcs_can_fund_lift_v1 = yes }
-			add_treasury = ffcs_lift_cost_v1
-			add_investment_pool = ffcs_major_private_v1
-			ffcs_local_bonus_v1 = { BONUS = ffcs_refitting }
+			ffcs_choose_report_v2 = { ID = 2 PICK = 3 REWARD = lift TRACK = general }
 		}
 		else = {
-			add_investment_pool = ffcs_private_salvage_v1
+			ffcs_choose_report_v2 = { ID = 2 PICK = 1 REWARD = private TRACK = general }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.3 = {
@@ -98,21 +94,21 @@ ffcs_discovery.3 = {
 	event_image = { video = "unspecific_gears_pistons" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = { ffcs_valid_report_v2 = { ID = 3 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 3 } }
 
 	option = {
 		name = ffcs_discovery.3.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		add_treasury = ffcs_salvage_v1
+		ffcs_choose_report_v2 = { ID = 3 PICK = 1 REWARD = cash TRACK = general }
 	}
 
 	option = {
 		name = ffcs_discovery.3.b
 		ai_chance = { base = 5 }
-		ffcs_local_bonus_v1 = { BONUS = ffcs_machine_pool }
+		ffcs_choose_report_v2 = { ID = 3 PICK = 2 REWARD = industry TRACK = general }
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.4 = {
@@ -124,19 +120,20 @@ ffcs_discovery.4 = {
 	event_image = { video = "unspecific_factory_closed" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = { ffcs_valid_report_v2 = { ID = 4 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 4 } }
 
 	option = {
 		name = ffcs_discovery.4.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		add_investment_pool = ffcs_private_salvage_v1
+		ffcs_choose_report_v2 = { ID = 4 PICK = 1 REWARD = private TRACK = general }
 	}
 
 	option = {
 		name = ffcs_discovery.4.b
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
+		ffcs_choose_report_v2 = { ID = 4 PICK = 2 REWARD = study TRACK = general }
 	}
 
 	option = {
@@ -148,15 +145,12 @@ ffcs_discovery.4 = {
 		}
 		if = {
 			limit = { ffcs_can_requisition_v1 = yes }
-			add_modifier = { name = ffcs_priority_order months = 6 }
-			ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-			add_investment_pool = ffcs_private_salvage_v1
+			ffcs_choose_report_v2 = { ID = 4 PICK = 3 REWARD = cordon TRACK = general }
 		}
 		else = {
-			add_investment_pool = ffcs_private_salvage_v1
+			ffcs_choose_report_v2 = { ID = 4 PICK = 1 REWARD = private TRACK = general }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.5 = {
@@ -168,19 +162,20 @@ ffcs_discovery.5 = {
 	event_image = { video = "unspecific_trains" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = { ffcs_valid_report_v2 = { ID = 5 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 5 } }
 
 	option = {
 		name = ffcs_discovery.5.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		add_treasury = ffcs_salvage_v1
+		ffcs_choose_report_v2 = { ID = 5 PICK = 1 REWARD = cash TRACK = general }
 	}
 
 	option = {
 		name = ffcs_discovery.5.b
 		ai_chance = { base = 5 }
-		ffcs_local_bonus_v1 = { BONUS = ffcs_refitting }
+		ffcs_choose_report_v2 = { ID = 5 PICK = 2 REWARD = build TRACK = general }
 	}
 
 	option = {
@@ -192,15 +187,12 @@ ffcs_discovery.5 = {
 		}
 		if = {
 			limit = { ffcs_can_fund_lift_v1 = yes }
-			add_treasury = ffcs_lift_cost_v1
-			add_investment_pool = ffcs_major_private_v1
-			ffcs_local_bonus_v1 = { BONUS = ffcs_refitting }
+			ffcs_choose_report_v2 = { ID = 5 PICK = 3 REWARD = lift TRACK = general }
 		}
 		else = {
-			add_treasury = ffcs_salvage_v1
+			ffcs_choose_report_v2 = { ID = 5 PICK = 1 REWARD = cash TRACK = general }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.6 = {
@@ -212,19 +204,20 @@ ffcs_discovery.6 = {
 	event_image = { video = "unspecific_gears_pistons" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = { ffcs_valid_report_v2 = { ID = 6 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 6 } }
 
 	option = {
 		name = ffcs_discovery.6.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_recruit_v1 = { JOB = machinists SIZE = ffcs_workshop_v1 FALLBACK = ffcs_salvage_v1 }
+		ffcs_choose_report_v2 = { ID = 6 PICK = 1 REWARD = machinists TRACK = general }
 	}
 
 	option = {
 		name = ffcs_discovery.6.b
 		ai_chance = { base = 5 }
-		ffcs_local_bonus_v1 = { BONUS = ffcs_machine_pool }
+		ffcs_choose_report_v2 = { ID = 6 PICK = 2 REWARD = industry TRACK = general }
 	}
 
 	option = {
@@ -236,15 +229,12 @@ ffcs_discovery.6 = {
 		}
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
-			add_modifier = { name = ffcs_seconded_staff months = 6 }
-			ffcs_recruit_v1 = { JOB = machinists SIZE = ffcs_institute_v1 FALLBACK = ffcs_major_salvage_v1 }
-			add_treasury = ffcs_salvage_v1
+			ffcs_choose_report_v2 = { ID = 6 PICK = 3 REWARD = register TRACK = general }
 		}
 		else = {
-			ffcs_recruit_v1 = { JOB = machinists SIZE = ffcs_workshop_v1 FALLBACK = ffcs_salvage_v1 }
+			ffcs_choose_report_v2 = { ID = 6 PICK = 1 REWARD = machinists TRACK = general }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.7 = {
@@ -256,19 +246,20 @@ ffcs_discovery.7 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_repair_yard_delegates_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = { ffcs_valid_report_v2 = { ID = 7 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 7 } }
 
 	option = {
 		name = ffcs_discovery.7.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_recruit_v1 = { JOB = laborers SIZE = ffcs_workshop_v1 FALLBACK = ffcs_salvage_v1 }
+		ffcs_choose_report_v2 = { ID = 7 PICK = 1 REWARD = laborers TRACK = general }
 	}
 
 	option = {
 		name = ffcs_discovery.7.b
 		ai_chance = { base = 5 }
-		add_investment_pool = ffcs_private_salvage_v1
+		ffcs_choose_report_v2 = { ID = 7 PICK = 2 REWARD = private TRACK = general }
 	}
 
 	option = {
@@ -280,15 +271,12 @@ ffcs_discovery.7 = {
 		}
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
-			add_modifier = { name = ffcs_seconded_staff months = 6 }
-			ffcs_recruit_v1 = { JOB = machinists SIZE = ffcs_institute_v1 FALLBACK = ffcs_major_salvage_v1 }
-			add_treasury = ffcs_salvage_v1
+			ffcs_choose_report_v2 = { ID = 7 PICK = 3 REWARD = register TRACK = general }
 		}
 		else = {
-			ffcs_recruit_v1 = { JOB = laborers SIZE = ffcs_workshop_v1 FALLBACK = ffcs_salvage_v1 }
+			ffcs_choose_report_v2 = { ID = 7 PICK = 1 REWARD = laborers TRACK = general }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.8 = {
@@ -300,19 +288,20 @@ ffcs_discovery.8 = {
 	event_image = { video = "middleeast_engineer_blueprint" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = { ffcs_valid_report_v2 = { ID = 8 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 8 } }
 
 	option = {
 		name = ffcs_discovery.8.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_recruit_v1 = { JOB = engineers SIZE = ffcs_workshop_v1 FALLBACK = ffcs_salvage_v1 }
+		ffcs_choose_report_v2 = { ID = 8 PICK = 1 REWARD = engineers TRACK = general }
 	}
 
 	option = {
 		name = ffcs_discovery.8.b
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
+		ffcs_choose_report_v2 = { ID = 8 PICK = 2 REWARD = study TRACK = general }
 	}
 
 	option = {
@@ -324,15 +313,12 @@ ffcs_discovery.8 = {
 		}
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
-			add_modifier = { name = ffcs_seconded_staff months = 6 }
-			ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-			add_treasury = ffcs_salvage_v1
+			ffcs_choose_report_v2 = { ID = 8 PICK = 3 REWARD = index TRACK = general }
 		}
 		else = {
-			ffcs_recruit_v1 = { JOB = engineers SIZE = ffcs_workshop_v1 FALLBACK = ffcs_salvage_v1 }
+			ffcs_choose_report_v2 = { ID = 8 PICK = 1 REWARD = engineers TRACK = general }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.9 = {
@@ -344,19 +330,20 @@ ffcs_discovery.9 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_clinic_upper_floor_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = { ffcs_valid_report_v2 = { ID = 9 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 9 } }
 
 	option = {
 		name = ffcs_discovery.9.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_local_bonus_v1 = { BONUS = ffcs_family_passage }
+		ffcs_choose_report_v2 = { ID = 9 PICK = 1 REWARD = welcome TRACK = general }
 	}
 
 	option = {
 		name = ffcs_discovery.9.b
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
+		ffcs_choose_report_v2 = { ID = 9 PICK = 2 REWARD = study TRACK = general }
 	}
 
 	option = {
@@ -368,15 +355,12 @@ ffcs_discovery.9 = {
 		}
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
-			add_modifier = { name = ffcs_seconded_staff months = 6 }
-			ffcs_recruit_v1 = { JOB = machinists SIZE = ffcs_institute_v1 FALLBACK = ffcs_major_salvage_v1 }
-			add_treasury = ffcs_salvage_v1
+			ffcs_choose_report_v2 = { ID = 9 PICK = 3 REWARD = register TRACK = general }
 		}
 		else = {
-			ffcs_local_bonus_v1 = { BONUS = ffcs_family_passage }
+			ffcs_choose_report_v2 = { ID = 9 PICK = 1 REWARD = welcome TRACK = general }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.10 = {
@@ -388,19 +372,20 @@ ffcs_discovery.10 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_line_check_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = { ffcs_valid_report_v2 = { ID = 10 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 10 } }
 
 	option = {
 		name = ffcs_discovery.10.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_recruit_v1 = { JOB = machinists SIZE = ffcs_workshop_v1 FALLBACK = ffcs_salvage_v1 }
+		ffcs_choose_report_v2 = { ID = 10 PICK = 1 REWARD = machinists TRACK = general }
 	}
 
 	option = {
 		name = ffcs_discovery.10.b
 		ai_chance = { base = 5 }
-		ffcs_local_bonus_v1 = { BONUS = ffcs_family_passage }
+		ffcs_choose_report_v2 = { ID = 10 PICK = 2 REWARD = welcome TRACK = general }
 	}
 
 	option = {
@@ -412,15 +397,12 @@ ffcs_discovery.10 = {
 		}
 		if = {
 			limit = { ffcs_can_requisition_v1 = yes }
-			add_modifier = { name = ffcs_priority_order months = 6 }
-			ffcs_recruit_v1 = { JOB = engineers SIZE = ffcs_institute_v1 FALLBACK = ffcs_major_salvage_v1 }
-			ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
+			ffcs_choose_report_v2 = { ID = 10 PICK = 3 REWARD = priority TRACK = general }
 		}
 		else = {
-			ffcs_recruit_v1 = { JOB = machinists SIZE = ffcs_workshop_v1 FALLBACK = ffcs_salvage_v1 }
+			ffcs_choose_report_v2 = { ID = 10 PICK = 1 REWARD = machinists TRACK = general }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.11 = {
@@ -432,24 +414,20 @@ ffcs_discovery.11 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_microfilm_reader_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = { ffcs_valid_report_v2 = { ID = 11 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 11 } }
 
 	option = {
 		name = ffcs_discovery.11.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
+		ffcs_choose_report_v2 = { ID = 11 PICK = 1 REWARD = study TRACK = general }
 	}
 
 	option = {
 		name = ffcs_discovery.11.b
 		ai_chance = { base = 5 }
-		add_treasury = ffcs_spares_v1
-		if = {
-			limit = { has_researchable_technology = yes }
-			add_modifier = { name = ffcs_open_manuals months = 12 }
-		}
-		else = { add_investment_pool = ffcs_private_salvage_v1 }
+		ffcs_choose_report_v2 = { ID = 11 PICK = 2 REWARD = spread TRACK = general }
 	}
 
 	option = {
@@ -461,15 +439,12 @@ ffcs_discovery.11 = {
 		}
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
-			add_modifier = { name = ffcs_seconded_staff months = 6 }
-			ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-			add_treasury = ffcs_salvage_v1
+			ffcs_choose_report_v2 = { ID = 11 PICK = 3 REWARD = index TRACK = general }
 		}
 		else = {
-			ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
+			ffcs_choose_report_v2 = { ID = 11 PICK = 1 REWARD = study TRACK = general }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.12 = {
@@ -481,21 +456,21 @@ ffcs_discovery.12 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_core_boxes_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = { ffcs_valid_report_v2 = { ID = 12 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 12 } }
 
 	option = {
 		name = ffcs_discovery.12.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
+		ffcs_choose_report_v2 = { ID = 12 PICK = 1 REWARD = study TRACK = general }
 	}
 
 	option = {
 		name = ffcs_discovery.12.b
 		ai_chance = { base = 5 }
-		add_investment_pool = ffcs_private_salvage_v1
+		ffcs_choose_report_v2 = { ID = 12 PICK = 2 REWARD = private TRACK = general }
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.13 = {
@@ -507,19 +482,20 @@ ffcs_discovery.13 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_valley_frost_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = { ffcs_valid_report_v2 = { ID = 13 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 13 } }
 
 	option = {
 		name = ffcs_discovery.13.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
+		ffcs_choose_report_v2 = { ID = 13 PICK = 1 REWARD = study TRACK = general }
 	}
 
 	option = {
 		name = ffcs_discovery.13.b
 		ai_chance = { base = 5 }
-		ffcs_local_bonus_v1 = { BONUS = ffcs_field_trials }
+		ffcs_choose_report_v2 = { ID = 13 PICK = 2 REWARD = farm TRACK = general }
 	}
 
 	option = {
@@ -531,15 +507,12 @@ ffcs_discovery.13 = {
 		}
 		if = {
 			limit = { ffcs_can_requisition_v1 = yes }
-			add_modifier = { name = ffcs_priority_order months = 6 }
-			ffcs_recruit_v1 = { JOB = engineers SIZE = ffcs_institute_v1 FALLBACK = ffcs_major_salvage_v1 }
-			ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
+			ffcs_choose_report_v2 = { ID = 13 PICK = 3 REWARD = priority TRACK = general }
 		}
 		else = {
-			ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
+			ffcs_choose_report_v2 = { ID = 13 PICK = 1 REWARD = study TRACK = general }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.14 = {
@@ -551,24 +524,20 @@ ffcs_discovery.14 = {
 	event_image = { video = "unspecific_gears_pistons" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
+	trigger = { ffcs_valid_report_v2 = { ID = 14 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 14 } }
 
 	option = {
 		name = ffcs_discovery.14.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		add_treasury = ffcs_spares_v1
-		if = {
-			limit = { has_researchable_technology = yes }
-			add_modifier = { name = ffcs_open_manuals months = 12 }
-		}
-		else = { add_investment_pool = ffcs_private_salvage_v1 }
+		ffcs_choose_report_v2 = { ID = 14 PICK = 1 REWARD = spread TRACK = general }
 	}
 
 	option = {
 		name = ffcs_discovery.14.b
 		ai_chance = { base = 5 }
-		ffcs_recruit_v1 = { JOB = machinists SIZE = ffcs_workshop_v1 FALLBACK = ffcs_salvage_v1 }
+		ffcs_choose_report_v2 = { ID = 14 PICK = 2 REWARD = machinists TRACK = general }
 	}
 
 	option = {
@@ -580,20 +549,12 @@ ffcs_discovery.14 = {
 		}
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
-			add_modifier = { name = ffcs_seconded_staff months = 6 }
-			ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-			add_treasury = ffcs_salvage_v1
+			ffcs_choose_report_v2 = { ID = 14 PICK = 3 REWARD = index TRACK = general }
 		}
 		else = {
-			add_treasury = ffcs_spares_v1
-			if = {
-				limit = { has_researchable_technology = yes }
-				add_modifier = { name = ffcs_open_manuals months = 12 }
-			}
-			else = { add_investment_pool = ffcs_private_salvage_v1 }
+			ffcs_choose_report_v2 = { ID = 14 PICK = 1 REWARD = spread TRACK = general }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.21 = {
@@ -605,26 +566,20 @@ ffcs_discovery.21 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_shelter_air_duct_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_report_v2 = { ID = 21 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 21 } }
 
 	option = {
 		name = ffcs_discovery.21.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
-		}
+		ffcs_choose_report_v2 = { ID = 21 PICK = 1 REWARD = study TRACK = hazmat }
 	}
 
 	option = {
 		name = ffcs_discovery.21.b
 		ai_chance = { base = 5 }
-		add_treasury = ffcs_salvage_v1
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
-		}
+		ffcs_choose_report_v2 = { ID = 21 PICK = 2 REWARD = cash TRACK = hazmat }
 	}
 
 	option = {
@@ -636,18 +591,12 @@ ffcs_discovery.21 = {
 		}
 		if = {
 			limit = { ffcs_can_requisition_v1 = yes }
-			add_modifier = { name = ffcs_priority_order months = 6 }
-			ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-			add_investment_pool = ffcs_private_salvage_v1
+			ffcs_choose_report_v2 = { ID = 21 PICK = 3 REWARD = cordon TRACK = hazmat }
 		}
 		else = {
-			ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
-		}
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
+			ffcs_choose_report_v2 = { ID = 21 PICK = 1 REWARD = study TRACK = hazmat }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.22 = {
@@ -659,26 +608,20 @@ ffcs_discovery.22 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_survey_bicycle_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_report_v2 = { ID = 22 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 22 } }
 
 	option = {
 		name = ffcs_discovery.22.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_local_bonus_v1 = { BONUS = ffcs_refitting }
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
-		}
+		ffcs_choose_report_v2 = { ID = 22 PICK = 1 REWARD = build TRACK = hazmat }
 	}
 
 	option = {
 		name = ffcs_discovery.22.b
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
-		}
+		ffcs_choose_report_v2 = { ID = 22 PICK = 2 REWARD = study TRACK = hazmat }
 	}
 
 	option = {
@@ -690,18 +633,12 @@ ffcs_discovery.22 = {
 		}
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
-			add_modifier = { name = ffcs_seconded_staff months = 6 }
-			ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-			add_treasury = ffcs_salvage_v1
+			ffcs_choose_report_v2 = { ID = 22 PICK = 3 REWARD = index TRACK = hazmat }
 		}
 		else = {
-			ffcs_local_bonus_v1 = { BONUS = ffcs_refitting }
-		}
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
+			ffcs_choose_report_v2 = { ID = 22 PICK = 1 REWARD = build TRACK = hazmat }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.23 = {
@@ -713,26 +650,20 @@ ffcs_discovery.23 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_perimeter_watch_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_report_v2 = { ID = 23 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 23 } }
 
 	option = {
 		name = ffcs_discovery.23.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
-		}
+		ffcs_choose_report_v2 = { ID = 23 PICK = 1 REWARD = study TRACK = hazmat }
 	}
 
 	option = {
 		name = ffcs_discovery.23.b
 		ai_chance = { base = 5 }
-		ffcs_recruit_v1 = { JOB = engineers SIZE = ffcs_workshop_v1 FALLBACK = ffcs_salvage_v1 }
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
-		}
+		ffcs_choose_report_v2 = { ID = 23 PICK = 2 REWARD = engineers TRACK = hazmat }
 	}
 
 	option = {
@@ -744,18 +675,12 @@ ffcs_discovery.23 = {
 		}
 		if = {
 			limit = { ffcs_can_requisition_v1 = yes }
-			add_modifier = { name = ffcs_priority_order months = 6 }
-			ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-			add_investment_pool = ffcs_private_salvage_v1
+			ffcs_choose_report_v2 = { ID = 23 PICK = 3 REWARD = cordon TRACK = hazmat }
 		}
 		else = {
-			ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
-		}
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
+			ffcs_choose_report_v2 = { ID = 23 PICK = 1 REWARD = study TRACK = hazmat }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.24 = {
@@ -767,26 +692,20 @@ ffcs_discovery.24 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_evacuation_cases_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_report_v2 = { ID = 24 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 24 } }
 
 	option = {
 		name = ffcs_discovery.24.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		add_investment_pool = ffcs_private_salvage_v1
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
-		}
+		ffcs_choose_report_v2 = { ID = 24 PICK = 1 REWARD = private TRACK = hazmat }
 	}
 
 	option = {
 		name = ffcs_discovery.24.b
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
-		}
+		ffcs_choose_report_v2 = { ID = 24 PICK = 2 REWARD = study TRACK = hazmat }
 	}
 
 	option = {
@@ -798,18 +717,12 @@ ffcs_discovery.24 = {
 		}
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
-			add_modifier = { name = ffcs_seconded_staff months = 6 }
-			ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-			add_treasury = ffcs_salvage_v1
+			ffcs_choose_report_v2 = { ID = 24 PICK = 3 REWARD = index TRACK = hazmat }
 		}
 		else = {
-			add_investment_pool = ffcs_private_salvage_v1
-		}
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
+			ffcs_choose_report_v2 = { ID = 24 PICK = 1 REWARD = private TRACK = hazmat }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.25 = {
@@ -821,26 +734,20 @@ ffcs_discovery.25 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_tank_weighbridge_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_report_v2 = { ID = 25 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 25 } }
 
 	option = {
 		name = ffcs_discovery.25.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		add_treasury = ffcs_salvage_v1
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
-		}
+		ffcs_choose_report_v2 = { ID = 25 PICK = 1 REWARD = cash TRACK = hazmat }
 	}
 
 	option = {
 		name = ffcs_discovery.25.b
 		ai_chance = { base = 5 }
-		add_investment_pool = ffcs_private_salvage_v1
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
-		}
+		ffcs_choose_report_v2 = { ID = 25 PICK = 2 REWARD = private TRACK = hazmat }
 	}
 
 	option = {
@@ -852,18 +759,12 @@ ffcs_discovery.25 = {
 		}
 		if = {
 			limit = { ffcs_can_fund_lift_v1 = yes }
-			add_treasury = ffcs_lift_cost_v1
-			add_investment_pool = ffcs_major_private_v1
-			ffcs_local_bonus_v1 = { BONUS = ffcs_refitting }
+			ffcs_choose_report_v2 = { ID = 25 PICK = 3 REWARD = lift TRACK = hazmat }
 		}
 		else = {
-			add_treasury = ffcs_salvage_v1
-		}
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
+			ffcs_choose_report_v2 = { ID = 25 PICK = 1 REWARD = cash TRACK = hazmat }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.26 = {
@@ -875,26 +776,20 @@ ffcs_discovery.26 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_valve_tags_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_report_v2 = { ID = 26 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 26 } }
 
 	option = {
 		name = ffcs_discovery.26.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_local_bonus_v1 = { BONUS = ffcs_machine_pool }
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
-		}
+		ffcs_choose_report_v2 = { ID = 26 PICK = 1 REWARD = industry TRACK = hazmat }
 	}
 
 	option = {
 		name = ffcs_discovery.26.b
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
-		}
+		ffcs_choose_report_v2 = { ID = 26 PICK = 2 REWARD = study TRACK = hazmat }
 	}
 
 	option = {
@@ -906,18 +801,12 @@ ffcs_discovery.26 = {
 		}
 		if = {
 			limit = { ffcs_can_requisition_v1 = yes }
-			add_modifier = { name = ffcs_priority_order months = 6 }
-			ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-			add_investment_pool = ffcs_private_salvage_v1
+			ffcs_choose_report_v2 = { ID = 26 PICK = 3 REWARD = cordon TRACK = hazmat }
 		}
 		else = {
-			ffcs_local_bonus_v1 = { BONUS = ffcs_machine_pool }
-		}
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hazmat_v1 = { MONTHS = 12 }
+			ffcs_choose_report_v2 = { ID = 26 PICK = 1 REWARD = industry TRACK = hazmat }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.27 = {
@@ -929,26 +818,20 @@ ffcs_discovery.27 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_silt_gauge_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_report_v2 = { ID = 27 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 27 } }
 
 	option = {
 		name = ffcs_discovery.27.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hydro_v1 = { MONTHS = 12 }
-		}
+		ffcs_choose_report_v2 = { ID = 27 PICK = 1 REWARD = study TRACK = hydro }
 	}
 
 	option = {
 		name = ffcs_discovery.27.b
 		ai_chance = { base = 5 }
-		ffcs_local_bonus_v1 = { BONUS = ffcs_refitting }
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hydro_v1 = { MONTHS = 12 }
-		}
+		ffcs_choose_report_v2 = { ID = 27 PICK = 2 REWARD = build TRACK = hydro }
 	}
 
 	option = {
@@ -960,18 +843,12 @@ ffcs_discovery.27 = {
 		}
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
-			add_modifier = { name = ffcs_seconded_staff months = 6 }
-			ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-			add_treasury = ffcs_salvage_v1
+			ffcs_choose_report_v2 = { ID = 27 PICK = 3 REWARD = index TRACK = hydro }
 		}
 		else = {
-			ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
-		}
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hydro_v1 = { MONTHS = 12 }
+			ffcs_choose_report_v2 = { ID = 27 PICK = 1 REWARD = study TRACK = hydro }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
 }
 
 ffcs_discovery.28 = {
@@ -983,26 +860,20 @@ ffcs_discovery.28 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_field_trial_bags_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_report_v2 = { ID = 28 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 28 } }
 
 	option = {
 		name = ffcs_discovery.28.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_local_bonus_v1 = { BONUS = ffcs_field_trials }
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hydro_v1 = { MONTHS = 12 }
-		}
+		ffcs_choose_report_v2 = { ID = 28 PICK = 1 REWARD = farm TRACK = hydro }
 	}
 
 	option = {
 		name = ffcs_discovery.28.b
 		ai_chance = { base = 5 }
-		add_investment_pool = ffcs_private_salvage_v1
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hydro_v1 = { MONTHS = 12 }
-		}
+		ffcs_choose_report_v2 = { ID = 28 PICK = 2 REWARD = private TRACK = hydro }
 	}
 
 	option = {
@@ -1014,18 +885,348 @@ ffcs_discovery.28 = {
 		}
 		if = {
 			limit = { ffcs_can_requisition_v1 = yes }
-			add_modifier = { name = ffcs_priority_order months = 6 }
-			ffcs_recruit_v1 = { JOB = engineers SIZE = ffcs_institute_v1 FALLBACK = ffcs_major_salvage_v1 }
-			ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
+			ffcs_choose_report_v2 = { ID = 28 PICK = 3 REWARD = priority TRACK = hydro }
 		}
 		else = {
-			ffcs_local_bonus_v1 = { BONUS = ffcs_field_trials }
-		}
-		scope:ffcs_discovery_region = {
-			ffcs_prepare_hydro_v1 = { MONTHS = 12 }
+			ffcs_choose_report_v2 = { ID = 28 PICK = 1 REWARD = farm TRACK = hydro }
 		}
 	}
-	after = { ffcs_finish_discovery_v1 = yes }
+}
+
+ffcs_discovery.29 = {
+	type = country_event
+	placement = ROOT
+	title = ffcs_discovery.29.t
+	desc = ffcs_discovery.29.d
+	flavor = ffcs_discovery.29.f
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_chalk_trusses_event.dds" }
+	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
+	duration = 3
+	trigger = { ffcs_valid_report_v2 = { ID = 29 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 29 } }
+
+	option = {
+		name = ffcs_discovery.29.a
+		default_option = yes
+		ai_chance = { base = 5 }
+		ffcs_choose_report_v2 = { ID = 29 PICK = 1 REWARD = build TRACK = hazmat }
+	}
+
+	option = {
+		name = ffcs_discovery.29.b
+		ai_chance = { base = 5 }
+		ffcs_choose_report_v2 = { ID = 29 PICK = 2 REWARD = cash TRACK = hazmat }
+	}
+
+	option = {
+		name = ffcs_discovery.29.c
+		trigger = { ffcs_can_fund_lift_v1 = yes }
+		ai_chance = {
+			base = 2
+			modifier = { trigger = { ffcs_can_fund_lift_v1 = no } factor = 0 }
+		}
+		if = {
+			limit = { ffcs_can_fund_lift_v1 = yes }
+			ffcs_choose_report_v2 = { ID = 29 PICK = 3 REWARD = lift TRACK = hazmat }
+		}
+		else = {
+			ffcs_choose_report_v2 = { ID = 29 PICK = 1 REWARD = build TRACK = hazmat }
+		}
+	}
+}
+
+ffcs_discovery.30 = {
+	type = country_event
+	placement = ROOT
+	title = ffcs_discovery.30.t
+	desc = ffcs_discovery.30.d
+	flavor = ffcs_discovery.30.f
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_two_streets_event.dds" }
+	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
+	duration = 3
+	trigger = { ffcs_valid_report_v2 = { ID = 30 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 30 } }
+
+	option = {
+		name = ffcs_discovery.30.a
+		default_option = yes
+		ai_chance = { base = 5 }
+		ffcs_choose_report_v2 = { ID = 30 PICK = 1 REWARD = engineers TRACK = hazmat }
+	}
+
+	option = {
+		name = ffcs_discovery.30.b
+		ai_chance = { base = 5 }
+		ffcs_choose_report_v2 = { ID = 30 PICK = 2 REWARD = study TRACK = hazmat }
+	}
+
+	option = {
+		name = ffcs_discovery.30.c
+		trigger = { ffcs_can_assign_staff_v1 = yes }
+		ai_chance = {
+			base = 2
+			modifier = { trigger = { ffcs_can_assign_staff_v1 = no } factor = 0 }
+		}
+		if = {
+			limit = { ffcs_can_assign_staff_v1 = yes }
+			ffcs_choose_report_v2 = { ID = 30 PICK = 3 REWARD = index TRACK = hazmat }
+		}
+		else = {
+			ffcs_choose_report_v2 = { ID = 30 PICK = 1 REWARD = engineers TRACK = hazmat }
+		}
+	}
+}
+
+ffcs_discovery.31 = {
+	type = country_event
+	placement = ROOT
+	title = ffcs_discovery.31.t
+	desc = ffcs_discovery.31.d
+	flavor = ffcs_discovery.31.f
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_lathe_shift_event.dds" }
+	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
+	duration = 3
+	trigger = { ffcs_valid_report_v2 = { ID = 31 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 31 } }
+
+	option = {
+		name = ffcs_discovery.31.a
+		default_option = yes
+		ai_chance = { base = 5 }
+		ffcs_choose_report_v2 = { ID = 31 PICK = 1 REWARD = machinists TRACK = hazmat }
+	}
+
+	option = {
+		name = ffcs_discovery.31.b
+		ai_chance = { base = 5 }
+		ffcs_choose_report_v2 = { ID = 31 PICK = 2 REWARD = industry TRACK = hazmat }
+	}
+
+	option = {
+		name = ffcs_discovery.31.c
+		trigger = { ffcs_can_assign_staff_v1 = yes }
+		ai_chance = {
+			base = 2
+			modifier = { trigger = { ffcs_can_assign_staff_v1 = no } factor = 0 }
+		}
+		if = {
+			limit = { ffcs_can_assign_staff_v1 = yes }
+			ffcs_choose_report_v2 = { ID = 31 PICK = 3 REWARD = register TRACK = hazmat }
+		}
+		else = {
+			ffcs_choose_report_v2 = { ID = 31 PICK = 1 REWARD = machinists TRACK = hazmat }
+		}
+	}
+}
+
+ffcs_discovery.32 = {
+	type = country_event
+	placement = ROOT
+	title = ffcs_discovery.32.t
+	desc = ffcs_discovery.32.d
+	flavor = ffcs_discovery.32.f
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_evening_grid_event.dds" }
+	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
+	duration = 3
+	trigger = { ffcs_valid_report_v2 = { ID = 32 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 32 } }
+
+	option = {
+		name = ffcs_discovery.32.a
+		default_option = yes
+		ai_chance = { base = 5 }
+		ffcs_choose_report_v2 = { ID = 32 PICK = 1 REWARD = spread TRACK = hazmat }
+	}
+
+	option = {
+		name = ffcs_discovery.32.b
+		ai_chance = { base = 5 }
+		ffcs_choose_report_v2 = { ID = 32 PICK = 2 REWARD = private TRACK = hazmat }
+	}
+
+	option = {
+		name = ffcs_discovery.32.c
+		trigger = { ffcs_can_requisition_v1 = yes }
+		ai_chance = {
+			base = 2
+			modifier = { trigger = { ffcs_can_requisition_v1 = no } factor = 0 }
+		}
+		if = {
+			limit = { ffcs_can_requisition_v1 = yes }
+			ffcs_choose_report_v2 = { ID = 32 PICK = 3 REWARD = priority TRACK = hazmat }
+		}
+		else = {
+			ffcs_choose_report_v2 = { ID = 32 PICK = 1 REWARD = spread TRACK = hazmat }
+		}
+	}
+}
+
+ffcs_discovery.33 = {
+	type = country_event
+	placement = ROOT
+	title = ffcs_discovery.33.t
+	desc = ffcs_discovery.33.d
+	flavor = ffcs_discovery.33.f
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_extra_stops_event.dds" }
+	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
+	duration = 3
+	trigger = { ffcs_valid_report_v2 = { ID = 33 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 33 } }
+
+	option = {
+		name = ffcs_discovery.33.a
+		default_option = yes
+		ai_chance = { base = 5 }
+		ffcs_choose_report_v2 = { ID = 33 PICK = 1 REWARD = welcome TRACK = hazmat }
+	}
+
+	option = {
+		name = ffcs_discovery.33.b
+		ai_chance = { base = 5 }
+		ffcs_choose_report_v2 = { ID = 33 PICK = 2 REWARD = private TRACK = hazmat }
+	}
+
+	option = {
+		name = ffcs_discovery.33.c
+		trigger = { ffcs_can_assign_staff_v1 = yes }
+		ai_chance = {
+			base = 2
+			modifier = { trigger = { ffcs_can_assign_staff_v1 = no } factor = 0 }
+		}
+		if = {
+			limit = { ffcs_can_assign_staff_v1 = yes }
+			ffcs_choose_report_v2 = { ID = 33 PICK = 3 REWARD = register TRACK = hazmat }
+		}
+		else = {
+			ffcs_choose_report_v2 = { ID = 33 PICK = 1 REWARD = welcome TRACK = hazmat }
+		}
+	}
+}
+
+ffcs_discovery.34 = {
+	type = country_event
+	placement = ROOT
+	title = ffcs_discovery.34.t
+	desc = ffcs_discovery.34.d
+	flavor = ffcs_discovery.34.f
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_borrowed_tools_event.dds" }
+	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
+	duration = 3
+	trigger = { ffcs_valid_report_v2 = { ID = 34 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 34 } }
+
+	option = {
+		name = ffcs_discovery.34.a
+		default_option = yes
+		ai_chance = { base = 5 }
+		ffcs_choose_report_v2 = { ID = 34 PICK = 1 REWARD = private TRACK = hazmat }
+	}
+
+	option = {
+		name = ffcs_discovery.34.b
+		ai_chance = { base = 5 }
+		ffcs_choose_report_v2 = { ID = 34 PICK = 2 REWARD = farm TRACK = hazmat }
+	}
+
+	option = {
+		name = ffcs_discovery.34.c
+		trigger = { ffcs_can_fund_lift_v1 = yes }
+		ai_chance = {
+			base = 2
+			modifier = { trigger = { ffcs_can_fund_lift_v1 = no } factor = 0 }
+		}
+		if = {
+			limit = { ffcs_can_fund_lift_v1 = yes }
+			ffcs_choose_report_v2 = { ID = 34 PICK = 3 REWARD = lift TRACK = hazmat }
+		}
+		else = {
+			ffcs_choose_report_v2 = { ID = 34 PICK = 1 REWARD = private TRACK = hazmat }
+		}
+	}
+}
+
+ffcs_discovery.35 = {
+	type = country_event
+	placement = ROOT
+	title = ffcs_discovery.35.t
+	desc = ffcs_discovery.35.d
+	flavor = ffcs_discovery.35.f
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_orchard_ridge_event.dds" }
+	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
+	duration = 3
+	trigger = { ffcs_valid_report_v2 = { ID = 35 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 35 } }
+
+	option = {
+		name = ffcs_discovery.35.a
+		default_option = yes
+		ai_chance = { base = 5 }
+		ffcs_choose_report_v2 = { ID = 35 PICK = 1 REWARD = farm TRACK = hydro }
+	}
+
+	option = {
+		name = ffcs_discovery.35.b
+		ai_chance = { base = 5 }
+		ffcs_choose_report_v2 = { ID = 35 PICK = 2 REWARD = study TRACK = hydro }
+	}
+
+	option = {
+		name = ffcs_discovery.35.c
+		trigger = { ffcs_can_requisition_v1 = yes }
+		ai_chance = {
+			base = 2
+			modifier = { trigger = { ffcs_can_requisition_v1 = no } factor = 0 }
+		}
+		if = {
+			limit = { ffcs_can_requisition_v1 = yes }
+			ffcs_choose_report_v2 = { ID = 35 PICK = 3 REWARD = priority TRACK = hydro }
+		}
+		else = {
+			ffcs_choose_report_v2 = { ID = 35 PICK = 1 REWARD = farm TRACK = hydro }
+		}
+	}
+}
+
+ffcs_discovery.36 = {
+	type = country_event
+	placement = ROOT
+	title = ffcs_discovery.36.t
+	desc = ffcs_discovery.36.d
+	flavor = ffcs_discovery.36.f
+	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_well_samples_event.dds" }
+	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
+	duration = 3
+	trigger = { ffcs_valid_report_v2 = { ID = 36 PHASE = 1 } }
+	immediate = { ffcs_enter_report_v2 = { ID = 36 } }
+
+	option = {
+		name = ffcs_discovery.36.a
+		default_option = yes
+		ai_chance = { base = 5 }
+		ffcs_choose_report_v2 = { ID = 36 PICK = 1 REWARD = engineers TRACK = hydro }
+	}
+
+	option = {
+		name = ffcs_discovery.36.b
+		ai_chance = { base = 5 }
+		ffcs_choose_report_v2 = { ID = 36 PICK = 2 REWARD = private TRACK = hydro }
+	}
+
+	option = {
+		name = ffcs_discovery.36.c
+		trigger = { ffcs_can_assign_staff_v1 = yes }
+		ai_chance = {
+			base = 2
+			modifier = { trigger = { ffcs_can_assign_staff_v1 = no } factor = 0 }
+		}
+		if = {
+			limit = { ffcs_can_assign_staff_v1 = yes }
+			ffcs_choose_report_v2 = { ID = 36 PICK = 3 REWARD = index TRACK = hydro }
+		}
+		else = {
+			ffcs_choose_report_v2 = { ID = 36 PICK = 1 REWARD = engineers TRACK = hydro }
+		}
+	}
 }
 
 ffcs_discovery.101 = {
@@ -1037,24 +1238,20 @@ ffcs_discovery.101 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_dc_map_negative_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 101 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 101 } }
 
 	option = {
 		name = ffcs_discovery.101.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_101 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 101 PICK = 1 REWARD = archive }
 	}
 
 	option = {
 		name = ffcs_discovery.101.b
 		ai_chance = { base = 5 }
-		ffcs_recruit_v1 = { JOB = engineers SIZE = ffcs_institute_v1 FALLBACK = ffcs_major_salvage_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_101 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 101 PICK = 2 REWARD = institute }
 	}
 }
 
@@ -1067,25 +1264,20 @@ ffcs_discovery.102 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_california_water_model_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 102 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 102 } }
 
 	option = {
 		name = ffcs_discovery.102.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_102 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 102 PICK = 1 REWARD = archive }
 	}
 
 	option = {
 		name = ffcs_discovery.102.b
 		ai_chance = { base = 5 }
-		add_treasury = ffcs_salvage_v1
-		ffcs_local_bonus_v1 = { BONUS = ffcs_refitting }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_102 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 102 PICK = 2 REWARD = works }
 	}
 }
 
@@ -1098,24 +1290,20 @@ ffcs_discovery.103 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_houston_valve_bench_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 103 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 103 } }
 
 	option = {
 		name = ffcs_discovery.103.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_103 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 103 PICK = 1 REWARD = archive }
 	}
 
 	option = {
 		name = ffcs_discovery.103.b
 		ai_chance = { base = 5 }
-		add_investment_pool = ffcs_major_private_v1
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_103 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 103 PICK = 2 REWARD = capital }
 	}
 }
 
@@ -1128,24 +1316,20 @@ ffcs_discovery.104 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_thames_pilot_vault_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 104 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 104 } }
 
 	option = {
 		name = ffcs_discovery.104.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		add_treasury = ffcs_major_salvage_v1
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_104 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 104 PICK = 1 REWARD = treasure }
 	}
 
 	option = {
 		name = ffcs_discovery.104.b
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_104 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 104 PICK = 2 REWARD = archive }
 	}
 }
 
@@ -1158,24 +1342,20 @@ ffcs_discovery.105 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_paris_baseline_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 105 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 105 } }
 
 	option = {
 		name = ffcs_discovery.105.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_recruit_v1 = { JOB = engineers SIZE = ffcs_institute_v1 FALLBACK = ffcs_major_salvage_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_105 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 105 PICK = 1 REWARD = institute }
 	}
 
 	option = {
 		name = ffcs_discovery.105.b
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_105 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 105 PICK = 2 REWARD = archive }
 	}
 }
 
@@ -1188,25 +1368,20 @@ ffcs_discovery.106 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_potsdam_cold_test_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 106 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 106 } }
 
 	option = {
 		name = ffcs_discovery.106.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		add_treasury = ffcs_salvage_v1
-		ffcs_local_bonus_v1 = { BONUS = ffcs_refitting }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_106 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 106 PICK = 1 REWARD = works }
 	}
 
 	option = {
 		name = ffcs_discovery.106.b
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_106 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 106 PICK = 2 REWARD = archive }
 	}
 }
 
@@ -1219,24 +1394,20 @@ ffcs_discovery.107 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_geneva_time_signal_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 107 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 107 } }
 
 	option = {
 		name = ffcs_discovery.107.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_107 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 107 PICK = 1 REWARD = archive }
 	}
 
 	option = {
 		name = ffcs_discovery.107.b
 		ai_chance = { base = 5 }
-		ffcs_recruit_v1 = { JOB = engineers SIZE = ffcs_institute_v1 FALLBACK = ffcs_major_salvage_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_107 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 107 PICK = 2 REWARD = institute }
 	}
 }
 
@@ -1249,25 +1420,20 @@ ffcs_discovery.108 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_arctic_seed_vault_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 108 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 108 } }
 
 	option = {
 		name = ffcs_discovery.108.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_108 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 108 PICK = 1 REWARD = archive }
 	}
 
 	option = {
 		name = ffcs_discovery.108.b
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
-		ffcs_local_bonus_v1 = { BONUS = ffcs_field_trials }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_108 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 108 PICK = 2 REWARD = seed }
 	}
 }
 
@@ -1280,25 +1446,20 @@ ffcs_discovery.109 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_moscow_switch_shift_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 109 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 109 } }
 
 	option = {
 		name = ffcs_discovery.109.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_recruit_v1 = { JOB = engineers SIZE = ffcs_institute_v1 FALLBACK = ffcs_major_salvage_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_109 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 109 PICK = 1 REWARD = institute }
 	}
 
 	option = {
 		name = ffcs_discovery.109.b
 		ai_chance = { base = 5 }
-		add_treasury = ffcs_salvage_v1
-		ffcs_local_bonus_v1 = { BONUS = ffcs_refitting }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_109 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 109 PICK = 2 REWARD = works }
 	}
 }
 
@@ -1311,24 +1472,20 @@ ffcs_discovery.110 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_beijing_benchmark_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 110 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 110 } }
 
 	option = {
 		name = ffcs_discovery.110.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_110 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 110 PICK = 1 REWARD = archive }
 	}
 
 	option = {
 		name = ffcs_discovery.110.b
 		ai_chance = { base = 5 }
-		ffcs_recruit_v1 = { JOB = engineers SIZE = ffcs_institute_v1 FALLBACK = ffcs_major_salvage_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_110 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 110 PICK = 2 REWARD = institute }
 	}
 }
 
@@ -1341,25 +1498,20 @@ ffcs_discovery.111 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_suzhou_levee_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 111 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 111 } }
 
 	option = {
 		name = ffcs_discovery.111.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		add_investment_pool = ffcs_major_private_v1
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_111 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 111 PICK = 1 REWARD = capital }
 	}
 
 	option = {
 		name = ffcs_discovery.111.b
 		ai_chance = { base = 5 }
-		add_treasury = ffcs_salvage_v1
-		ffcs_local_bonus_v1 = { BONUS = ffcs_refitting }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_111 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 111 PICK = 2 REWARD = works }
 	}
 }
 
@@ -1372,24 +1524,20 @@ ffcs_discovery.112 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_tokyo_winding_shop_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 112 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 112 } }
 
 	option = {
 		name = ffcs_discovery.112.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_recruit_v1 = { JOB = engineers SIZE = ffcs_institute_v1 FALLBACK = ffcs_major_salvage_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_112 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 112 PICK = 1 REWARD = institute }
 	}
 
 	option = {
 		name = ffcs_discovery.112.b
 		ai_chance = { base = 5 }
-		add_investment_pool = ffcs_major_private_v1
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_112 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 112 PICK = 2 REWARD = capital }
 	}
 }
 
@@ -1402,24 +1550,20 @@ ffcs_discovery.113 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_baghdad_overlays_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 113 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 113 } }
 
 	option = {
 		name = ffcs_discovery.113.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_113 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 113 PICK = 1 REWARD = archive }
 	}
 
 	option = {
 		name = ffcs_discovery.113.b
 		ai_chance = { base = 5 }
-		add_investment_pool = ffcs_major_private_v1
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_113 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 113 PICK = 2 REWARD = capital }
 	}
 }
 
@@ -1432,25 +1576,20 @@ ffcs_discovery.114 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_punjab_tailwater_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 114 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 114 } }
 
 	option = {
 		name = ffcs_discovery.114.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 1100 MID = 2200 HIGH = 4400 FALLBACK = ffcs_private_salvage_v1 }
-		ffcs_local_bonus_v1 = { BONUS = ffcs_field_trials }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_114 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 114 PICK = 1 REWARD = seed }
 	}
 
 	option = {
 		name = ffcs_discovery.114.b
 		ai_chance = { base = 5 }
-		ffcs_recruit_v1 = { JOB = engineers SIZE = ffcs_institute_v1 FALLBACK = ffcs_major_salvage_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_114 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 114 PICK = 2 REWARD = institute }
 	}
 }
 
@@ -1463,24 +1602,20 @@ ffcs_discovery.115 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_bitter_lake_anchorage_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 115 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 115 } }
 
 	option = {
 		name = ffcs_discovery.115.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_115 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 115 PICK = 1 REWARD = archive }
 	}
 
 	option = {
 		name = ffcs_discovery.115.b
 		ai_chance = { base = 5 }
-		add_treasury = ffcs_major_salvage_v1
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_115 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 115 PICK = 2 REWARD = treasure }
 	}
 }
 
@@ -1493,25 +1628,20 @@ ffcs_discovery.116 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_gatun_spares_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 116 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 116 } }
 
 	option = {
 		name = ffcs_discovery.116.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		add_treasury = ffcs_salvage_v1
-		ffcs_local_bonus_v1 = { BONUS = ffcs_refitting }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_116 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 116 PICK = 1 REWARD = works }
 	}
 
 	option = {
 		name = ffcs_discovery.116.b
 		ai_chance = { base = 5 }
-		ffcs_recruit_v1 = { JOB = engineers SIZE = ffcs_institute_v1 FALLBACK = ffcs_major_salvage_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_116 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 116 PICK = 2 REWARD = institute }
 	}
 }
 
@@ -1524,24 +1654,20 @@ ffcs_discovery.117 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_malacca_pump_store_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 117 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 117 } }
 
 	option = {
 		name = ffcs_discovery.117.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		add_investment_pool = ffcs_major_private_v1
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_117 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 117 PICK = 1 REWARD = capital }
 	}
 
 	option = {
 		name = ffcs_discovery.117.b
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_117 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 117 PICK = 2 REWARD = archive }
 	}
 }
 
@@ -1554,24 +1680,20 @@ ffcs_discovery.118 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_rand_hoist_room_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 118 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 118 } }
 
 	option = {
 		name = ffcs_discovery.118.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_118 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 118 PICK = 1 REWARD = archive }
 	}
 
 	option = {
 		name = ffcs_discovery.118.b
 		ai_chance = { base = 5 }
-		add_treasury = ffcs_major_salvage_v1
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_118 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 118 PICK = 2 REWARD = treasure }
 	}
 }
 
@@ -1584,24 +1706,20 @@ ffcs_discovery.119 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_angra_road_station_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 119 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 119 } }
 
 	option = {
 		name = ffcs_discovery.119.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		ffcs_recruit_v1 = { JOB = engineers SIZE = ffcs_institute_v1 FALLBACK = ffcs_major_salvage_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_119 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 119 PICK = 1 REWARD = institute }
 	}
 
 	option = {
 		name = ffcs_discovery.119.b
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_119 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 119 PICK = 2 REWARD = archive }
 	}
 }
 
@@ -1614,23 +1732,19 @@ ffcs_discovery.120 = {
 	event_image = { texture = "gfx/event_pictures/ffcs/ffcs_scene_callao_ledgers_event.dds" }
 	icon = "gfx/interface/icons/ffcs_icons/ffcs_icon_homeland_settlement.dds"
 	duration = 3
-	trigger = { exists = scope:ffcs_discovery_region }
-	immediate = { ffcs_record_damage_v1 = yes }
+	trigger = { ffcs_valid_landmark_v2 = { ID = 120 PHASE = 1 } }
+	immediate = { ffcs_enter_landmark_v2 = { ID = 120 } }
 
 	option = {
 		name = ffcs_discovery.120.a
 		default_option = yes
 		ai_chance = { base = 5 }
-		add_investment_pool = ffcs_major_private_v1
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_120 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 120 PICK = 1 REWARD = capital }
 	}
 
 	option = {
 		name = ffcs_discovery.120.b
 		ai_chance = { base = 5 }
-		ffcs_study_v1 = { LOW = 2200 MID = 4400 HIGH = 8800 FALLBACK = ffcs_major_private_v1 }
-		ffcs_mark_landmark_v1 = { MARK = ffcs_legacy_120 }
-		scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }
+		ffcs_choose_landmark_v2 = { ID = 120 PICK = 2 REWARD = archive }
 	}
 }

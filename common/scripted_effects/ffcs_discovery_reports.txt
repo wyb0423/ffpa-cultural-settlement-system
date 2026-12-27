@@ -1,0 +1,141 @@
+# Country. A dispatch ticket belongs to an individual event, not a mutable carrier.
+ffcs_offer_discovery_v1 = {
+	set_variable = ffcs_discovery_pending_v1
+	set_variable = { name = ffcs_report_id_v2 value = $ID$ }
+	set_variable = { name = ffcs_report_project_v2 value = local_var:ffcs_project }
+	set_variable = { name = ffcs_report_region_v2 value = scope:ffcs_discovery_region }
+	set_variable = { name = ffcs_report_phase_v2 value = 1 }
+	ffcs_send_report_v2 = { ID = $ID$ }
+}
+
+ffcs_log_report_v2 = {
+	if = {
+		limit = { has_global_variable = ffcs_debug_enabled_v1 }
+		debug_log = "FFCS|REPORT_$STEP$|[TimeKeeper.GetCurrentDate.GetString]|[THIS.GetCountry.GetNameNoFormatting]|[SCOPE.sStateRegion('ffcs_discovery_region').GetNameNoFormatting]|[THIS.GetCountry.MakeScope.Var('ffcs_report_project_v2').GetValue|0]|[THIS.GetCountry.MakeScope.Var('ffcs_report_id_v2').GetValue|0]|[THIS.GetCountry.MakeScope.Var('ffcs_count_sent_v2').GetValue|0]"
+	}
+}
+
+ffcs_send_report_v2 = {
+	ffcs_count_v2 = { KEY = sent }
+	set_variable = { name = ffcs_report_due_v2 value = { value = ffcs_calendar_v2 add = 1 } }
+	save_scope_value_as = { name = ffcs_ticket value = var:ffcs_count_sent_v2 }
+	ffcs_log_report_v2 = { STEP = SENT }
+	trigger_event = { id = ffcs_discovery.$ID$ popup = yes }
+}
+
+ffcs_enter_report_v2 = {
+	if = {
+		limit = { ffcs_valid_report_v2 = { ID = $ID$ PHASE = 1 } }
+		set_variable = { name = ffcs_report_phase_v2 value = 2 }
+		set_variable = { name = ffcs_report_due_v2 value = { value = ffcs_calendar_v2 add = 6 } }
+		set_variable = { name = ffcs_report_hazmat_v2 value = scope:ffcs_discovery_region.ffcs_hazmat_tier_v1 }
+		set_variable = { name = ffcs_report_hydro_v2 value = scope:ffcs_discovery_region.ffcs_hydro_tier_v1 }
+		ffcs_count_v2 = { KEY = entered }
+		ffcs_log_report_v2 = { STEP = ENTERED }
+	}
+}
+
+ffcs_release_report_v2 = {
+	remove_variable = ffcs_discovery_pending_v1
+	remove_variable = ffcs_report_phase_v2
+	remove_variable = ffcs_report_due_v2
+	remove_variable = ffcs_report_id_v2
+	remove_variable = ffcs_report_region_v2
+	remove_variable = ffcs_report_project_v2
+	remove_variable = ffcs_report_hazmat_v2
+	remove_variable = ffcs_report_hydro_v2
+	remove_variable = ffcs_report_retry_v2
+}
+
+ffcs_retry_report_v2 = {
+	if = {
+		limit = {
+			NOT = { has_variable = ffcs_report_retry_v2 }
+			ffcs_holds_discovery_site_v1 = yes
+			scope:ffcs_discovery_region = { $MATCH$ = yes }
+			NOT = { has_variable = ffcs_seen_discovery_$ID$_v1 }
+		}
+		set_variable = ffcs_report_retry_v2
+		ffcs_count_v2 = { KEY = retried }
+		ffcs_send_report_v2 = { ID = $ID$ }
+	}
+	else = {
+		ffcs_count_v2 = { KEY = undelivered }
+		ffcs_log_report_v2 = { STEP = FAILED }
+		ffcs_release_report_v2 = yes
+	}
+}
+
+ffcs_bonus_general_v2 = { ffcs_count_v2 = { KEY = general } }
+
+ffcs_bonus_hazmat_v2 = {
+	set_variable = ffcs_seen_hazard_v2
+	ffcs_count_v2 = { KEY = environmental }
+	save_scope_value_as = { name = ffcs_found_hazmat value = var:ffcs_report_hazmat_v2 }
+	scope:ffcs_discovery_region = { ffcs_prepare_hazmat_v1 = { MONTHS = 12 } }
+}
+
+ffcs_bonus_hydro_v2 = {
+	set_variable = ffcs_seen_hazard_v2
+	ffcs_count_v2 = { KEY = environmental }
+	save_scope_value_as = { name = ffcs_found_hydro value = var:ffcs_report_hydro_v2 }
+	scope:ffcs_discovery_region = { ffcs_prepare_hydro_v1 = { MONTHS = 12 } }
+}
+
+ffcs_choose_report_v2 = {
+	if = {
+		limit = { ffcs_valid_report_v2 = { ID = $ID$ PHASE = 2 } }
+		set_variable = { name = ffcs_report_phase_v2 value = 3 }
+		ffcs_pay_$REWARD$_v2 = yes
+		ffcs_bonus_$TRACK$_v2 = yes
+		set_variable = ffcs_seen_discovery_$ID$_v1
+		set_variable = { name = ffcs_count_misses_v2 value = 0 }
+		set_variable = { name = ffcs_discovery_cooldown_v1 months = 18 }
+		ffcs_count_v2 = { KEY = answered }
+		ffcs_log_report_v2 = { STEP = ANSWER_$PICK$ }
+		ffcs_release_report_v2 = yes
+	}
+}
+
+# Country month end, including countries whose last project has closed.
+ffcs_tick_reports_v2 = {
+	if = {
+		limit = { OR = { has_variable = ffcs_queue_v2 has_variable = ffcs_report_phase_v2 } }
+		save_scope_as = ffcs_recipient
+		ffcs_prune_archive_v2 = yes
+		if = {
+			limit = { has_variable = ffcs_report_phase_v2 ffcs_calendar_v2 >= var:ffcs_report_due_v2 }
+			var:ffcs_report_region_v2 = { save_scope_as = ffcs_discovery_region }
+			save_scope_value_as = { name = ffcs_ticket value = var:ffcs_count_sent_v2 }
+			if = {
+				limit = { var:ffcs_report_phase_v2 = 3 }
+				# Payment began but did not close. Never replay an uncertain economic effect.
+				ffcs_count_v2 = { KEY = interrupted }
+				set_variable = { name = ffcs_discovery_cooldown_v1 months = 18 }
+				ffcs_release_report_v2 = yes
+			}
+			else = {
+				if = {
+					limit = { var:ffcs_report_phase_v2 = 2 }
+					ffcs_count_v2 = { KEY = timed_out }
+				}
+				ffcs_recover_report_v2 = yes
+			}
+		}
+		else = {
+			set_local_variable = { name = ffcs_budget value = 20 }
+			while = {
+				limit = {
+					local_var:ffcs_budget > 0
+					has_variable = ffcs_queue_v2
+					NOT = { has_variable = ffcs_discovery_pending_v1 }
+					NOT = { has_variable = ffcs_discovery_cooldown_v1 }
+				}
+				change_local_variable = { name = ffcs_budget add = -1 }
+				ffcs_next_report_v2 = yes
+			}
+		}
+		clear_saved_scope = ffcs_discovery_region
+		clear_saved_scope = ffcs_recipient
+	}
+}

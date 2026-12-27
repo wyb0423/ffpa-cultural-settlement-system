@@ -39,6 +39,14 @@ ENVIRONMENT = {
     26: ("chemicals", "closed", "industry", "study", "cordon"),
     27: ("water_damage", "plans", "study", "build", "index"),
     28: ("water_damage", "gears", "farm", "private", "priority"),
+    29: ("war_ruins", "ruins", "build", "cash", "lift"),
+    30: ("war_ruins", "plans", "engineers", "study", "index"),
+    31: ("war_scarred", "gears", "machinists", "industry", "register"),
+    32: ("war_scarred", "closed", "spread", "private", "priority"),
+    33: ("minefield_uxo", "train", "welcome", "private", "register"),
+    34: ("minefield_uxo", "closed", "private", "farm", "lift"),
+    35: ("saline_desert", "ice", "farm", "study", "priority"),
+    36: ("saline_desert", "plans", "engineers", "private", "index"),
 }
 
 # State key suffix, permanent local benefit, game picture, alternatives.
@@ -130,18 +138,35 @@ REWARDS = {
 }
 
 
+TRACKS = {
+    "fallout": "hazmat", "leak": "hazmat", "chemicals": "hazmat", "water_damage": "hydro",
+    "war_ruins": "hazmat", "war_scarred": "hazmat", "minefield_uxo": "hazmat", "saline_desert": "hydro",
+}
+
+
+def payment(number, index, reward):
+    if number in LANDMARKS:
+        return [f"ffcs_choose_landmark_v2 = {{ ID = {number} PICK = {index + 1} REWARD = {reward} }}"]
+    track = TRACKS[ENVIRONMENT[number][0]] if number in ENVIRONMENT else "general"
+    return [f"ffcs_choose_report_v2 = {{ ID = {number} PICK = {index + 1} REWARD = {reward} TRACK = {track} }}"]
+
+
+def media_for(number, picture, scenes):
+    return (f'texture = "{scenes[number].texture}"' if number in scenes
+            else f'video = "{PICTURES[picture]}"')
+
+
 def event(number, picture, *choices, scenes):
     key = f"ffcs_discovery.{number}"
-    media = (f'texture = "{scenes[number].texture}"' if number in scenes
-             else f'video = "{PICTURES[picture]}"')
+    kind = "landmark" if number in LANDMARKS else "report"
     lines = [
         "", key + " = {", "type = country_event", "placement = ROOT",
         f"title = {key}.t", f"desc = {key}.d", f"flavor = {key}.f",
-        f"event_image = {{ {media} }}", f'icon = "{ICON}"',
-        "duration = 3", "trigger = { exists = scope:ffcs_discovery_region }",
+        f"event_image = {{ {media_for(number, picture, scenes)} }}", f'icon = "{ICON}"',
+        "duration = 3",
+        f"trigger = {{ ffcs_valid_{kind}_v2 = {{ ID = {number} PHASE = 1 }} }}",
+        f"immediate = {{ ffcs_enter_{kind}_v2 = {{ ID = {number} }} }}",
     ]
-    if number in ENVIRONMENT or number in LANDMARKS:
-        lines.append("immediate = { ffcs_record_damage_v1 = yes }")
     for index, reward in enumerate(choices):
         lines += ["", "option = {", f"name = {key}.{chr(97 + index)}"]
         if index == 0:
@@ -151,47 +176,86 @@ def event(number, picture, *choices, scenes):
             lines += [
                 f"trigger = {{ {gate} = yes }}", "ai_chance = {", "base = 2",
                 f"modifier = {{ trigger = {{ {gate} = no }} factor = 0 }}", "}",
-                # A player's reserves or ownership can change while the choice is open.
-                "if = {", f"limit = {{ {gate} = yes }}", *REWARDS[reward], "}",
-                "else = {", *REWARDS[choices[0]], "}",
+                "if = {", f"limit = {{ {gate} = yes }}", *payment(number, index, reward), "}",
+                "else = {", *payment(number, 0, choices[0]), "}",
             ]
         else:
-            lines += ["ai_chance = { base = 5 }", *REWARDS[reward]]
-        if number in LANDMARKS:
-            lines.append(f"ffcs_mark_landmark_v1 = {{ MARK = ffcs_legacy_{number} }}")
-            lines.append("scope:ffcs_discovery_region = { ffcs_prepare_landmark_v1 = yes }")
-        elif number in ENVIRONMENT:
-            track = "hydro" if ENVIRONMENT[number][0] == "water_damage" else "hazmat"
-            lines += ["scope:ffcs_discovery_region = {",
-                      f"ffcs_prepare_{track}_v1 = {{ MONTHS = 12 }}", "}"]
+            lines += ["ai_chance = { base = 5 }", *payment(number, index, reward)]
         lines.append("}")
-    if number not in LANDMARKS:
-        lines.append("after = { ffcs_finish_discovery_v1 = yes }")
     return lines + ["}"]
 
 
-def dispatch():
-    # The OR avoids a zero-weight random list after the last eligible discovery.
-    entries = []
+def briefing(number, picture, scenes):
+    key = f"ffcs_landmark_report.{number}"
+    return ["", key + " = {", "type = country_event", "placement = ROOT",
+            f"title = ffcs_discovery.{number}.t", f"desc = {key}.d", "flavor = ffcs_record_status",
+            f"event_image = {{ {media_for(number, picture, scenes)} }}", f'icon = "{ICON}"',
+            "duration = 3", "trigger = { exists = scope:ffcs_discovery_region }",
+            "option = { name = ffcs_acknowledge_record default_option = yes }", "}"]
+
+
+def candidates():
+    tests = {}
     for number in [*COMMON, *ENVIRONMENT]:
         test = f"NOT = {{ has_variable = ffcs_seen_discovery_{number}_v1 }}"
         if number in ENVIRONMENT:
             family = ENVIRONMENT[number][0]
             test = f"AND = {{ {test} scope:ffcs_discovery_region = {{ ffcs_site_has_{family}_v1 = yes }} }}"
-        entries.append((number, test))
-    lines = ["", "# Country. A matching disaster has seven times the weight of a general find.",
-             "ffcs_draw_discovery_v1 = {", "if = {", "limit = {", "OR = {"]
-    lines += [test for _, test in entries] + ["}", "}", "random_list = {"]
-    for number, test in entries:
+        tests[number] = test
+    return tests
+
+
+def pools():
+    tests = candidates()
+    return ["", "ffcs_has_hazard_story_v2 = {", "OR = {",
+            *(tests[n] for n in ENVIRONMENT), "}", "}", "",
+            "ffcs_has_story_v2 = {", "OR = {", "ffcs_has_hazard_story_v2 = yes",
+            *(tests[n] for n in COMMON), "}", "}"]
+
+
+def dispatch():
+    lines = ["", "ffcs_draw_discovery_v1 = {", "random_list = {"]
+    for number, test in candidates().items():
         weight = 7 if number in ENVIRONMENT else 1
+        if number in COMMON:
+            test += " OR = { has_variable = ffcs_seen_hazard_v2 ffcs_has_hazard_story_v2 = no }"
         lines += [f"{weight} = {{", f"trigger = {{ {test} }}",
                   f"ffcs_offer_discovery_v1 = {{ ID = {number} }}", "}"]
-    lines += ["}", "}", "}", "", "# State region. Residence and project owner may change.",
-              "ffcs_match_landmark_v1 = {"]
+    lines += ["}", "}", "", "ffcs_match_landmark_v1 = {"]
     for index, (number, (region, *_)) in enumerate(LANDMARKS.items()):
         lines += ["if = {" if not index else "else_if = {", f"limit = {{ this = s:STATE_{region} }}",
                   f"ffcs_offer_landmark_v1 = {{ ID = {number} }}", "}"]
-    return lines + ["}"]
+    lines += ["}", "", "# Only twenty stable regions. No state or country sweep.",
+              "ffcs_audit_landmarks_v2 = {"]
+    for n, (region, _, _, a, b) in LANDMARKS.items():
+        lines += [f"s:STATE_{region} = {{", "if = {", "limit = { has_variable = ffcs_lm_phase_v2 }",
+                  f"ffcs_audit_landmark_v2 = {{ ID = {n} FIRST = {a} SECOND = {b} }}", "}", "}"]
+    lines += ["}", "", "# Owner change and losing projects may update the view, never the award.",
+              "ffcs_update_holders_v2 = {", "save_scope_as = ffcs_discovery_region",
+              "clear_saved_scope = ffcs_recipient",
+              "if = { limit = { ffcs_lm_alive_v2 = yes } var:ffcs_lm_winner_v2 = { save_scope_as = ffcs_recipient } }"]
+    for n in LANDMARKS:
+        lines += ["if = {" if n == 101 else "else_if = {", f"limit = {{ var:ffcs_lm_id_v2 = {n} }}",
+                  f"ffcs_visit_landmark_v2 = {{ ID = {n} }}", "}"]
+    lines += ["}", "", "ffcs_recover_report_v2 = {"]
+    for n, row in {**COMMON, **ENVIRONMENT}.items():
+        a = row[2 if n in ENVIRONMENT else 1]
+        match = f"ffcs_site_has_{row[0]}_v1" if n in ENVIRONMENT else "always"
+        lines += ["if = {" if n == 1 else "else_if = {", f"limit = {{ var:ffcs_report_id_v2 = {n} }}",
+                  "if = {", "limit = { var:ffcs_report_phase_v2 = 2 }", *payment(n, 0, a), "}",
+                  f"else = {{ ffcs_retry_report_v2 = {{ ID = {n} MATCH = {match} }} }}", "}"]
+    lines += ["}"]
+    for name, rewards in REWARDS.items():
+        if any(name in row for row in [*COMMON.values(), *ENVIRONMENT.values()]):
+            lines += ["", f"ffcs_pay_{name}_v2 = {{", *rewards, "}"]
+    for name in ("archive", "capital", "treasure", "institute", "works", "seed"):
+        rewards = REWARDS[name]
+        split = 0 if name == "institute" else 1
+        for part, effects in (("national", rewards[:split]), ("local", rewards[split:])):
+            lines += ["", f"ffcs_{part}_{name}_v2 = {{", *(effects or [
+                f"scope:ffcs_discovery_region = {{ set_variable = {{ name = ffcs_lm_{part}_v2 value = 4 }} }}"
+            ]), "}"]
+    return lines
 
 
 def format_script(lines):
@@ -207,10 +271,30 @@ def format_script(lines):
     return HEADER + "\n".join(result) + "\n"
 
 
+def record_text():
+    # Resolve history against the region after the last project or state has gone.
+    lines = []
+    for field in ("title", "choice", "benefit", "legacy"):
+        lines += ["", f"ffcs_record_{field} = {{", "type = state_region", "random_valid = no"]
+        for n, (_, _, _, first, second) in LANDMARKS.items():
+            test = f"var:ffcs_lm_id_v2 = {n}"
+            if field in ("title", "legacy"):
+                key = f"ffcs_discovery.{n}.t" if field == "title" else f"ffcs_legacy_{n}"
+                lines.append(f"text = {{ trigger = {{ {test} }} localization_key = {key} }}")
+                continue
+            for pick, reward in enumerate((first, second), 1):
+                key = f"ffcs_discovery.{n}.{'ab'[pick-1]}" if field == "choice" else f"ffcs_record_{reward}"
+                guard = f"has_variable = ffcs_lm_pick_v2 var:ffcs_lm_pick_v2 = {pick}"
+                lines.append(f"text = {{ trigger = {{ {guard} {test} }} localization_key = {key} }}")
+        lines += ["text = { localization_key = ffcs_record_empty }", "}"]
+    return lines
+
+
 def outputs(scenes=None):
     if scenes is None:
         scenes = load_scenes()
     events = ["namespace = ffcs_discovery"]
+    reports = ["namespace = ffcs_landmark_report"]
     marks = []
     for number, row in COMMON.items():
         events += event(number, *row, scenes=scenes)
@@ -218,9 +302,13 @@ def outputs(scenes=None):
         events += event(number, *row, scenes=scenes)
     for number, (region, stat, *row) in LANDMARKS.items():
         events += event(number, *row, scenes=scenes)
+        reports += briefing(number, row[0], scenes)
         marks += ["", "# STATE_" + region, f"ffcs_legacy_{number} = {{", f"icon = {ICON}",
                   MARKS[stat], "}"]
     return {
+        "common/customizable_localization/ffcs_record_catalog.txt": format_script(record_text()),
+        "events/ffcs_landmark_reports.txt": format_script(reports),
+        "common/scripted_triggers/ffcs_discovery_pools.txt": format_script(pools()),
         "events/ffcs_discoveries.txt": format_script(events),
         "common/static_modifiers/ffcs_landmarks.txt": format_script(marks),
         "common/scripted_effects/ffcs_discovery_routes.txt": format_script(dispatch()),

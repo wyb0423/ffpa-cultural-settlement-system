@@ -15,12 +15,16 @@ class DiscoveryArtTests(unittest.TestCase):
         events = "events/ffcs_discoveries.txt"
         original, illustrated = outputs({}), outputs()
         before, after = original.pop(events), illustrated.pop(events)
-        self.assertEqual(original, illustrated)
         pattern = r"(?m)^\s*event_image = \{ [^{}]+ \}$"
+        reports = "events/ffcs_landmark_reports.txt"
+        old, new = original.pop(reports), illustrated.pop(reports)
+        self.assertEqual(new.count("event_image = { texture ="), 20)
+        self.assertEqual(re.sub(pattern, "", old), re.sub(pattern, "", new))
+        self.assertEqual(original, illustrated)
         self.assertEqual(re.sub(pattern, "", before), re.sub(pattern, "", after))
-        self.assertEqual(after.count("event_image = { texture ="), 34)
+        self.assertEqual(after.count("event_image = { texture ="), 42)
         self.assertEqual(after.count("event_image = { video ="), 8)
-        self.assertEqual(after.count("option = {"), 104)
+        self.assertEqual(after.count("option = {"), 128)
         self.assertIn('video = "middleeast_engineer_blueprint"', after)
         self.assertIn('ffcs_scene_arctic_seed_vault_event.dds', after)
         self.assertIn('ffcs_scene_valley_frost_event.dds', after)

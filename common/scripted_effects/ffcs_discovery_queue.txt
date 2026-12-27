@@ -1,0 +1,283 @@
+# Country counters are cumulative. Waiting is not an attempt.
+ffcs_count_v2 = {
+	if = {
+		limit = { NOT = { has_variable = ffcs_count_$KEY$_v2 } }
+		set_variable = { name = ffcs_count_$KEY$_v2 value = 0 }
+	}
+	change_variable = { name = ffcs_count_$KEY$_v2 add = 1 }
+}
+
+# Project carriers may be destroyed, merged or replaced. Never recycle an identity.
+ffcs_number_project_v2 = {
+	if = {
+		limit = { NOT = { has_global_variable = ffcs_project_serial_v2 } }
+		set_global_variable = { name = ffcs_project_serial_v2 value = 0 }
+	}
+	change_global_variable = { name = ffcs_project_serial_v2 add = 1 }
+	set_variable = { name = ffcs_project_number_v2 value = global_var:ffcs_project_serial_v2 }
+}
+
+ffcs_copy_discovery_identity_v2 = {
+	if = {
+		limit = { scope:ffcs_old_settlement_project = { has_variable = ffcs_project_number_v2 } }
+		set_variable = { name = ffcs_project_number_v2 value = scope:ffcs_old_settlement_project.var:ffcs_project_number_v2 }
+	}
+	if = {
+		limit = { scope:ffcs_old_settlement_project = { has_variable = ffcs_report_rank_v2 } }
+		set_variable = { name = ffcs_report_rank_v2 value = scope:ffcs_old_settlement_project.var:ffcs_report_rank_v2 }
+	}
+	if = {
+		limit = { scope:ffcs_old_settlement_project = { has_variable = ffcs_arrival_v2 } }
+		set_variable = { name = ffcs_arrival_v2 value = scope:ffcs_old_settlement_project.var:ffcs_arrival_v2 }
+	}
+}
+
+# Same calendar month: rank once, retain it across saves and completion.
+ffcs_try_discovery_v1 = {
+	if = {
+		limit = { NOT = { has_variable = ffcs_project_number_v2 } }
+		ffcs_number_project_v2 = yes
+	}
+	set_variable = { name = ffcs_report_rank_v2 value = { value = ffcs_calendar_v2 multiply = 2 } }
+	ffcs_shuffle_digit_v2 = { SCALE = 0.1 }
+	ffcs_shuffle_digit_v2 = { SCALE = 0.01 }
+	ffcs_shuffle_digit_v2 = { SCALE = 0.001 }
+	ffcs_shuffle_digit_v2 = { SCALE = 0.0001 }
+	scope:ffcs_settlement_sponsor = {
+		set_variable = ffcs_queue_v2
+		ffcs_count_v2 = { KEY = registered }
+	}
+	if = {
+		limit = { has_global_variable = ffcs_debug_enabled_v1 }
+		debug_log = "FFCS|REGISTER|[TimeKeeper.GetCurrentDate.GetString]|[SCOPE.sCountry('ffcs_settlement_sponsor').GetNameNoFormatting]|[THIS.GetState.GetStateRegion.GetNameNoFormatting]|[THIS.GetState.MakeScope.Var('ffcs_project_number_v2').GetValue|0]"
+	}
+}
+
+ffcs_shuffle_digit_v2 = {
+	random_list = {
+		1 = { change_variable = { name = ffcs_report_rank_v2 add = { value = 0 multiply = $SCALE$ } } }
+		1 = { change_variable = { name = ffcs_report_rank_v2 add = { value = 1 multiply = $SCALE$ } } }
+		1 = { change_variable = { name = ffcs_report_rank_v2 add = { value = 2 multiply = $SCALE$ } } }
+		1 = { change_variable = { name = ffcs_report_rank_v2 add = { value = 3 multiply = $SCALE$ } } }
+		1 = { change_variable = { name = ffcs_report_rank_v2 add = { value = 4 multiply = $SCALE$ } } }
+		1 = { change_variable = { name = ffcs_report_rank_v2 add = { value = 5 multiply = $SCALE$ } } }
+		1 = { change_variable = { name = ffcs_report_rank_v2 add = { value = 6 multiply = $SCALE$ } } }
+		1 = { change_variable = { name = ffcs_report_rank_v2 add = { value = 7 multiply = $SCALE$ } } }
+		1 = { change_variable = { name = ffcs_report_rank_v2 add = { value = 8 multiply = $SCALE$ } } }
+		1 = { change_variable = { name = ffcs_report_rank_v2 add = { value = 9 multiply = $SCALE$ } } }
+	}
+}
+
+# Capture before clearing a successful project. The award check itself is after transfer.
+ffcs_archive_report_v2 = {
+	if = {
+		limit = { NOT = { has_variable = ffcs_project_number_v2 } }
+		ffcs_number_project_v2 = yes
+	}
+	set_local_variable = { name = ffcs_source value = 2 }
+	set_local_variable = { name = ffcs_project value = var:ffcs_project_number_v2 }
+	if = {
+		limit = { has_variable = ffcs_report_rank_v2 }
+		set_local_variable = { name = ffcs_rank value = var:ffcs_report_rank_v2 }
+		scope:ffcs_settlement_sponsor = {
+			save_scope_as = ffcs_recipient
+			ffcs_prune_archive_v2 = yes
+			if = {
+				limit = {
+					OR = {
+						AND = { has_variable = ffcs_slot_0_region_v2 var:ffcs_slot_0_region_v2 = scope:ffcs_settlement_state_region }
+						AND = { has_variable = ffcs_slot_1_region_v2 var:ffcs_slot_1_region_v2 = scope:ffcs_settlement_state_region }
+						AND = { has_variable = ffcs_slot_2_region_v2 var:ffcs_slot_2_region_v2 = scope:ffcs_settlement_state_region }
+						AND = { has_variable = ffcs_slot_3_region_v2 var:ffcs_slot_3_region_v2 = scope:ffcs_settlement_state_region }
+						AND = { has_variable = ffcs_slot_4_region_v2 var:ffcs_slot_4_region_v2 = scope:ffcs_settlement_state_region }
+						AND = { has_variable = ffcs_slot_5_region_v2 var:ffcs_slot_5_region_v2 = scope:ffcs_settlement_state_region }
+						AND = { has_variable = ffcs_slot_6_region_v2 var:ffcs_slot_6_region_v2 = scope:ffcs_settlement_state_region }
+						AND = { has_variable = ffcs_slot_7_region_v2 var:ffcs_slot_7_region_v2 = scope:ffcs_settlement_state_region }
+						AND = { has_variable = ffcs_slot_8_region_v2 var:ffcs_slot_8_region_v2 = scope:ffcs_settlement_state_region }
+						AND = { has_variable = ffcs_slot_9_region_v2 var:ffcs_slot_9_region_v2 = scope:ffcs_settlement_state_region }
+					}
+				}
+				ffcs_count_v2 = { KEY = merged }
+			}
+			else_if = {
+				limit = { NOT = { has_variable = ffcs_slot_0_region_v2 } }
+				ffcs_store_slot_v2 = { SLOT = 0 }
+			}
+			else_if = {
+				limit = { NOT = { has_variable = ffcs_slot_1_region_v2 } }
+				ffcs_store_slot_v2 = { SLOT = 1 }
+			}
+			else_if = {
+				limit = { NOT = { has_variable = ffcs_slot_2_region_v2 } }
+				ffcs_store_slot_v2 = { SLOT = 2 }
+			}
+			else_if = {
+				limit = { NOT = { has_variable = ffcs_slot_3_region_v2 } }
+				ffcs_store_slot_v2 = { SLOT = 3 }
+			}
+			else_if = {
+				limit = { NOT = { has_variable = ffcs_slot_4_region_v2 } }
+				ffcs_store_slot_v2 = { SLOT = 4 }
+			}
+			else_if = {
+				limit = { NOT = { has_variable = ffcs_slot_5_region_v2 } }
+				ffcs_store_slot_v2 = { SLOT = 5 }
+			}
+			else_if = {
+				limit = { NOT = { has_variable = ffcs_slot_6_region_v2 } }
+				ffcs_store_slot_v2 = { SLOT = 6 }
+			}
+			else_if = {
+				limit = { NOT = { has_variable = ffcs_slot_7_region_v2 } }
+				ffcs_store_slot_v2 = { SLOT = 7 }
+			}
+			else_if = {
+				limit = { NOT = { has_variable = ffcs_slot_8_region_v2 } }
+				ffcs_store_slot_v2 = { SLOT = 8 }
+			}
+			else_if = {
+				limit = { NOT = { has_variable = ffcs_slot_9_region_v2 } }
+				ffcs_store_slot_v2 = { SLOT = 9 }
+			}
+			else = { ffcs_count_v2 = { KEY = overflow } }
+		}
+	}
+}
+
+ffcs_store_slot_v2 = {
+	set_variable = { name = ffcs_slot_$SLOT$_region_v2 value = scope:ffcs_settlement_state_region }
+	set_variable = { name = ffcs_slot_$SLOT$_project_v2 value = local_var:ffcs_project }
+	set_variable = { name = ffcs_slot_$SLOT$_rank_v2 value = local_var:ffcs_rank }
+	set_variable = { name = ffcs_slot_$SLOT$_until_v2 value = { value = ffcs_calendar_v2 add = 24 } }
+	set_variable = ffcs_queue_v2
+}
+
+ffcs_drop_slot_v2 = {
+	remove_variable = ffcs_slot_$SLOT$_region_v2
+	remove_variable = ffcs_slot_$SLOT$_project_v2
+	remove_variable = ffcs_slot_$SLOT$_rank_v2
+	remove_variable = ffcs_slot_$SLOT$_until_v2
+}
+
+ffcs_prune_slot_v2 = {
+	if = {
+		limit = { has_variable = ffcs_slot_$SLOT$_region_v2 }
+		if = {
+			limit = { ffcs_calendar_v2 >= var:ffcs_slot_$SLOT$_until_v2 }
+			ffcs_drop_slot_v2 = { SLOT = $SLOT$ }
+			ffcs_count_v2 = { KEY = expired }
+		}
+		else_if = {
+			limit = { NOT = { var:ffcs_slot_$SLOT$_region_v2 = { any_scope_state = { owner = scope:ffcs_recipient } } } }
+			ffcs_drop_slot_v2 = { SLOT = $SLOT$ }
+			ffcs_count_v2 = { KEY = lost }
+		}
+	}
+}
+
+ffcs_prune_archive_v2 = {
+	ffcs_prune_slot_v2 = { SLOT = 0 }
+	ffcs_prune_slot_v2 = { SLOT = 1 }
+	ffcs_prune_slot_v2 = { SLOT = 2 }
+	ffcs_prune_slot_v2 = { SLOT = 3 }
+	ffcs_prune_slot_v2 = { SLOT = 4 }
+	ffcs_prune_slot_v2 = { SLOT = 5 }
+	ffcs_prune_slot_v2 = { SLOT = 6 }
+	ffcs_prune_slot_v2 = { SLOT = 7 }
+	ffcs_prune_slot_v2 = { SLOT = 8 }
+	ffcs_prune_slot_v2 = { SLOT = 9 }
+}
+
+# Smaller ranks win. The first environmental story can break ties only within a month.
+ffcs_score_report_v2 = {
+	if = {
+		limit = { NOT = { has_variable = ffcs_seen_hazard_v2 } ffcs_has_hazard_story_v2 = yes }
+		change_local_variable = { name = ffcs_rank add = -1 }
+	}
+	if = {
+		limit = { local_var:ffcs_rank < local_var:ffcs_best }
+		set_local_variable = { name = ffcs_best value = local_var:ffcs_rank }
+		set_local_variable = { name = ffcs_selected value = $SLOT$ }
+		set_local_variable = { name = ffcs_project value = $PROJECT$ }
+		scope:ffcs_discovery_region = { save_temporary_scope_as = ffcs_best_region }
+	}
+}
+
+ffcs_score_slot_v2 = {
+	if = {
+		limit = { has_variable = ffcs_slot_$SLOT$_region_v2 }
+		var:ffcs_slot_$SLOT$_region_v2 = { save_scope_as = ffcs_discovery_region }
+		set_local_variable = { name = ffcs_rank value = var:ffcs_slot_$SLOT$_rank_v2 }
+		ffcs_score_report_v2 = { SLOT = $SLOT$ PROJECT = var:ffcs_slot_$SLOT$_project_v2 }
+	}
+}
+
+ffcs_next_report_v2 = {
+	set_local_variable = { name = ffcs_best value = 999999 }
+	set_local_variable = { name = ffcs_selected value = -1 }
+	if = {
+		limit = { has_variable_list = ffcs_active_settlement_states_v1 }
+		every_in_list = {
+			variable = ffcs_active_settlement_states_v1
+			limit = { has_variable = ffcs_report_rank_v2 var:ffcs_settlement_sponsor_v1 = scope:ffcs_recipient owner = scope:ffcs_recipient }
+			state_region = { save_scope_as = ffcs_discovery_region }
+			set_local_variable = { name = ffcs_rank value = var:ffcs_report_rank_v2 }
+			set_local_variable = { name = ffcs_live_number value = var:ffcs_project_number_v2 }
+			scope:ffcs_recipient = { ffcs_score_report_v2 = { SLOT = 10 PROJECT = local_var:ffcs_live_number } }
+		}
+	}
+	ffcs_score_slot_v2 = { SLOT = 0 }
+	ffcs_score_slot_v2 = { SLOT = 1 }
+	ffcs_score_slot_v2 = { SLOT = 2 }
+	ffcs_score_slot_v2 = { SLOT = 3 }
+	ffcs_score_slot_v2 = { SLOT = 4 }
+	ffcs_score_slot_v2 = { SLOT = 5 }
+	ffcs_score_slot_v2 = { SLOT = 6 }
+	ffcs_score_slot_v2 = { SLOT = 7 }
+	ffcs_score_slot_v2 = { SLOT = 8 }
+	ffcs_score_slot_v2 = { SLOT = 9 }
+	if = {
+		limit = { local_var:ffcs_selected < 0 }
+		remove_variable = ffcs_queue_v2
+	}
+	else = {
+		scope:ffcs_best_region = { save_scope_as = ffcs_discovery_region }
+		if = {
+			limit = { local_var:ffcs_selected = 10 }
+			scope:ffcs_discovery_region = {
+				every_scope_state = {
+					limit = { has_variable = ffcs_project_number_v2 var:ffcs_project_number_v2 = local_var:ffcs_project }
+					remove_variable = ffcs_report_rank_v2
+				}
+			}
+		}
+		else_if = { limit = { local_var:ffcs_selected = 0 } ffcs_drop_slot_v2 = { SLOT = 0 } }
+		else_if = { limit = { local_var:ffcs_selected = 1 } ffcs_drop_slot_v2 = { SLOT = 1 } }
+		else_if = { limit = { local_var:ffcs_selected = 2 } ffcs_drop_slot_v2 = { SLOT = 2 } }
+		else_if = { limit = { local_var:ffcs_selected = 3 } ffcs_drop_slot_v2 = { SLOT = 3 } }
+		else_if = { limit = { local_var:ffcs_selected = 4 } ffcs_drop_slot_v2 = { SLOT = 4 } }
+		else_if = { limit = { local_var:ffcs_selected = 5 } ffcs_drop_slot_v2 = { SLOT = 5 } }
+		else_if = { limit = { local_var:ffcs_selected = 6 } ffcs_drop_slot_v2 = { SLOT = 6 } }
+		else_if = { limit = { local_var:ffcs_selected = 7 } ffcs_drop_slot_v2 = { SLOT = 7 } }
+		else_if = { limit = { local_var:ffcs_selected = 8 } ffcs_drop_slot_v2 = { SLOT = 8 } }
+		else_if = { limit = { local_var:ffcs_selected = 9 } ffcs_drop_slot_v2 = { SLOT = 9 } }
+		if = {
+			limit = { ffcs_has_story_v2 = yes }
+			ffcs_count_v2 = { KEY = attempts }
+			if = {
+				limit = { has_variable = ffcs_count_misses_v2 var:ffcs_count_misses_v2 >= 2 }
+				ffcs_count_v2 = { KEY = guaranteed }
+				ffcs_draw_discovery_v1 = yes
+			}
+			else = {
+				random = { chance = 40 ffcs_draw_discovery_v1 = yes }
+				if = {
+					limit = { NOT = { has_variable = ffcs_discovery_pending_v1 } NOT = { has_variable = ffcs_discovery_cooldown_v1 } }
+					ffcs_count_v2 = { KEY = misses }
+					ffcs_count_v2 = { KEY = failed_rolls }
+				}
+			}
+		}
+		else = { ffcs_count_v2 = { KEY = exhausted } }
+	}
+}

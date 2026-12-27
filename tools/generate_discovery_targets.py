@@ -50,7 +50,7 @@ def render(layers):
         branch = "else_if" if index else "if"
         lines.append(f"\t{branch} = {{ limit = {{ scope:ffcs_crew_culture = cu:{culture} }} "
                      f"create_pop = {{ pop_type = $JOB$ culture = {culture} size = {{ value = $SIZE$ }} }} }}")
-    lines.extend(["\telse = { owner = { add_treasury = $FALLBACK$ } }", "}", ""])
+    lines.extend(["\telse = { set_local_variable = { name = ffcs_converted value = 1 } owner = { add_treasury = $FALLBACK$ } }", "}", ""])
     return "\n".join(lines)
 
 

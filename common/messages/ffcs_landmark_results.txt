@@ -1,0 +1,5 @@
+ffcs_landmark_result = {
+	type = country
+	texture = "gfx/interface/icons/notification_icons/colonial.dds"
+	notification_type = feed
+}

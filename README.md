@@ -22,11 +22,13 @@ Run `python3 tools/check_colonial_law_stack.py --game-root GAME --load-order LOA
 
 ## Settlement discoveries
 
-Each project gets one 20% chance at 40 actual progress. Countries draw from 14 general events and 8 events tied to current hazards. Each event can appear once per country. An open choice blocks further ordinary offers, followed by an 18-month cooldown from resolution. The 20 world landmarks are independent. The first project to reach 50 **or successfully finish** claims the region's event, including an immediate one-province settlement. Cancellation never awards an unclaimed landmark.
+Each project registers at 40 actual progress. Eligible draws have a 40% chance, guaranteed after two misses. A country can have one ordinary choice outstanding and must wait 18 months from its answer. Unused opportunities survive successful completion for up to 24 months, with ten completed projects per country and one per region. The oldest reports go first. Among equally old projects, matching hazards take priority until the first environmental find. The first such hit guarantees a matching story. Subsequent draws weight each matching story 7 and each general story 1.
 
-FFCS 0.6.0 requires Core Balance 1.2.x. Landmark preparation covers all 12 hazard tiers, including war ruins, war damage, minefields and saline desert. One affected track receives up to 24 base crew-months. With two affected tracks, each receives up to 12. The event records both tiers when it opens. At selection the sponsor must still hold land in the region. A changed tier forfeits its own share. Credit stops just short of the next stage.
+All 12 live hazard tiers have matching stories. The catalogue includes 14 general, 16 environmental and 20 landmark events with 128 choices in total. With environmental rules inactive only general stories and landmarks remain. Use Core Balance 1.2.x. Its preparation effects cap credit just below the next stage. A hazard story credits up to 12 base crew-months on one track. Landmarks grant up to 24 on a single track or 12 each on two. A changed tier forfeits its share.
 
-The 8 ordinary hazard events still use the original 8 tiers. A minefield alone leaves only general events in the ordinary pool. A minefield alongside irrigation decay also qualifies for water damage stories. With the environment rule off, all 14 general events and 20 landmarks remain available without preparation rewards.
+The first project to reach 50 or finish successfully can reserve a landmark, including an immediate one-province settlement. Each region records its own winner, delivery attempts, answer, payment steps and local legacy. Cancellation never awards an unclaimed landmark. An earned mark follows the original winner's holding, suspends on loss and resumes on return. Later holders receive a one-time illustrated account. Read the register in the settlement overview or its own journal entry after the last project closes.
+
+Start a new campaign. Earlier saves have no historical winner or payment ledger. Existing claims stay closed. See the [verification matrix](docs/RUNTIME_TEST_MATRIX.md#discovery-events) for offline results and outstanding runtime checks.
 
 ## Load order
 
@@ -34,7 +36,7 @@ The 8 ordinary hazard events still use the original 8 tiers. A minefield alone l
 2. `2050: The Fire Falls`
 3. `2050 Firefall — Victoria 3 1.15 Compatibility` 1.1.x
 4. `2050 Firefall — Core Balance Adapter` 1.2.x
-5. `FFPA — Cultural Settlement System` 0.6.0
+5. `FFPA — Cultural Settlement System` 0.7.0
 
 ## Troubleshooting after a map or game update
 

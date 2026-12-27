@@ -1,18 +1,18 @@
 # FFPA Cultural Settlement System（故土拓殖）自制美术资产规格书
 
-- 初版 2026-12-06，事件配图更新于 2026-12-24
+- 初版 2026-12-06，事件配图更新于 2026-12-27
 - 适用仓库：`ffpa-cultural-settlement-system`
 - 用途为制作 PNG 母图、导出游戏贴图和复核事件配图。
 - 图标基准采用 2026-12-21 确认的九张工业写实样片。
 
 ---
 
-## 0. 交付清单速览（共 36 张母图）
+## 0. 交付清单速览（共 44 张母图）
 
 | 类别 | 数量 | PNG 精确尺寸 | 颜色通道 / 背景 | 游戏内实际尺寸 | 落盘子目录 |
 |---|---|---|---|---|---|
 | B 图标 | 2 | **600×600** | **透明 RGBA**（直通 Alpha） | 150×150（日志/修正）& 100×100（外交透镜） | `icons/` |
-| 普通事件窗 | 34 | **2560×1440** | **不透明 RGB**（8 位 sRGB） | 1700×1200 DXT5，11 级 mip | `scenes/` |
+| 普通事件窗 | 42 | **2560×1440** | **不透明 RGB**（8 位 sRGB） | 1700×1200 DXT5，11 级 mip | `scenes/` |
 
 **PNG 落盘根目录**（位于 Mod 仓库之外）：
 ```
@@ -20,6 +20,7 @@ Victoria 3/mod/ffpa-art-src/ffpa-cultural-settlement-system/
 ├── icons/
 │   ├── ffcs_icon_homeland_settlement.png
 │   └── ffcs_icon_settlement_corridor.png
+├── discovery-29-36-prompts.json
 └── scenes/
     └── ffcs_scene_<场景名>.png
 ```
@@ -53,7 +54,7 @@ Victoria 3/mod/ffpa-art-src/ffpa-cultural-settlement-system/
 
 ## 4. 发现事件场景
 
-按已完成的 34 张发现事件配图计划交付 20 处地标、8 个受灾地区事件和 6 个通用事件（具体记录见 Git 历史中的 `docs/superpowers/plans/2026-12-24-event-art-backlog.md`）。沿用风味包《FFPA 自制美术资产需求与制作说明》§2.1 的 2050 叙事背景规范。采用自然光或现场工作灯，保留当代设备、真实比例和轻微画布肌理。群像按互动安排视线和手势，建筑、设备和人流符合场所用途。检查港池通航、作业分区与交接双方。灾区按 A 版表现局部损伤，水尺刻槽在站台下的旧水痕旁。大苦湖采用第二版。
+0.7.0 共 42 幅专图，覆盖 20 处地标、16 个受灾地区事件和 6 个通用事件。接管简报复用地标图。新增 29–36 采用三选项窗口取景，原 34 幅不变（具体记录见 Git 历史中的 `docs/superpowers/plans/2026-12-24-event-art-backlog.md`）。沿用风味包《FFPA 自制美术资产需求与制作说明》§2.1 的 2050 叙事背景规范。采用自然光或现场工作灯，保留当代设备、真实比例和轻微画布肌理。群像按互动安排视线和手势，建筑、设备和人流符合场所用途。检查港池通航、作业分区与交接双方。灾区按 A 版表现局部损伤，水尺刻槽在站台下的旧水痕旁。大苦湖采用第二版。
 
 [取景配置](../../../tools/ffcs_art_crops.json)以事件编号为键。`event` 中的 `x`、`y` 为母图左上角起算的像素坐标，`w`、`h` 为独立的取景宽高。取景范围必须落在母图内，宽高至少为 1700×1200。旧配置省略 `h` 时仍按 17∶12 计算。优先向两侧扩展取景，尽量保留完整高度。正文遮挡主体时微调上下边缘，把人物、手部和动作对象留在左半幅。
 
@@ -67,4 +68,4 @@ python3 -B tools/generate_discoveries.py --check
 python3 -B -m unittest discover -s tools -p 'test_discovery_art.py'
 ```
 
-转换器默认从同级 `ffpa-art-src/ffpa-cultural-settlement-system/scenes/` 读取 34 张 PNG，可用 `--src` 指定其他母图目录。普通检出只需运行 `python3 -B tools/validate_mod.py` 即可检查编号、成品及引用关系。更新事件后还要按[验证矩阵](../../RUNTIME_TEST_MATRIX.md)检查完整依赖栈。
+转换器默认从同级 `ffpa-art-src/ffpa-cultural-settlement-system/scenes/` 读取 42 张 PNG，可用 `--src` 指定其他母图目录。普通检出只需运行 `python3 -B tools/validate_mod.py` 即可检查编号、成品及引用关系。更新事件后还要按[验证矩阵](../../RUNTIME_TEST_MATRIX.md)检查完整依赖栈。
