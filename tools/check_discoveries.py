@@ -456,6 +456,7 @@ def opening_landmarks(claimed):
     samples = {
         "115": ("STATE_SINAI", "nuclear_ruins", "saline_desert"),
         "116": ("STATE_PANAMA", "war_ruins", "hydro_collapse"),
+        "117": ("STATE_MALAYA", "nuclear_ruins", "irrigation_decay"),
         "120": ("STATE_LIMA", "nuclear_ruins", "saline_desert"),
     }
     assert clean <= set(claimed.values())
