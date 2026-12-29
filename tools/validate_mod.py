@@ -1849,6 +1849,7 @@ def validate_landmark_records(root, scenes, errors):
         if (not find_token_sequence(body, ["texture", "=", f'"{scenes[n].texture}"'])
                 or not find_token_sequence(body, script_tokens(
                     "option = { name = ffcs_acknowledge_record default_option = yes }"))
+                or not find_token_sequence(body, script_tokens(f"desc = ffcs_record_status flavor = {name}.d"))
                 or body.count("option") != 1 or "after" in body
                 or body.count("immediate") != 1 or not find_token_sequence(body, script_tokens(
                     f"immediate = {{ set_variable = ffcs_read_{n}_v2 "
@@ -1867,6 +1868,11 @@ def validate_landmark_records(root, scenes, errors):
                 or any(not re.fullmatch(r' [\w.]+: "[^"]+"', line) for line in content.splitlines()[1:])):
             errors.append(f"{path.name}: invalid landmark text or missing {sorted(required - set(keys))}")
         all_keys = Counter(k for f in folder.glob("*.yml") for k in localization_keys(f)[0])
+        status = next((line for line in content.splitlines() if line.startswith(" ffcs_record_status:")), "")
+        if not all(term in status for term in ("sStateRegion('ffcs_discovery_region').GetName",
+                                               "$ffcs_report_owner$", "$ffcs_report_status$")) or not (
+                len(re.findall(r"#O [^#\[\]]+#!", status)) == status.count("#!") == 1):
+            errors.append(f"{lang}: incomplete landmark report heading or status")
         refs = set(re.findall(r"\$(ffcs_\w+)\$", content))
         if any(all_keys[k] != 1 for k in set(keys) | refs):
             errors.append(f"{lang}: duplicate or unresolved landmark keys")
@@ -1874,6 +1880,17 @@ def validate_landmark_records(root, scenes, errors):
             errors.append("different English and Chinese landmark keys")
         previous = set(keys)
     return len(previous)
+
+
+def valid_discovery_markup(key, body):
+    if not body.strip() or r"\n" in body:
+        return False
+    term = r"#O [^#\[\]。！？]+#!"
+    if key.endswith(".d"):
+        return len(re.findall(term, body)) == 1 and "#" not in re.sub(term, "", body)
+    if key.startswith("ffcs_can_"):
+        return "#" not in re.sub(r"#V [^#\[\]]+#!", "", body) and body.count("#!") == 1
+    return "#" not in re.sub(r"#P [^#\[\]]+#!", "", body)
 
 
 def validate_discoveries(root: Path, errors: list[str]) -> int:
@@ -1906,6 +1923,7 @@ def validate_discoveries(root: Path, errors: list[str]) -> int:
         errors.append("landmark regions must be distinct keys on the resolved map")
 
     required = set(re.findall(r"\bffcs_discovery\.\d+\.[tdfabc]\b", events.read_text()))
+    required.update(re.findall(r"\bcustom_tooltip = (ffcs_\w+_tt)", events.read_text()))
     for filename in ("ffcs_discovery_modifiers", "ffcs_landmarks"):
         required.update(top_level_keys(root / f"common/static_modifiers/{filename}.txt"))
     required.update(f"ffcs_prepare_{track}_{n}_tt" for track in ("hydro", "hazmat") for n in (12, 24))
@@ -1932,7 +1950,8 @@ def validate_discoveries(root: Path, errors: list[str]) -> int:
             expected = ["[SCOPE.sStateRegion('ffcs_discovery_region').GetName]"] if (
                 key.endswith(".d")
             ) else []
-            if re.findall(r"\[[^]]+\]", body) != expected or body.count("#P ") != body.count("#!"):
+            if (re.findall(r"\[[^]]+\]", body) != expected
+                    or not valid_discovery_markup(key, body)):
                 errors.append(f"incorrect discovery region or formatting in {language}: {key}")
     return len(required) + validate_landmark_records(root, scenes, errors)
 

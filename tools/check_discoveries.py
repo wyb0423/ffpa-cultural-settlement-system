@@ -551,8 +551,25 @@ def competition_and_pacing():
         assert g.offers[0][1] == "ffcs_discovery.21"
 
 
+def check_expired_choice(game, event, option, gate):
+    """Lose eligibility after opening. Compare the third choice with the default outcome."""
+    tips = [v for key, _, v in entries(option) if key == "custom_tooltip"]
+    assert tips == [gate + "_tt", "ffcs_discovery_control_tt", "ffcs_discovery_fallback_tt"], event
+    fallback = deepcopy(game)
+    fallback.owner["in_default"] = True
+    first = deepcopy(fallback)
+    fallback.choose(2)
+    first.choose(0)
+    for key in ("money", "capital", "points", "modifiers", "ffcs_count_answered_v2", COOLDOWN):
+        assert fallback.owner[key] == first.owner[key], (event, key)
+    for key in ("people", "modifiers"):
+        assert fallback.local_state[key] == first.local_state[key], (event, key)
+    assert fallback.balances() == first.balances() and PENDING not in fallback.owner
+
+
 def rewards():
     total = 0
+    gated = 0
     for event, data in EVENTS.items():
         if event == "namespace":
             continue
@@ -575,6 +592,9 @@ def rewards():
             g.scopes = g.offers[0][2]
             assert g.check(g.owner, gate)
             if gate:
+                assert i == 2
+                check_expired_choice(g, event, option, gate[0])
+                gated += 1
                 g.owner["is_ai"] = True
                 g.owner["in_default"] = True
                 assert not g.check(g.owner, gate)
@@ -600,6 +620,7 @@ def rewards():
                 assert f"ffcs_interrupted_{n}_v2" not in g.owner
                 assert f"ffcs_seen_discovery_{n}_v1" in g.owner
             assert g.site["ffpa_env_" + tier + "_v1"] == (24 if n >= 100 else 12 if n >= 21 else 0)
+    assert gated == 28
     for size, cash, people, innovation, points in (
             (100000, 8000, 1000, 50, 1100), (5000000, 15000, 6000, 100, 2200),
             (1000000000, 1250000, 12000, 200, 4400)):

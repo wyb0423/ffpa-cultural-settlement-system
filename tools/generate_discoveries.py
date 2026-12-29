@@ -176,6 +176,9 @@ def event(number, picture, *choices, scenes):
             lines += [
                 f"trigger = {{ {gate} = yes }}", "ai_chance = {", "base = 2",
                 f"modifier = {{ trigger = {{ {gate} = no }} factor = 0 }}", "}",
+                f"custom_tooltip = {gate}_tt",
+                "custom_tooltip = ffcs_discovery_control_tt",
+                "custom_tooltip = ffcs_discovery_fallback_tt",
                 "if = {", f"limit = {{ {gate} = yes }}", *payment(number, index, reward), "}",
                 "else = {", *payment(number, 0, choices[0]), "}",
             ]
@@ -188,7 +191,7 @@ def event(number, picture, *choices, scenes):
 def briefing(number, picture, scenes):
     key = f"ffcs_landmark_report.{number}"
     return ["", key + " = {", "type = country_event", "placement = ROOT",
-            f"title = ffcs_discovery.{number}.t", f"desc = {key}.d", "flavor = ffcs_record_status",
+            f"title = ffcs_discovery.{number}.t", "desc = ffcs_record_status", f"flavor = {key}.d",
             f"event_image = {{ {media_for(number, picture, scenes)} }}", f'icon = "{ICON}"',
             "duration = 3", "trigger = {", "exists = scope:ffcs_discovery_region",
             f"scope:ffcs_discovery_region = {{ var:ffcs_lm_id_v2 = {number} }}",

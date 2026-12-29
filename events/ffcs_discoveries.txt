@@ -33,6 +33,9 @@ ffcs_discovery.1 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_fund_lift_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_fund_lift_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_fund_lift_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 1 PICK = 3 REWARD = lift TRACK = general }
@@ -75,6 +78,9 @@ ffcs_discovery.2 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_fund_lift_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_fund_lift_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_fund_lift_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 2 PICK = 3 REWARD = lift TRACK = general }
@@ -143,6 +149,9 @@ ffcs_discovery.4 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_requisition_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_requisition_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_requisition_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 4 PICK = 3 REWARD = cordon TRACK = general }
@@ -185,6 +194,9 @@ ffcs_discovery.5 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_fund_lift_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_fund_lift_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_fund_lift_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 5 PICK = 3 REWARD = lift TRACK = general }
@@ -227,6 +239,9 @@ ffcs_discovery.6 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_assign_staff_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_assign_staff_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 6 PICK = 3 REWARD = register TRACK = general }
@@ -269,6 +284,9 @@ ffcs_discovery.7 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_assign_staff_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_assign_staff_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 7 PICK = 3 REWARD = register TRACK = general }
@@ -311,6 +329,9 @@ ffcs_discovery.8 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_assign_staff_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_assign_staff_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 8 PICK = 3 REWARD = index TRACK = general }
@@ -353,6 +374,9 @@ ffcs_discovery.9 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_assign_staff_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_assign_staff_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 9 PICK = 3 REWARD = register TRACK = general }
@@ -395,6 +419,9 @@ ffcs_discovery.10 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_requisition_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_requisition_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_requisition_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 10 PICK = 3 REWARD = priority TRACK = general }
@@ -437,6 +464,9 @@ ffcs_discovery.11 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_assign_staff_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_assign_staff_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 11 PICK = 3 REWARD = index TRACK = general }
@@ -505,6 +535,9 @@ ffcs_discovery.13 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_requisition_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_requisition_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_requisition_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 13 PICK = 3 REWARD = priority TRACK = general }
@@ -547,6 +580,9 @@ ffcs_discovery.14 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_assign_staff_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_assign_staff_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 14 PICK = 3 REWARD = index TRACK = general }
@@ -589,6 +625,9 @@ ffcs_discovery.21 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_requisition_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_requisition_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_requisition_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 21 PICK = 3 REWARD = cordon TRACK = hazmat }
@@ -631,6 +670,9 @@ ffcs_discovery.22 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_assign_staff_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_assign_staff_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 22 PICK = 3 REWARD = index TRACK = hazmat }
@@ -673,6 +715,9 @@ ffcs_discovery.23 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_requisition_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_requisition_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_requisition_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 23 PICK = 3 REWARD = cordon TRACK = hazmat }
@@ -715,6 +760,9 @@ ffcs_discovery.24 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_assign_staff_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_assign_staff_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 24 PICK = 3 REWARD = index TRACK = hazmat }
@@ -757,6 +805,9 @@ ffcs_discovery.25 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_fund_lift_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_fund_lift_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_fund_lift_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 25 PICK = 3 REWARD = lift TRACK = hazmat }
@@ -799,6 +850,9 @@ ffcs_discovery.26 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_requisition_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_requisition_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_requisition_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 26 PICK = 3 REWARD = cordon TRACK = hazmat }
@@ -841,6 +895,9 @@ ffcs_discovery.27 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_assign_staff_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_assign_staff_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 27 PICK = 3 REWARD = index TRACK = hydro }
@@ -883,6 +940,9 @@ ffcs_discovery.28 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_requisition_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_requisition_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_requisition_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 28 PICK = 3 REWARD = priority TRACK = hydro }
@@ -925,6 +985,9 @@ ffcs_discovery.29 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_fund_lift_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_fund_lift_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_fund_lift_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 29 PICK = 3 REWARD = lift TRACK = hazmat }
@@ -967,6 +1030,9 @@ ffcs_discovery.30 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_assign_staff_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_assign_staff_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 30 PICK = 3 REWARD = index TRACK = hazmat }
@@ -1009,6 +1075,9 @@ ffcs_discovery.31 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_assign_staff_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_assign_staff_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 31 PICK = 3 REWARD = register TRACK = hazmat }
@@ -1051,6 +1120,9 @@ ffcs_discovery.32 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_requisition_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_requisition_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_requisition_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 32 PICK = 3 REWARD = priority TRACK = hazmat }
@@ -1093,6 +1165,9 @@ ffcs_discovery.33 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_assign_staff_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_assign_staff_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 33 PICK = 3 REWARD = register TRACK = hazmat }
@@ -1135,6 +1210,9 @@ ffcs_discovery.34 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_fund_lift_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_fund_lift_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_fund_lift_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 34 PICK = 3 REWARD = lift TRACK = hazmat }
@@ -1177,6 +1255,9 @@ ffcs_discovery.35 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_requisition_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_requisition_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_requisition_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 35 PICK = 3 REWARD = priority TRACK = hydro }
@@ -1219,6 +1300,9 @@ ffcs_discovery.36 = {
 			base = 2
 			modifier = { trigger = { ffcs_can_assign_staff_v1 = no } factor = 0 }
 		}
+		custom_tooltip = ffcs_can_assign_staff_v1_tt
+		custom_tooltip = ffcs_discovery_control_tt
+		custom_tooltip = ffcs_discovery_fallback_tt
 		if = {
 			limit = { ffcs_can_assign_staff_v1 = yes }
 			ffcs_choose_report_v2 = { ID = 36 PICK = 3 REWARD = index TRACK = hydro }
