@@ -18,6 +18,7 @@ FLAVOR = "com.wyb.2050-firefall-personal-adapter"
 SETTING = "com.wyb.ffpa-techres-firefall-setting-adapter"
 FIREFALL = "alter_time_2050_fire_falls"
 TOGGLES = (CORE, FFCS, FLAVOR, SETTING)
+REQUIRED = {FFCS: {CORE}, FLAVOR: {CORE, SETTING}}
 EVENTS = "events/colonial_administration_events.txt"
 ACTIONS = "common/on_actions/00_code_on_actions.txt"
 DEFAULT = "common/scripted_effects/firefall_compat_colonial_law.txt"
@@ -42,7 +43,7 @@ def layers(game, load_order):
             deps = {r["id"]: r["version"] for r in meta["relationships"] if r["rel_type"] == "dependency"}
             if name != CORE:
                 assert deps.get(COMPAT) == "1.1.*", (name, deps)
-            assert set(TOGGLES).intersection(deps) == ({CORE} if name == FFCS else set()), (name, deps)
+            assert set(TOGGLES).intersection(deps) == REQUIRED.get(name, set()), (name, deps)
         seen.add(name)
         yield name, meta.get("game_custom_data", {}).get("replace_paths", []), path
 
@@ -106,7 +107,7 @@ def check_calls(event, release, game):
     assert one(one(release, "effect"), GRANT) == ["yes"]
 
 
-def check(stack, flags):
+def check(stack, flags, *, supported):
     core, enabled, flavor, setting = flags
     files = effective_files(stack)
     assert files[EVENTS][0] == (FLAVOR if flavor else COMPAT), files[EVENTS]
@@ -157,7 +158,8 @@ def check(stack, flags):
     assert (rel, key) == (ACTIONS, CALLBACK)
     check_calls(event, release, stack[0][2])
     granted = effects[-1][3][3]
-    print(f"PASS Core={int(core)} FFCS={int(enabled)} Flavor={int(flavor)} Setting={int(setting)} "
+    label = "supported" if supported else "file resolution only"
+    print(f"PASS [{label}] Core={int(core)} FFCS={int(enabled)} Flavor={int(flavor)} Setting={int(setting)} "
           f"({len(stack)-1} mods): {laws[-1][0]}, 4 x {granted}, c unchanged")
 
 
@@ -173,12 +175,23 @@ def main():
     assert ids.index(FIREFALL) < ids.index(COMPAT) < ids.index(CORE) < ids.index(FFCS)
     assert all(ids.index(COMPAT) < ids.index(name) for name in TOGGLES)
     assert full[ids.index(FFCS)][2] == Path(__file__).resolve().parents[1]
+    assert ids.index(CORE) < ids.index(FLAVOR)
+    checked = rejected = 0
     for flags in product((False, True), repeat=len(TOGGLES)):
-        core, ffcs, _, _ = flags
+        core, ffcs, flavor, setting = flags
         if ffcs and not core:  # FFCS requires Core's AI scores and environmental scripts.
             continue
         disabled = {name for name, active in zip(TOGGLES, flags) if not active}
-        check([layer for layer in full if layer[0] not in disabled], flags)
+        missing = {dep for name in REQUIRED.keys() - disabled for dep in REQUIRED[name] & disabled}
+        assert bool(missing) == (flavor and not (core and setting)), (flags, missing)
+        # Keep testing all twelve file overlays even where Flavor cannot run.
+        check([layer for layer in full if layer[0] not in disabled], flags, supported=not missing)
+        if missing:
+            rejected += 1
+        else:
+            checked += 1
+    assert (checked, rejected) == (8, 4)
+    print("PASS 8 supported stacks and 4 excluded Flavor stacks missing Core or Setting")
 
 
 if __name__ == "__main__":

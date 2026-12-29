@@ -124,7 +124,7 @@ dispatcher or startup revalidation failed.
 
 ### Colonial Exploitation
 
-Use a fresh process and a new campaign for each configuration. Keep the compatibility pack at 1.1.x. Cross each row with Flavor Pack and the Setting Adapter independently enabled and disabled. FFCS requires Core Balance.
+Use a fresh process and a new campaign for each of the eight supported configurations. Keep the compatibility pack at 1.1.x. Run each row with the Setting Adapter off and on. In the rows with Core Balance and the Setting Adapter, repeat with Flavor Pack enabled. FFCS requires Core Balance. The four combinations missing a Flavor Pack dependency are covered by offline file checks only.
 
 | Core Balance | FFCS | Law availability | Event .1 a, b, e and company release | Event .1 c |
 | --- | --- | --- | --- | --- |

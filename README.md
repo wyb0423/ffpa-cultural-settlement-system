@@ -18,7 +18,7 @@ FFCS [hides the law](common/laws/zzzzz_ffcs_colonial_exploitation_guard.txt) and
 
 Use the 1.1.x Firefall compatibility pack and update Core Balance, Flavor Pack and the Setting Adapter together when installed. Remove the retired Core Balance file `common/laws/zzzz_ffpa_colonial_exploitation.txt` if upgrading by copying files. Starting without FFCS restores the Firefall law rules and the default grants even if Flavor Pack or the Setting Adapter is present. Neither optional pack is required for this policy.
 
-Run `python3 tools/check_colonial_law_stack.py --game-root GAME --load-order LOAD` from this repository. Supply a full `content_load.json` with all four local mods active. The check resolves the effective files in memory for eight combinations with Core Balance and four more without Core Balance or FFCS. It leaves the launcher and saves unchanged. See the [runtime checks](docs/RUNTIME_TEST_MATRIX.md#colonial-exploitation) for the remaining in-game steps.
+Run `python3 tools/check_colonial_law_stack.py --game-root GAME --load-order LOAD` from this repository. Supply a full `content_load.json` with all four local mods active. The check resolves twelve sets of files in memory. Eight meet the dependencies. The other four test file precedence when Flavor Pack lacks Core Balance or the Setting Adapter. It leaves the launcher and saves unchanged. See the [runtime checks](docs/RUNTIME_TEST_MATRIX.md#colonial-exploitation) for the remaining in-game steps.
 
 ## Settlement discoveries
 
