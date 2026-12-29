@@ -23,6 +23,7 @@ EVENTS = "events/colonial_administration_events.txt"
 ACTIONS = "common/on_actions/00_code_on_actions.txt"
 DEFAULT = "common/scripted_effects/firefall_compat_colonial_law.txt"
 EVENT = "colonial_administration_events.1"
+INDUSTRY = "firefall_event_colonial_industry"
 CALLBACK = "on_country_released_as_company_subject"
 RESETTLEMENT = "law_colonial_resettlement"
 CALL = [GRANT, "=", "yes"]
@@ -66,7 +67,7 @@ def effective_files(stack):
 @lru_cache(None)
 def relevant(path):
     data = path.read_bytes()
-    if (GRANT.encode() in data or EVENT.encode() in data or CALLBACK.encode() in data
+    if (GRANT.encode() in data or EVENT.encode() in data or CALLBACK.encode() in data or INDUSTRY.encode() in data
             or (EXPLOITATION.encode() in data and (b"activate_law" in data or path.parent.name == "laws"))):
         return script_tokens(data.decode("utf-8-sig"))
     return []
@@ -83,8 +84,7 @@ def one(block, key):
 
 
 def check_calls(event, release, game):
-    # Compare ordered law commands at the exact vanilla scopes. Flavor also
-    # rewrites nested ideology commands, which its generator checks separately.
+    # The industrialist platform hook stays separate from the law grant.
     def law_commands(block):
         return [(k, op, v) for k, op, v in assignments(block[1:-1]) if k in (GRANT, "activate_law")]
 
@@ -110,10 +110,10 @@ def check_calls(event, release, game):
 def check(stack, flags, *, supported):
     core, enabled, flavor, setting = flags
     files = effective_files(stack)
-    assert files[EVENTS][0] == (FLAVOR if flavor else COMPAT), files[EVENTS]
+    assert files[EVENTS][0] == COMPAT, files[EVENTS]
     assert files[ACTIONS][0] == (SETTING if setting else COMPAT), files[ACTIONS]
     assert files[DEFAULT][0] == COMPAT
-    definitions = {k: [] for k in (EXPLOITATION, GRANT, EVENT, CALLBACK)}
+    definitions = {k: [] for k in (EXPLOITATION, GRANT, INDUSTRY, EVENT, CALLBACK)}
     calls, direct = Counter(), Counter()
     for rel, (name, path) in sorted(files.items()):
         tokens = relevant(path)
@@ -152,6 +152,13 @@ def check(stack, flags, *, supported):
         assert not errors, errors
     (_, rel, key, event), = definitions[EVENT]
     assert (rel, key) == (EVENTS, EVENT)
+    assert len(find_token_sequence(event, [INDUSTRY, "=", "yes",
+                                           "firefall_event_after_colonial_industry", "=", "yes"])) == 3
+    industry = [(mod, key) for mod, _, key, _ in definitions[INDUSTRY]]
+    expected = [(COMPAT, INDUSTRY)]
+    if flavor:
+        expected.append((FLAVOR, "REPLACE:" + INDUSTRY))
+    assert industry == expected, industry
     # Tech & Res and Real Resources append on_actions without a second effect.
     releases = [(rel, k, v) for _, rel, k, v in definitions[CALLBACK] if values(v, "effect")]
     (rel, key, release), = releases
