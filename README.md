@@ -8,7 +8,7 @@ While projects are active, the **Homeland Settlements** Journal Entry lists ever
 
 Both laws receive a hard negative colonial-growth-generation sentinel. Victoria 3 rejects the native **Establish Colony** command when a country produces no colonial growth, before it creates the seed province. Company colonization charters are also unavailable under either law, and native AI colonization-region scoring remains disabled. Core Balance assigns the opening laws to 229 recognized countries. FFCS controls the availability of Colonial Exploitation during play.
 
-### Hobart Accord
+## Hobart Accord
 
 With the Setting Adapter enabled, the sponsor's opening state regions keep their normal speed. Elsewhere, members gain 15% of the usual monthly progress at integrity 65 or higher, 40% at 35–64 and 65% below 35. Revision talks raise the minimum speed to 40%. This factor applies after the game speed rule and project split, including in the journal. The first foothold and immediate completion of a single-province target are unchanged. Withdrawal, dissolution or any summit resolution restores normal progress without resetting existing projects. Without the adapter the factor is 1.
 
@@ -21,6 +21,10 @@ Use the 1.1.x Firefall compatibility pack and update Core Balance, Flavor Pack a
 Run `python3 tools/check_colonial_law_stack.py --game-root GAME --load-order LOAD` from this repository. Supply a full `content_load.json` with all four local mods active. The check resolves the effective files in memory for eight combinations with Core Balance and four more without Core Balance or FFCS. It leaves the launcher and saves unchanged. See the [runtime checks](docs/RUNTIME_TEST_MATRIX.md#colonial-exploitation) for the remaining in-game steps.
 
 ## Settlement discoveries
+
+The brief identifies the find and the decision facing the settlement. The account below it describes the site. An optional choice can depend on local control and available resources. Its tooltip distinguishes the requirements from the actual cost and explains what happens if eligibility changes before settlement.
+
+A later landmark report shows the date, original discoverer and current record status above the account of the find. Acknowledging the report leaves the original award unchanged.
 
 Each project registers at 40 actual progress. Eligible draws have a 40% chance, guaranteed after two misses. A country can have one ordinary choice outstanding. It normally waits 18 months after answering. From month 12 through 17 a monthly check can open a round early if at least two completed projects still have local land and an available story. Once a round opens, misses can advance to the next project in the same month. A new answer restarts both timers.
 

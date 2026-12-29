@@ -272,6 +272,19 @@ Edit the catalog in `generate_discoveries.py` and both discovery localization fi
 
 Pair FFCS 0.7.0 with Core Balance 1.2.x. The replay reads the opening atlas from Core, checks all 20 landmark routes, and compares stage caps with the independent crew-month table in `tools/discovery_environment.py`. It checks all 12 tiers for both landmarks and the 16 ordinary hazard stories. The longer remediation schedule leaves the 12 and 24 crew-month awards unchanged.
 
+### Text and option review
+
+| Surface | What to verify |
+|---|---|
+| Discovery | Read the brief and choices with the scene hidden. The player should understand the trade-off. Check that the region link, short highlighted subject and choice labels remain distinct in both languages. |
+| Gated choice | Compare the displayed requirement with the trigger just below and at its threshold. Check loss of control separately. Distinguish resources required for eligibility from resources actually spent. |
+| Settlement | Change eligibility between opening and answering. Compare the outcome with the stated fallback, including payments, local effects and cooldown. Inspect the expanded tooltip for duplicated native effects and empty rows. |
+| Later report | Verify the historical discoverer, date and current status even when the original country no longer exists. Keep the scene below the record. Opening and acknowledging the report must not change payment or ownership. |
+
+The presentation tests check bindings, markup and selected eligibility boundaries. The replay compares the fallback with the default choice for every gated discovery. Verify actual wrapping, dynamically resolved names and which choices appear together in the game client when a runtime check is authorized.
+
+### Recovery and runtime evidence
+
 The recovery tests call the monthly project eligibility trigger on competing carriers and inject missing effects or interruptions. The replay passes only recipient, region and ticket across a discovery dispatch. It checks briefing triggers and immediate effects separately. Compare the following observations with engine behavior when running the acceptance cases.
 
 | Case | Expected evidence |

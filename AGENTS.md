@@ -48,6 +48,13 @@ Keep the following names and meanings stable across initialization, monthly tick
 
 `common/scripted_effects/ffcs_generated_province_phases.txt` and `common/scripted_triggers/ffcs_generated_province_routes.txt` are generated from the effective Firefall state regions, `provinces.png` and `adjacencies.csv`. Keep them directly inside their database directories because Victoria 3 does not load these databases recursively. Modify the generator, not the generated files. Generated effects must use unquoted literal province database IDs to preserve the literal province references verified by the generator. Generated seed triggers must receive sponsor and target-owner scopes explicitly and must not depend on the caller's `root` scope.
 
+## Discovery text and choices
+
+- Change event bindings in `tools/generate_discoveries.py` and regenerate the outputs. Maintain both languages in the discovery and landmark localization files. Keep the event IDs, choice order and saved record references consistent.
+- Write the discovery brief around the find, the local decision and competing uses. Save eyewitness detail for the flavor text. In a later report, lead with the recorded facts and keep the earlier scene separate. Acknowledging a record must never repeat a reward.
+- In each discovery brief, highlight one short subject with `#O`. Keep the dynamic region name outside it. Use `#V` for the threshold in a gated choice hint. These are local formatting rules checked by `tools/validate_mod.py`.
+- Give each independent requirement and the fallback its own tooltip entry. Check eligibility at display and settlement separately. Follow the [discovery test matrix](docs/RUNTIME_TEST_MATRIX.md#discovery-events) for generated output, bilingual labels and replay checks.
+
 ## Regression rules for routes and journal rows
 
 - Apply partial state overrides on top of inherited regions. Accept resolution of an upstream duplicate only when the province stays with an original claimant, the full province inventory and uncontested assignments are preserved, and ports and region keys remain intact. Reject a later reassignment even if the total count stays constant.
